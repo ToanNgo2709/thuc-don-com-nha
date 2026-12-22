@@ -88,7 +88,7 @@ body.spinning button:not(.dish){pointer-events:none}
 .ml{font-size:13px;color:var(--mute);font-weight:600;margin:8px 0 0}
 .slot{display:grid;grid-template-columns:62px minmax(0,1fr) 44px;align-items:center;gap:4px;border-top:1px dashed var(--line)}
 .ml+.slot,h4+.slot{border-top:0}
-.tag{font-size:13px;font-weight:600;color:var(--man)}.tag.canh{color:var(--canh)}.tag.xao{color:var(--xao)}.tag.side{color:var(--mute)}
+.tag{font-size:13px;font-weight:600;color:var(--man)}.tag.canh{color:var(--canh)}.tag.xao{color:var(--xao)}.tag.trang{color:light-dark(#c2185b,#f48fb1)}.tag.side{color:var(--mute)}
 .dish{border:0;background:none;text-align:left;padding:8px;font-weight:600;line-height:1.3;border-radius:10px;min-height:44px}
 .dish:hover{background:var(--soft)}
 .dish.empty{color:var(--red);font-weight:500}
@@ -104,7 +104,7 @@ body.spinning button:not(.dish){pointer-events:none}
 .mrow b{display:block;font-size:15px}.mrow small{color:var(--mute);font-size:13px}
 .mrow ul{margin:0;padding:0;list-style:none}
 .mrow li{display:flex;gap:8px;align-items:baseline}
-.mrow li em{font-style:normal;font-size:12px;font-weight:600;width:36px;flex:none}
+.mrow li em{font-style:normal;font-size:12px;font-weight:600;width:54px;flex:none}
 .mrow .ml{margin:4px 0 0}.mrow .ml:first-child{margin:0}
 .sum{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;color:var(--mute);font-size:14px;align-items:center}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--ink)}
@@ -232,7 +232,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
   <p class="lead">Thêm món nhà mình hay nấu, đánh dấu ★ món yêu thích để được gợi ý nhiều hơn, ẩn món không ăn.</p>
   <form class="add" id="addf">
     <label class="f">Tên món<input id="dn" required maxlength="60" placeholder="VD: Cá kho riềng"></label>
-    <label class="f">Loại<select id="dt"><option value="man">Món mặn</option><option value="canh">Canh</option><option value="xao">Rau xào</option></select></label>
+    <label class="f">Loại<select id="dt"><option value="man">Món mặn</option><option value="canh">Canh</option><option value="xao">Rau xào</option><option value="trang">Tráng miệng</option></select></label>
     <label class="f" id="dpw">Đạm chính<select id="dp"></select></label>
     <label class="f">Nguyên liệu cho 1 người, cách nhau dấu phẩy<input id="dg" maxlength="200" placeholder="cá trắm 150g, riềng 10g"></label>
     <label class="ck"><input type="checkbox" id="dq">Nấu nhanh (khoảng 30 phút)</label>
@@ -272,9 +272,9 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 <script>
 {
 const P={heo:'Heo',ga:'Gà',bo:'Bò',ca:'Cá',tom:'Tôm',muc:'Mực',trung:'Trứng',dau:'Đậu phụ',khac:'Khác'};
-const T={man:'Món mặn',canh:'Canh',xao:'Rau xào'};
-const TYPES=[['man','Món mặn','Thịt, cá, tôm, trứng, đậu'],['canh','Canh','Luôn là canh'],['xao','Rau xào','Luôn là rau xào'],['side','Canh hoặc xào','Tùy ngày, app chọn xen kẽ']];
-const TS={man:'Mặn',canh:'Canh',xao:'Xào',side:'Canh/Xào'};
+const T={man:'Món mặn',canh:'Canh',xao:'Rau xào',trang:'Tráng miệng'};
+const TYPES=[['man','Món mặn','Thịt, cá, tôm, trứng, đậu'],['canh','Canh','Luôn là canh'],['xao','Rau xào','Luôn là rau xào'],['side','Canh hoặc xào','Tùy ngày, app chọn xen kẽ'],['trang','Tráng miệng','Sữa chua, trái cây, bánh flan…']];
+const TS={man:'Mặn',canh:'Canh',xao:'Xào',side:'Canh/Xào',trang:'Tr.miệng'};
 const SL={trua:'Bữa trưa',toi:'Bữa tối'};
 const DN=['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ Nhật'];
 const DS=['T2','T3','T4','T5','T6','T7','CN'];
@@ -327,10 +327,25 @@ const D=[
 ['x08','Súp lơ xào','xao','','súp lơ xanh 150g, cà rốt 30g'],
 ['x09','Rau lang xào tỏi','xao','','rau lang 150g'],
 ['x10','Măng tây xào tỏi','xao','','măng tây 120g'],
-['x11','Mướp xào','xao','','mướp 150g']
+['x11','Mướp xào','xao','','mướp 150g'],
+['t01','Sữa chua','trang','','sữa chua 1 hộp'],
+['t02','Chuối','trang','','chuối 1 quả'],
+['t03','Cam','trang','','cam 1 quả'],
+['t04','Táo','trang','','táo 1 quả'],
+['t05','Dưa hấu','trang','','dưa hấu 250g'],
+['t06','Thanh long','trang','','thanh long 0.5 quả'],
+['t07','Xoài','trang','','xoài 0.5 quả'],
+['t08','Đu đủ','trang','','đu đủ 200g'],
+['t09','Ổi','trang','','ổi 1 quả'],
+['t10','Nho','trang','','nho 150g'],
+['t11','Quýt','trang','','quýt 2 quả'],
+['t12','Bưởi','trang','','bưởi 0.25 quả'],
+['t13','Lê','trang','','lê 1 quả'],
+['t14','Bánh flan','trang','','bánh flan 1 cái'],
+['t15','Thạch rau câu','trang','','thạch rau câu 1 hộp']
 ];
 // q = nấu nhanh (~30 phút), k = để qua hôm sau được
-const QK={m01:'k',m02:'qk',m03:'k',m04:'q',m05:'k',m06:'qk',m08:'qk',m09:'k',m10:'qk',m11:'q',m12:'q',m13:'q',m14:'qk',m15:'qk',m16:'q',m17:'k',m18:'q',m19:'qk',m20:'qk',m21:'qk',m22:'qk',m23:'q',m24:'qk',m25:'q',c01:'qk',c02:'qk',c03:'qk',c04:'k',c05:'q',c06:'q',c07:'qk',c08:'k',c09:'k',c10:'q',c11:'qk',c12:'k',c13:'q',x01:'q',x02:'q',x03:'qk',x04:'qk',x05:'qk',x06:'q',x07:'q',x08:'qk',x09:'q',x10:'q',x11:'q'};
+const QK={t01:'qk',t02:'qk',t03:'qk',t04:'qk',t05:'qk',t06:'qk',t07:'qk',t08:'qk',t09:'qk',t10:'qk',t11:'qk',t12:'qk',t13:'qk',t14:'qk',t15:'qk',m01:'k',m02:'qk',m03:'k',m04:'q',m05:'k',m06:'qk',m08:'qk',m09:'k',m10:'qk',m11:'q',m12:'q',m13:'q',m14:'qk',m15:'qk',m16:'q',m17:'k',m18:'q',m19:'qk',m20:'qk',m21:'qk',m22:'qk',m23:'q',m24:'qk',m25:'q',c01:'qk',c02:'qk',c03:'qk',c04:'k',c05:'q',c06:'q',c07:'qk',c08:'k',c09:'k',c10:'q',c11:'qk',c12:'k',c13:'q',x01:'q',x02:'q',x03:'qk',x04:'qk',x05:'qk',x06:'q',x07:'q',x08:'qk',x09:'q',x10:'q',x11:'q'};
 const DEF={};
 for(const[id,n,t,p,g]of D){const f=QK[id]||'';DEF[id]={id,n,t,p,g:g.split(', '),q:f.includes('q'),k:f.includes('k')}}
 
@@ -351,6 +366,7 @@ function cfg(){
   const v=S.settings.main||{},c=v.comp||{};
   const comp={};for(const[t]of TYPES)comp[t]=Math.max(0,Math.min(4,c[t]|0));
   if(!v.comp){comp.man=1;comp.side=1}
+  if(!('trang' in c))comp.trang=1;
   const days=Array.isArray(v.days)&&v.days.length?v.days.filter(i=>i>=0&&i<7):[0,1,2,3,4,5,6];
   const meals=Array.isArray(v.meals)&&v.meals.length?['trua','toi'].filter(m=>v.meals.includes(m)):(v.lunch?['trua','toi']:['toi']);
   return{comp,days,meals,smart:v.smart!==false,people:Math.max(1,Math.min(20,(v.people|0)||2)),extra:v.extra!==false};
@@ -358,14 +374,14 @@ function cfg(){
 const setCfg=ch=>put('settings','main',{...cfg(),...ch});
 const slotList=()=>{const c=cfg().comp;return TYPES.flatMap(([t])=>[...Array(c[t])].map((_,n)=>t+n))};
 const stype=s=>s.replace(/\d+$/,'');
-const fits=(d,t)=>t==='side'?d.t!=='man':d.t===t;
+const fits=(d,t)=>t==='side'?(d.t==='canh'||d.t==='xao'):d.t===t;
 
 function weekDays(){const t=new Date();t.setHours(12,0,0,0);const m=new Date(t);m.setDate(t.getDate()-(t.getDay()+6)%7+week*7);return[...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return d})}
 const days=()=>{const c=cfg();return weekDays().map((d,i)=>({d,i})).filter(x=>c.days.includes(x.i))};
 const keys=()=>{const c=cfg();return days().flatMap(({d})=>c.meals.map(s=>ymd(d)+'_'+s))};
 function mealOf(k){const m=S.meals[k];if(!m)return{};if(m.s&&typeof m.s==='object'){const o={};for(const[a,b]of Object.entries(m.s))o[a]=str(b);return o}return{man0:str(m.main),side0:str(m.side)}}
 
-function clean(v){v=v||{};const o={};if('n'in v)o.n=str(v.n);if(['man','canh','xao'].includes(v.t))o.t=v.t;if('p'in v)o.p=P[v.p]?v.p:'';if(Array.isArray(v.g))o.g=v.g.filter(x=>typeof x==='string').map(x=>x.slice(0,40)).slice(0,20);if('q'in v)o.q=!!v.q;if('k'in v)o.k=!!v.k;o.fav=!!v.fav;o.hidden=!!v.hidden;if(v.custom)o.custom=true;return o}
+function clean(v){v=v||{};const o={};if('n'in v)o.n=str(v.n);if(['man','canh','xao','trang'].includes(v.t))o.t=v.t;if('p'in v)o.p=P[v.p]?v.p:'';if(Array.isArray(v.g))o.g=v.g.filter(x=>typeof x==='string').map(x=>x.slice(0,40)).slice(0,20);if('q'in v)o.q=!!v.q;if('k'in v)o.k=!!v.k;o.fav=!!v.fav;o.hidden=!!v.hidden;if(v.custom)o.custom=true;return o}
 function dishes(){const o={};for(const id in DEF)o[id]={...DEF[id]};for(const[id,v]of Object.entries(S.dishes)){const b={...(o[id]||{}),...clean(v),id};if(b.n&&b.t)o[id]=b}return o}
 
 /* ---------- lưu trữ: máy này + đồng bộ qua /api/data ---------- */
@@ -557,7 +573,7 @@ function renderStep3(){
 }
 function shopKey(){return 'comnha.shop.'+ymd(weekDays()[0])}
 /* Nguyên liệu ghi dạng "tên 120g" = lượng cho 1 người một bữa */
-const UN={g:'g',gr:'g',gam:'g',kg:'kg',ml:'ml',l:'l','lít':'l',lit:'l','quả':'quả',qua:'quả','cái':'cái',cai:'cái','miếng':'miếng',mieng:'miếng','củ':'củ',cu:'củ','bó':'bó','cây':'cây','lá':'lá','con':'con'};
+const UN={g:'g',gr:'g',gam:'g',kg:'kg',ml:'ml',l:'l','lít':'l',lit:'l','quả':'quả',qua:'quả','cái':'cái',cai:'cái','miếng':'miếng',mieng:'miếng','củ':'củ',cu:'củ','bó':'bó','cây':'cây','lá':'lá','con':'con','hộp':'hộp',hop:'hộp','lọ':'lọ','gói':'gói',goi:'gói'};
 function parseIng(x){const t=String(x).trim(),m=t.match(/^(.*\S)\s+(\d+(?:[.,]\d+)?)\s*(\S*)$/);if(m){const w=m[3].toLowerCase();if(!w||UN[w]){let q=parseFloat(m[2].replace(',','.')),u=w?UN[w]:'';if(u==='kg'){q*=1000;u='g'}if(u==='l'){q*=1000;u='ml'}return{n:m[1].trim().toLowerCase(),q,u}}}return{n:t.toLowerCase(),q:null,u:''}}
 function fmtQ(q,u){if(u==='g'||u==='ml'){const r=q<100?Math.ceil(q/10)*10:Math.ceil(q/50)*50;return r>=1000?(r/1000).toLocaleString('vi-VN',{maximumFractionDigits:2})+(u==='g'?' kg':' lít'):r+' '+u}return Math.ceil(q-1e-9)+(u?' '+u:'')}
 /* số suất cho một bữa: số người, gấp đôi nếu nấu dư mang cơm trưa hôm sau */
