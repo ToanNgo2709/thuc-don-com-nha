@@ -165,6 +165,30 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 #toast button{background:var(--gold);color:#1f1714;border:0;min-height:36px;white-space:nowrap;flex:none}
 #toast span{white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.phead{display:none}
+/* bản in A4 */
+@media print{
+  @page{size:A4;margin:12mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;color:#000;padding:0;font-size:11pt}
+  body::before,header,.foot,#toast,dialog,button,.noprint,.spincard{display:none!important}
+  main{padding:0}.w{max-width:none;padding:0}
+  section{display:none!important}#v-buoc-3{display:block!important}
+  body.print-menu #pshop{break-before:page}
+  body.print-shop #pmenu{display:none}
+  .phead{display:block;margin:2px 0 10px;color:#444;font-size:10pt}
+  h2{font-size:20pt}h3{font-size:15pt;margin:0}
+  .hrow{margin:0 0 6px}
+  .menu,.shop{box-shadow:none;border:1px solid #bbb;border-radius:8px;background:#fff}
+  .mrow{break-inside:avoid;padding:7px 12px;grid-template-columns:90px minmax(0,1fr)}
+  .mrow.today{background:#fff}
+  .mrow li{font-size:11pt}
+  .sum{margin-top:8px}.chip{border-color:#bbb}
+  .shop{grid-template-columns:1fr 1fr;padding:2px 12px}
+  .shop label{min-height:0;padding:5px 0;break-inside:avoid}
+  .shop input{width:14px;height:14px}
+  .shop label:has(input:checked) .iname,.shop label:has(input:checked) .qty{text-decoration:none;color:inherit}
+}
 </style>
 </head>
 <body>
@@ -218,13 +242,18 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 </section>
 
 <section id="v-buoc-3" hidden>
-  <div class="hrow" style="margin-top:0"><h2 style="margin:0">Thực đơn tuần</h2><div class="grp"><button data-spin>Quay thực đơn mới</button><button id="copyweek">Sao chép thực đơn</button></div></div>
+  <div id="pmenu">
+  <div class="hrow" style="margin-top:0"><h2 style="margin:0">Thực đơn tuần</h2><div class="grp"><button id="printmenu" class="pri">In thực đơn</button><button data-spin>Quay thực đơn mới</button><button id="copyweek">Sao chép</button></div></div>
+  <p class="phead" id="phead"></p>
   <div id="menu"></div>
   <div class="sum" id="sum"></div>
-  <div class="hrow"><h3>Đi chợ</h3><div class="grp"><button id="copyshop">Sao chép danh sách</button><button id="clrshop" class="ghost">Bỏ đánh dấu</button></div></div>
+  </div>
+  <div id="pshop">
+  <div class="hrow"><h3>Đi chợ</h3><div class="grp"><button id="printshop">In danh sách</button><button id="copyshop">Sao chép danh sách</button><button id="clrshop" class="ghost">Bỏ đánh dấu</button></div></div>
   <p class="note" id="shopnote" style="margin:-4px 0 10px"></p>
   <div id="shop"></div>
-  <p class="note">Gom từ nguyên liệu chính của các món; gia vị (tỏi, hành, nước mắm…) không liệt kê. Dấu tích chỉ lưu trên máy này.</p>
+  </div>
+  <p class="note noprint">Gom từ nguyên liệu chính của các món; gia vị (tỏi, hành, nước mắm…) không liệt kê. Dấu tích chỉ lưu trên máy này.</p>
 </section>
 
 <section id="v-mon-an" hidden>
@@ -584,7 +613,7 @@ function shopItems(){
   for(const k of keys()){const cur=mealOf(k),x=mult(k);for(const s of sl){const d=ds[cur[s]];if(!d)continue;for(const g of d.g||[]){const p=parseIng(g);if(!p.n)continue;const id=p.n+'|'+p.u,e=m[id]=m[id]||{id,n:p.n,u:p.u,q:0,has:false,ds:new Set()};if(p.q!=null){e.q+=p.q*x;e.has=true}e.ds.add(d.n)}}}
   return Object.values(m).sort((a,b)=>a.n.localeCompare(b.n,'vi'));
 }
-function shopNote(){const c=cfg(),lo=keys().some(leftover);return 'Tính cho '+c.people+' người'+(lo?', đã gồm phần nấu dư mang cơm trưa':'')+'. Lượng ước tính, đã làm tròn lên.'}
+function shopNote(){const c=cfg(),lo=keys().some(leftover);return 'Tuần '+wlabel()+' · tính cho '+c.people+' người'+(lo?', đã gồm phần nấu dư mang cơm trưa':'')+'. Lượng ước tính, đã làm tròn lên.'}
 function renderShop(){
   const done=ls.get(shopKey(),[]),it=shopItems();
   q('shopnote').textContent=it.length?shopNote():'';
@@ -684,6 +713,16 @@ q('dlist').onclick=e=>{
 };
 q('shop').onchange=e=>{const c=e.target.closest('[data-sh]');if(!c)return;let done=ls.get(shopKey(),[]).filter(x=>x!==c.dataset.sh);if(c.checked)done.push(c.dataset.sh);ls.set(shopKey(),done)};
 q('clrshop').onclick=()=>{ls.del(shopKey());renderShop()};
+function doPrint(mode){
+  if(!progress()[0])return toast('Chưa có món nào để in.');
+  const c=cfg();q('phead').textContent='Tuần '+wlabel()+' · '+c.people+' người · in ngày '+dm(new Date());
+  document.body.classList.remove('print-menu','print-shop');document.body.classList.add(mode);
+  const done=()=>{document.body.classList.remove(mode);removeEventListener('afterprint',done)};
+  addEventListener('afterprint',done);
+  try{window.print()}catch(e){toast('Trình duyệt không hỗ trợ in.')}
+}
+q('printmenu').onclick=()=>doPrint('print-menu');
+q('printshop').onclick=()=>doPrint('print-shop');
 q('copyshop').onclick=()=>{const it=shopItems();if(!it.length)return toast('Danh sách đang trống.');copy('Đi chợ tuần '+wlabel()+' ('+cfg().people+' người)\n'+it.map(e=>'- '+e.n+(e.has?': '+fmtQ(e.q,e.u):'')).join('\n'),'Đã sao chép danh sách đi chợ.')};
 q('syncbtn').onclick=()=>{renderSync();q('sync').showModal()};
 q('sclose').onclick=()=>q('sync').close();
