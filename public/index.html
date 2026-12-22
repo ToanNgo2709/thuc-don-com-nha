@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Thực đơn cơm nhà</title>
-<meta name="description" content="Lên thực đơn bữa cơm gia đình theo tuần: mỗi bữa một món mặn và một canh hoặc rau xào.">
+<meta name="description" content="Lên thực đơn bữa cơm gia đình theo tuần: chọn số món mỗi bữa, chọn món, xem thực đơn và danh sách đi chợ.">
 <meta name="theme-color" content="#c62f1c">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,146 +12,226 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100e);--card:light-dark(#fff5f1,#211816);--line:light-dark(#f1d8ce,#3b2b26);--ink:light-dark(#1f1714,#f6ece8);--mute:light-dark(#6e5c55,#bfa9a1);--red:light-dark(#c62f1c,#e2513b);--band:light-dark(#c62f1c,#7a1b10);--gold:#f2b200;--canh:light-dark(#17698a,#6cc3df);--xao:light-dark(#3a7526,#8fd06f)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100e);--soft:light-dark(#fbf3ef,#1f1714);--card:light-dark(#ffffff,#231a17);--line:light-dark(#eedcd4,#3a2b26);--ink:light-dark(#1f1714,#f6ece8);--mute:light-dark(#76645d,#bba69e);--red:light-dark(#c62f1c,#e8573f);--gold:#f2b200;--canh:light-dark(#17698a,#6cc3df);--xao:light-dark(#3a7526,#8fd06f)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
-.w{max-width:1240px;margin:0 auto;padding:0 18px}
-header{background:var(--band);color:#fff}
-header .w{padding-top:26px}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0;font-weight:800}
-.sub{margin:8px 0 4px;opacity:.92}
-#status{font-size:14px;margin:0 0 12px;min-height:1.4em;opacity:.9}
-#syncbtn{background:rgb(255 255 255/.15);border-color:rgb(255 255 255/.4);color:#fff;flex:none}
-nav{display:flex;gap:4px;overflow-x:auto}
-nav a{flex:none;color:#fff;text-decoration:none;padding:12px 18px;border-radius:14px 14px 0 0;font-weight:600}
-nav a[aria-current]{background:var(--bg);color:var(--red)}
-main{padding:20px 0 70px}
-section[hidden]{display:none}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
-.grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.wk b{font-size:20px;padding:0 6px}
+body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.5 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+.w{max-width:880px;margin:0 auto;padding:0 16px}
 button,select,input{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px}
 button:hover{border-color:var(--red)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.pri{background:var(--gold);border-color:var(--gold);color:#1f1714;font-weight:600}
-button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
-.day{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 12px 10px 14px}
+.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.pri:hover{filter:brightness(1.08)}
+.ghost{border-color:transparent;background:none}
+section[hidden],[hidden]{display:none!important}
+
+/* đầu trang */
+header{background:var(--red);color:#fff}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;padding-bottom:4px}
+.brand{font-weight:800;font-size:20px;line-height:1.2}
+.top .grp button{background:rgb(255 255 255/.14);border-color:rgb(255 255 255/.35);color:#fff;min-height:40px;padding:0 12px;font-size:14px}
+.week{display:flex;align-items:center;gap:4px;padding-bottom:6px}
+.week b{font-size:clamp(22px,5vw,32px);line-height:1.1;font-weight:800;margin-right:auto}
+.week b small{display:block;font-size:13px;font-weight:500;opacity:.85}
+.week button{background:none;border:0;color:#fff;font-size:26px;min-width:44px;padding:0}
+.week button:hover{background:rgb(255 255 255/.15)}
+.week .now{font-size:14px;border:1px solid rgb(255 255 255/.4)}
+#status{font-size:13px;opacity:.85;margin:0;padding-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.steps a{color:#fff;text-decoration:none;padding:10px 6px 12px;text-align:center;border-radius:14px 14px 0 0;font-size:14px;font-weight:600;opacity:.8}
+.steps a span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid currentColor;margin-right:6px;font-size:13px}
+.steps a[aria-current]{background:var(--soft);color:var(--red);opacity:1}
+
+main{padding:22px 0}
+h2{font-size:clamp(26px,5vw,34px);line-height:1.1;margin:0 0 6px}
+h3{font-size:17px;margin:26px 0 10px}
+.lead{color:var(--mute);margin:0 0 18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 16px}
+
+/* bước 1 */
+.cnt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.cnt:last-child{border-bottom:0}
+.cnt b{display:block}.cnt small{color:var(--mute);font-size:14px}
+.stp{display:flex;align-items:center;gap:4px}
+.stp button{width:44px;padding:0;font-size:22px;border-radius:50%;line-height:1}
+.stp output{width:36px;text-align:center;font-size:22px;font-weight:800}
+.total{font-size:18px;margin:14px 2px 0}.total b{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border-radius:99px;padding:0 16px}
+.chips button[aria-pressed=true],.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sw{display:flex;gap:12px;align-items:flex-start;margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer}
+.sw input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--red);flex:none}
+.sw small{display:block;color:var(--mute);font-size:14px}
+
+/* bước 2 */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.prog{display:block;color:var(--mute);font-size:14px;margin-bottom:6px}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.days{display:grid;gap:12px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 10px 8px 14px}
 .day.today{border:2px solid var(--gold)}
-.day h3{margin:0 0 4px;font-size:18px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.day h3 span{font-weight:500;color:var(--mute);font-size:14px}
-.meal h4{margin:10px 0 2px;font-size:13px;color:var(--mute);font-weight:600}
-.row{display:grid;grid-template-columns:48px minmax(0,1fr) 44px;align-items:center;gap:4px}
-.tag{font-size:13px;font-weight:600;color:var(--red)}.tag.canh{color:var(--canh)}.tag.xao{color:var(--xao)}
-.dish{border:0;background:none;text-align:left;padding:6px 6px;font-weight:600;line-height:1.3;border-radius:10px}
-.dish:hover{background:var(--line)}
-.dish.empty{color:var(--mute);font-weight:400;font-style:italic}
+.day h4{margin:0 0 2px;font-size:17px;display:flex;gap:8px;align-items:baseline}
+.day h4 span{font-weight:500;color:var(--mute);font-size:14px}
+.ml{font-size:13px;color:var(--mute);font-weight:600;margin:8px 0 0}
+.slot{display:grid;grid-template-columns:62px minmax(0,1fr) 44px;align-items:center;gap:4px;border-top:1px dashed var(--line)}
+.ml+.slot,h4+.slot{border-top:0}
+.tag{font-size:13px;font-weight:600;color:var(--red)}.tag.canh{color:var(--canh)}.tag.xao{color:var(--xao)}.tag.side{color:var(--mute)}
+.dish{border:0;background:none;text-align:left;padding:8px;font-weight:600;line-height:1.3;border-radius:10px;min-height:44px}
+.dish:hover{background:var(--soft)}
+.dish.empty{color:var(--red);font-weight:500}
 .ico{border:0;background:none;padding:0;font-size:22px;color:var(--mute);border-radius:10px}
-.ico:hover{color:var(--red);background:var(--line)}
-.left{margin:0 0 4px 52px;font-size:13px;color:var(--mute)}.left.warn{color:var(--red)}
-.sum{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mute);font-size:14px}
-.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--ink)}
-h2{font-size:26px;margin:0 0 12px;line-height:1.15}
-form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:18px}
-label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.ico:hover{color:var(--red);background:var(--soft)}
+.left{margin:0 0 4px 66px;font-size:13px;color:var(--mute)}.left.warn{color:var(--red)}
+
+/* bước 3 */
+.menu{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.mrow{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow.today{background:light-dark(#fff8e0,#2b2412)}
+.mrow b{display:block;font-size:15px}.mrow small{color:var(--mute);font-size:13px}
+.mrow ul{margin:0;padding:0;list-style:none}
+.mrow li{display:flex;gap:8px;align-items:baseline}
+.mrow li em{font-style:normal;font-size:12px;font-weight:600;width:36px;flex:none}
+.mrow .ml{margin:4px 0 0}.mrow .ml:first-child{margin:0}
+.sum{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;color:var(--mute);font-size:14px;align-items:center}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--ink)}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:0 20px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 16px}
+.shop label{display:flex;gap:10px;align-items:center;min-height:48px;border-bottom:1px solid var(--line);cursor:pointer}
+.shop input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.shop label:has(input:checked) span{text-decoration:line-through;color:var(--mute)}
+.shop small{color:var(--mute);font-size:13px;display:block}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:28px 0 10px}
+.hrow h3{margin:0}
+.note{color:var(--mute);font-size:14px}
+.empty-state{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:28px;text-align:center;color:var(--mute)}
+
+/* kho món */
+form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:18px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)}
-.ck{display:flex;align-items:center;gap:8px;color:var(--ink);min-height:44px}.ck input{min-height:0;width:22px;height:22px;accent-color:var(--red)}
+.ck{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}.ck input{min-height:0;width:22px;height:22px;accent-color:var(--red)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
-.list{display:grid;gap:8px}
-.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.tabs button{border-radius:99px}
+.lbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:10px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 14px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.it:last-child{border-bottom:0}
 .it.off{opacity:.5}
 .it b{display:block}.it small{color:var(--mute);font-size:14px}
 .it .grp button{min-height:40px;padding:0 10px;font-size:14px}
 .fav[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1f1714}
-.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:4px 24px}
-.shop label{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;min-height:44px;border-bottom:1px solid var(--line)}
-.shop input{min-height:0;width:22px;height:22px;accent-color:var(--red)}
-.shop label:has(input:checked) span{text-decoration:line-through;color:var(--mute)}
-.shop small{color:var(--mute);font-size:13px;display:block}
-.note{color:var(--mute);font-size:14px}
+.grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* thanh dưới */
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:5}
+.foot .w{display:flex;gap:10px;align-items:center}
+.foot .msg{flex:1;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot button{white-space:nowrap}
+.foot .pri{min-width:150px;min-height:48px;font-size:16px}
+
+/* hộp thoại */
 dialog{border:0;border-radius:20px;padding:0;background:var(--bg);color:var(--ink);width:min(520px,94vw);max-height:86vh}
 dialog::backdrop{background:rgb(0 0 0/.45)}
-.dh{padding:16px 16px 8px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
-.dh h3{margin:0;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+@media(max-width:600px){dialog#pick{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:80vh}}
+.dh{padding:16px 16px 10px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
+.dh h3{margin:0;font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dh h3 button{border:0;background:none;font-size:20px;padding:0;min-width:44px}
 .db{padding:14px 16px 18px;display:grid;gap:12px}
 .db p{margin:0}
 .code{font-size:28px;font-weight:800;letter-spacing:.08em;color:var(--red);word-break:break-all}
-.plist{overflow:auto;max-height:52vh;padding:6px 10px 14px}
-.plist button{display:flex;width:100%;justify-content:space-between;gap:8px;text-align:left;border:0;background:none;border-radius:10px;padding:8px 8px}
-.plist button:hover{background:var(--card)}
-.plist small{color:var(--mute)}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;max-width:92vw;z-index:9}
-#toast[hidden]{display:none}
-#toast button{background:var(--gold);color:#1f1714;border:0;min-height:38px}
+.plist{overflow:auto;max-height:56vh;padding:6px 10px 14px}
+.plist button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:0;background:none;border-radius:10px;padding:10px 8px}
+.plist button:hover{background:var(--soft)}
+.plist button.cur{background:var(--soft);font-weight:600}
+.plist small{color:var(--mute);font-size:13px;flex:none}
+.plist .used span{color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;max-width:92vw;z-index:9;min-height:44px}
+#toast button{background:var(--gold);color:#1f1714;border:0;min-height:36px;white-space:nowrap;flex:none}
+#toast span{white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="w">
-  <div class="top">
-    <div>
-      <h1>Cơm nhà tuần này</h1>
-      <p class="sub">Mỗi bữa 2 món: một món mặn và một canh hoặc rau xào</p>
-    </div>
-    <button id="syncbtn">Đồng bộ</button>
+<header>
+  <div class="w top">
+    <div class="brand">Cơm nhà</div>
+    <div class="grp"><button id="kho">Kho món</button><button id="syncbtn">Đồng bộ</button></div>
   </div>
-  <p id="status"></p>
-  <nav>
-    <a href="#tuan" data-v="tuan">Thực đơn tuần</a>
-    <a href="#mon-an" data-v="mon-an">Kho món ăn</a>
-    <a href="#di-cho" data-v="di-cho">Đi chợ</a>
+  <div class="w week">
+    <b id="wlabel"></b>
+    <button id="prev" aria-label="Tuần trước">‹</button>
+    <button id="next" aria-label="Tuần sau">›</button>
+    <button id="today" class="now">Tuần này</button>
+  </div>
+  <div class="w"><p id="status"></p></div>
+  <nav class="w steps" id="steps">
+    <a href="#buoc-1" data-v="buoc-1"><span>1</span>Số món</a>
+    <a href="#buoc-2" data-v="buoc-2"><span>2</span>Chọn món</a>
+    <a href="#buoc-3" data-v="buoc-3"><span>3</span>Thực đơn</a>
   </nav>
-</div></header>
+</header>
 
 <main class="w">
-<section id="v-tuan">
-  <div class="bar">
-    <div class="grp wk">
-      <button id="prev" aria-label="Tuần trước">‹</button>
-      <b id="wlabel"></b>
-      <button id="next" aria-label="Tuần sau">›</button>
-      <button id="today">Tuần này</button>
+<section id="v-buoc-1">
+  <h2>Mỗi bữa ăn mấy món?</h2>
+  <p class="lead">Chọn số món từng loại cho một bữa. Bước sau sẽ chọn món cụ thể.</p>
+  <div class="panel" id="comp"></div>
+  <p class="total" id="ctotal"></p>
+  <h3>Lên thực đơn cho những ngày nào?</h3>
+  <div class="chips" id="cdays"></div>
+  <h3>Bữa nào?</h3>
+  <div class="chips" id="cmeals"></div>
+  <label class="sw"><input type="checkbox" id="smart"><span><b>Ngày thường ưu tiên món nhanh, để được qua hôm sau</b><small>Tối Thứ Hai đến Thứ Sáu gợi ý món nấu nhanh; tối Chủ Nhật đến Thứ Năm gợi ý món hâm lại được để mang cơm trưa hôm sau.</small></span></label>
+</section>
+
+<section id="v-buoc-2" hidden>
+  <h2>Chọn món</h2>
+  <p class="lead">Bấm vào từng ô để chọn món, hoặc để app gợi ý rồi đổi món nào chưa ưng.</p>
+  <div class="tools">
+    <button id="fill" class="pri">Gợi ý cho đủ</button>
+    <button id="shuffle">Gợi ý lại tất cả</button>
+    <button id="clear" class="ghost">Xóa hết</button>
     </div>
-    <div class="grp">
-      <button id="fill" class="pri">Gợi ý chỗ trống</button>
-      <button id="shuffle">Xáo lại cả tuần</button>
-      <button id="lunch" aria-pressed="false">Có bữa trưa</button>
-      <button id="copyweek">Sao chép thực đơn</button>
-    </div>
-  </div>
+  <span class="prog" id="prog"></span>
+  <div class="bar"><i id="pbar"></i></div>
   <div class="days" id="days"></div>
+</section>
+
+<section id="v-buoc-3" hidden>
+  <div class="hrow" style="margin-top:0"><h2 style="margin:0">Thực đơn tuần</h2><button id="copyweek">Sao chép thực đơn</button></div>
+  <div id="menu"></div>
   <div class="sum" id="sum"></div>
-  <p class="note">Bấm vào tên món để chọn món khác, bấm ↻ để đổi ngẫu nhiên. Bữa tối từ Thứ Hai đến Thứ Sáu ưu tiên món nấu nhanh; tối Chủ Nhật đến Thứ Năm ưu tiên món để được qua hôm sau, hâm lại làm cơm trưa. Cuối tuần thoải mái món cầu kỳ hơn. Gợi ý không lặp món trong tuần, không để hai bữa liền nhau cùng loại thịt cá và ưu tiên món yêu thích.</p>
+  <div class="hrow"><h3>Đi chợ</h3><div class="grp"><button id="copyshop">Sao chép danh sách</button><button id="clrshop" class="ghost">Bỏ đánh dấu</button></div></div>
+  <div id="shop"></div>
+  <p class="note">Gom từ nguyên liệu chính của các món; gia vị (tỏi, hành, nước mắm…) không liệt kê. Dấu tích chỉ lưu trên máy này.</p>
 </section>
 
 <section id="v-mon-an" hidden>
   <h2>Kho món ăn</h2>
+  <p class="lead">Thêm món nhà mình hay nấu, đánh dấu ★ món yêu thích để được gợi ý nhiều hơn, ẩn món không ăn.</p>
   <form class="add" id="addf">
-    <label>Tên món<input id="dn" required maxlength="60" placeholder="VD: Cá kho riềng"></label>
-    <label>Loại<select id="dt"><option value="man">Mặn</option><option value="canh">Canh</option><option value="xao">Rau xào</option></select></label>
-    <label id="dpw">Đạm chính<select id="dp"></select></label>
-    <label>Nguyên liệu (cách nhau dấu phẩy)<input id="dg" maxlength="200" placeholder="cá trắm, riềng"></label>
+    <label class="f">Tên món<input id="dn" required maxlength="60" placeholder="VD: Cá kho riềng"></label>
+    <label class="f">Loại<select id="dt"><option value="man">Món mặn</option><option value="canh">Canh</option><option value="xao">Rau xào</option></select></label>
+    <label class="f" id="dpw">Đạm chính<select id="dp"></select></label>
+    <label class="f">Nguyên liệu (cách nhau dấu phẩy)<input id="dg" maxlength="200" placeholder="cá trắm, riềng"></label>
     <label class="ck"><input type="checkbox" id="dq">Nấu nhanh (khoảng 30 phút)</label>
     <label class="ck"><input type="checkbox" id="dk">Để qua hôm sau được</label>
     <div class="grp"><button class="pri" id="dsub">Thêm món</button><button type="button" id="dcancel" hidden>Hủy sửa</button></div>
   </form>
-  <div class="bar">
+  <div class="lbar">
     <div class="tabs" id="ltabs"></div>
     <input id="lq" type="search" placeholder="Tìm món…" aria-label="Tìm món">
   </div>
   <div class="list" id="dlist"></div>
 </section>
-
-<section id="v-di-cho" hidden>
-  <div class="bar">
-    <h2 id="shoph" style="margin:0">Đi chợ</h2>
-    <div class="grp"><button id="copyshop" class="pri">Sao chép danh sách</button><button id="clrshop">Bỏ đánh dấu</button></div>
-  </div>
-  <div class="shop" id="shop"></div>
-  <p class="note">Danh sách gom từ nguyên liệu chính của các món trong tuần; gia vị (tỏi, hành, nước mắm…) không liệt kê. Dấu tích chỉ lưu trên máy này.</p>
-</section>
 </main>
+
+<div class="foot"><div class="w">
+  <button id="back" class="ghost">‹ Quay lại</button>
+  <span class="msg" id="fmsg"></span>
+  <button id="go" class="pri"></button>
+</div></div>
 
 <dialog id="pick">
   <div class="dh">
@@ -172,9 +252,12 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 <script>
 {
 const P={heo:'Heo',ga:'Gà',bo:'Bò',ca:'Cá',tom:'Tôm',muc:'Mực',trung:'Trứng',dau:'Đậu phụ',khac:'Khác'};
-const T={man:'Mặn',canh:'Canh',xao:'Xào'};
+const T={man:'Món mặn',canh:'Canh',xao:'Rau xào'};
+const TYPES=[['man','Món mặn','Thịt, cá, tôm, trứng, đậu'],['canh','Canh','Luôn là canh'],['xao','Rau xào','Luôn là rau xào'],['side','Canh hoặc xào','Tùy ngày, app chọn xen kẽ']];
+const TS={man:'Mặn',canh:'Canh',xao:'Xào',side:'Canh/Xào'};
 const SL={trua:'Bữa trưa',toi:'Bữa tối'};
 const DN=['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ Nhật'];
+const DS=['T2','T3','T4','T5','T6','T7','CN'];
 const D=[
 ['m01','Thịt kho trứng','man','heo','thịt ba chỉ, trứng vịt, nước dừa'],
 ['m02','Thịt rang cháy cạnh','man','heo','thịt ba chỉ'],
@@ -232,8 +315,8 @@ const DEF={};
 for(const[id,n,t,p,g]of D){const f=QK[id]||'';DEF[id]={id,n,t,p,g:g.split(', '),q:f.includes('q'),k:f.includes('k')}}
 
 /* Trạng thái: S.dishes = món thêm/sửa, S.meals = các bữa, S.settings.main = cài đặt */
-const S={dishes:{},meals:{},settings:{main:{lunch:false}}};
-let week=0,lt='man',pk=null,pf='all',editing=null,undoData=null,tt=null;
+const S={dishes:{},meals:{},settings:{}};
+let week=0,lt='man',pk=null,pf='all',editing=null,undoData=null,tt=null,view='buoc-1';
 const q=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
@@ -242,11 +325,26 @@ const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const dm=d=>`${d.getDate()}/${d.getMonth()+1}`;
 const hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const str=x=>typeof x==='string'?x.slice(0,80):'';
-const lunchOn=()=>!!(S.settings.main&&S.settings.main.lunch);
 
-function days(){const t=new Date();t.setHours(12,0,0,0);const m=new Date(t);m.setDate(t.getDate()-(t.getDay()+6)%7+week*7);return[...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return d})}
-const slots=()=>lunchOn()?['trua','toi']:['toi'];
-const keys=()=>days().flatMap(d=>slots().map(s=>ymd(d)+'_'+s));
+/* ---------- cài đặt bữa ---------- */
+function cfg(){
+  const v=S.settings.main||{},c=v.comp||{};
+  const comp={};for(const[t]of TYPES)comp[t]=Math.max(0,Math.min(4,c[t]|0));
+  if(!v.comp){comp.man=1;comp.side=1}
+  const days=Array.isArray(v.days)&&v.days.length?v.days.filter(i=>i>=0&&i<7):[0,1,2,3,4,5,6];
+  const meals=Array.isArray(v.meals)&&v.meals.length?['trua','toi'].filter(m=>v.meals.includes(m)):(v.lunch?['trua','toi']:['toi']);
+  return{comp,days,meals,smart:v.smart!==false};
+}
+const setCfg=ch=>put('settings','main',{...cfg(),...ch});
+const slotList=()=>{const c=cfg().comp;return TYPES.flatMap(([t])=>[...Array(c[t])].map((_,n)=>t+n))};
+const stype=s=>s.replace(/\d+$/,'');
+const fits=(d,t)=>t==='side'?d.t!=='man':d.t===t;
+
+function weekDays(){const t=new Date();t.setHours(12,0,0,0);const m=new Date(t);m.setDate(t.getDate()-(t.getDay()+6)%7+week*7);return[...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return d})}
+const days=()=>{const c=cfg();return weekDays().map((d,i)=>({d,i})).filter(x=>c.days.includes(x.i))};
+const keys=()=>{const c=cfg();return days().flatMap(({d})=>c.meals.map(s=>ymd(d)+'_'+s))};
+function mealOf(k){const m=S.meals[k];if(!m)return{};if(m.s&&typeof m.s==='object'){const o={};for(const[a,b]of Object.entries(m.s))o[a]=str(b);return o}return{man0:str(m.main),side0:str(m.side)}}
+
 function clean(v){v=v||{};const o={};if('n'in v)o.n=str(v.n);if(['man','canh','xao'].includes(v.t))o.t=v.t;if('p'in v)o.p=P[v.p]?v.p:'';if(Array.isArray(v.g))o.g=v.g.filter(x=>typeof x==='string').map(x=>x.slice(0,40)).slice(0,20);if('q'in v)o.q=!!v.q;if('k'in v)o.k=!!v.k;o.fav=!!v.fav;o.hidden=!!v.hidden;if(v.custom)o.custom=true;return o}
 function dishes(){const o={};for(const id in DEF)o[id]={...DEF[id]};for(const[id,v]of Object.entries(S.dishes)){const b={...(o[id]||{}),...clean(v),id};if(b.n&&b.t)o[id]=b}return o}
 
@@ -254,11 +352,11 @@ function dishes(){const o={};for(const id in DEF)o[id]={...DEF[id]};for(const[id
 const LS='comnha.v1',LQ='comnha.queue',LC='comnha.code';
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let code=ls.get(LC,''),queue=ls.get(LQ,[]),busy=false,lastSync=null,syncErr='';
-{const j=ls.get(LS,null);if(j){S.dishes=j.dishes||{};S.meals=j.meals||{};S.settings=j.settings||S.settings}}
+{const j=ls.get(LS,null);if(j){S.dishes=j.dishes||{};S.meals=j.meals||{};S.settings=j.settings||{}}}
 function applyOp({c,i,d}){S[c]=S[c]||{};if(d===null)delete S[c][i];else S[c][i]=d}
 function saveLocal(){ls.set(LS,S)}
-function put(c,i,d){const o={c,i,d};applyOp(o);saveLocal();if(code){queue.push(o);ls.set(LQ,queue);flush()}render();if(pk)renderPick()}
-function adopt(j){S.dishes=j.dishes||{};S.meals=j.meals||{};S.settings=j.settings||{main:{lunch:false}};for(const o of queue)applyOp(o);saveLocal();render();if(pk)renderPick()}
+function put(c,i,d){const o={c,i,d};applyOp(o);saveLocal();if(code){queue.push(o);ls.set(LQ,queue);flush()}render()}
+function adopt(j){S.dishes=j.dishes||{};S.meals=j.meals||{};S.settings=j.settings||{};for(const o of queue)applyOp(o);saveLocal();render()}
 async function api(method,body){const r=await fetch('/api/data?code='+encodeURIComponent(code),{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Lỗi '+r.status));return j}
 async function flush(){
   if(busy||!code||!queue.length)return;busy=true;const ops=queue.slice(),c=code;
@@ -272,80 +370,117 @@ async function pull(){
   catch(e){syncErr=e.message||'Mất mạng'}
   busy=false;showStatus();
 }
-function showStatus(){q('status').textContent=!code?'Đang lưu trên máy này. Bấm "Đồng bộ" để dùng chung với vợ/chồng.':syncErr?'Chưa đồng bộ được ('+syncErr+'), sẽ tự thử lại.'+(queue.length?' Còn '+queue.length+' thay đổi chờ gửi.':''):lastSync?'Đã đồng bộ lúc '+hm(lastSync)+'.':'Đang đồng bộ…';if(q('sync').open)renderSync()}
+function showStatus(){q('status').textContent=!code?'Chỉ lưu trên máy này · bấm Đồng bộ để dùng chung':syncErr?'Chưa đồng bộ được ('+syncErr+'), sẽ tự thử lại.':lastSync?'Đã đồng bộ lúc '+hm(lastSync)+'.':'Đang đồng bộ…';if(q('sync').open)renderSync()}
 setInterval(()=>{if(document.visibilityState==='visible')pull()},15000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
 addEventListener('online',flush);
 
-/* mã gia đình */
 function newCode(){const a='abcdefghjkmnpqrstuvwxyz23456789';const r=crypto.getRandomValues(new Uint8Array(10));return[...r].map(x=>a[x%a.length]).join('')}
 function inviteLink(){return location.origin+location.pathname+'?ma='+code}
-function startNew(){code=newCode();ls.set(LC,code);queue=[...Object.entries(S.dishes).map(([i,d])=>({c:'dishes',i,d})),...Object.entries(S.meals).map(([i,d])=>({c:'meals',i,d})),{c:'settings',i:'main',d:S.settings.main||{lunch:false}}];ls.set(LQ,queue);lastSync=null;showStatus();flush()}
+function startNew(){code=newCode();ls.set(LC,code);queue=[...Object.entries(S.dishes).map(([i,d])=>({c:'dishes',i,d})),...Object.entries(S.meals).map(([i,d])=>({c:'meals',i,d})),...Object.entries(S.settings).map(([i,d])=>({c:'settings',i,d}))];ls.set(LQ,queue);lastSync=null;showStatus();flush()}
 function join(c){c=String(c).trim().toLowerCase();if(!/^[a-z0-9]{8,32}$/.test(c)){toast('Mã không đúng, kiểm tra lại nhé.');return false}code=c;ls.set(LC,code);queue=[];ls.set(LQ,queue);lastSync=null;showStatus();pull();return true}
 function leave(){code='';ls.del(LC);queue=[];ls.del(LQ);lastSync=null;syncErr='';showStatus()}
 function renderSync(){
-  q('sbody').innerHTML=code?`<p>Mã gia đình của hai bạn</p><p class="code">${esc(code)}</p><p class="note">Gửi đường link dưới cho vợ/chồng mở trên điện thoại là dùng chung thực đơn. Ai có link đều xem và sửa được, đừng chia sẻ ra ngoài.</p><div class="grp"><button class="pri" id="scopy">Sao chép link mời</button><button id="sleave">Ngừng đồng bộ trên máy này</button></div><p class="note">${esc(q('status').textContent)}</p>`
-  :`<p>Tạo mã gia đình để hai máy cùng xem và sửa một thực đơn. Dữ liệu đang có trên máy này sẽ được đưa lên.</p><button class="pri" id="snew">Tạo mã gia đình</button><form id="sjoin" class="grp"><label style="flex:1">Hoặc nhập mã vợ/chồng đã tạo<input id="scode" autocomplete="off" autocapitalize="off" placeholder="VD: k7m2xq9pta"></label><button>Tham gia</button></form><p class="note">Khi tham gia, thực đơn trên máy này được thay bằng thực đơn chung.</p>`;
+  q('sbody').innerHTML=code?`<p>Mã gia đình của hai bạn</p><p class="code">${esc(code)}</p><p class="note">Gửi link dưới cho vợ/chồng mở trên điện thoại là dùng chung thực đơn. Ai có link đều xem và sửa được, đừng chia sẻ ra ngoài.</p><div class="grp"><button class="pri" id="scopy">Sao chép link mời</button><button id="sleave" class="ghost">Ngừng đồng bộ trên máy này</button></div><p class="note">${esc(q('status').textContent)}</p>`
+  :`<p>Tạo mã gia đình để hai máy cùng xem và sửa một thực đơn. Dữ liệu đang có trên máy này sẽ được đưa lên.</p><button class="pri" id="snew">Tạo mã gia đình</button><form id="sjoin" class="grp" style="align-items:end"><label class="f" style="flex:1">Hoặc nhập mã vợ/chồng đã tạo<input id="scode" autocomplete="off" autocapitalize="off" placeholder="VD: k7m2xq9pta"></label><button>Tham gia</button></form><p class="note">Khi tham gia, thực đơn trên máy này được thay bằng thực đơn chung.</p>`;
 }
-q('syncbtn').onclick=()=>{renderSync();q('sync').showModal()};
-q('sclose').onclick=()=>q('sync').close();
-q('sbody').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='snew'){startNew();renderSync()}else if(b.id==='scopy')copy(inviteLink(),'Đã sao chép link mời.');else if(b.id==='sleave'){leave();renderSync()}};
-q('sbody').onsubmit=e=>{e.preventDefault();if(join(q('scode').value))q('sync').close()};
 
 /* ---------- gợi ý ---------- */
-/* Bữa tối T2–T6: ưu tiên món nấu nhanh. Bữa tối CN–T5: ưu tiên món để được qua hôm sau (hâm lại làm cơm trưa). */
-function rule(k,f){const[dk,s]=k.split('_');if(s!=='toi')return null;const i=(new Date(dk+'T12:00').getDay()+6)%7;return{q:i<5,k:i<4||i===6,x:f==='main'?.08:.3}}
+/* Bữa tối T2–T6: ưu tiên món nấu nhanh. Bữa tối CN–T5: ưu tiên món để được qua hôm sau. */
+function rule(k,t){if(!cfg().smart)return null;const[dk,s]=k.split('_');if(s!=='toi')return null;const i=(new Date(dk+'T12:00').getDay()+6)%7;return{q:i<5,k:i<4||i===6,x:t==='man'?.08:.3}}
 function choose(pool,r){const w=pool.map(d=>(d.fav?3:1)*(r&&r.q&&!d.q?r.x:1)*(r&&r.k&&!d.k?r.x:1));let x=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){x-=w[i];if(x<0)return pool[i]}return pool[pool.length-1]}
-function setMeal(k,m){const v={main:m.main||'',side:m.side||''};const cur=S.meals[k];if(cur&&cur.main===v.main&&cur.side===v.side)return;if(!cur&&!v.main&&!v.side)return;put('meals',k,v.main||v.side?v:null)}
-function weekUsed(skip){const u=new Set();for(const k of keys()){const m=S.meals[k];if(!m)continue;if(!(skip&&skip[0]===k&&skip[1]==='main'))u.add(m.main);if(!(skip&&skip[0]===k&&skip[1]==='side'))u.add(m.side)}return u}
+function setMeal(k,m){const s={};for(const[a,b]of Object.entries(m||{}))if(b)s[a]=b;const cur=S.meals[k];if(JSON.stringify(cur?mealOf(k):{})===JSON.stringify(s))return;put('meals',k,Object.keys(s).length?{s}:null)}
+function weekUsed(skipK,skipS){const u=new Set(),sl=slotList();for(const k of keys()){const m=mealOf(k);for(const s of sl)if(m[s]&&!(k===skipK&&s===skipS))u.add(m[s])}return u}
 function fill(all){
-  const ds=dishes(),act=Object.values(ds).filter(d=>!d.hidden);
-  const mains=act.filter(d=>d.t==='man'),sides=act.filter(d=>d.t!=='man');
-  if(!mains.length||!sides.length){toast('Kho món đang trống, thêm món trước nhé.');return}
-  const ks=keys(),prev={};ks.forEach(k=>prev[k]=S.meals[k]?{...S.meals[k]}:null);
+  const ds=dishes(),act=Object.values(ds).filter(d=>!d.hidden),sl=slotList(),ks=keys();
+  const prev={};ks.forEach(k=>prev[k]=mealOf(k));
   const used=all?new Set():weekUsed();
-  let lp='',ls2='',n=0;
+  let lastP='',lastSide='',n=0;
   for(const k of ks){
-    const cur=all?{main:'',side:''}:{main:'',side:'',...S.meals[k]};
-    if(!ds[cur.main]){let p=mains.filter(d=>!used.has(d.id)&&d.p!==lp);if(!p.length)p=mains.filter(d=>!used.has(d.id));if(!p.length)p=mains;cur.main=choose(p,rule(k,'main')).id;n++}
-    if(!ds[cur.side]){let p=sides.filter(d=>!used.has(d.id));if(!p.length)p=sides;const a=p.filter(d=>d.t!==ls2);if(a.length&&Math.random()<.7)p=a;cur.side=choose(p,rule(k,'side')).id;n++}
-    used.add(cur.main);used.add(cur.side);lp=ds[cur.main].p;ls2=ds[cur.side].t;
+    const cur=all?{}:{...mealOf(k)},ps=new Set();
+    for(const s of sl){
+      const t=stype(s);let d=ds[cur[s]];
+      if(!d||!fits(d,t)){
+        const base=act.filter(x=>fits(x,t));if(!base.length)continue;
+        let p=base.filter(x=>!used.has(x.id));if(!p.length)p=base;
+        if(t==='man'){const a=p.filter(x=>x.p!==lastP&&!ps.has(x.p));if(a.length)p=a}
+        if(t==='side'){const a=p.filter(x=>x.t!==lastSide);if(a.length&&Math.random()<.7)p=a}
+        d=choose(p,rule(k,t));cur[s]=d.id;n++;
+      }
+      used.add(d.id);if(t==='man')ps.add(d.p);
+    }
+    const m0=ds[cur.man0];if(m0)lastP=m0.p;const s0=ds[cur.side0];if(s0)lastSide=s0.t;
     setMeal(k,cur);
   }
-  if(!n&&!all){toast('Tuần này đã đủ món rồi.');return}
-  undoData=prev;toast(all?'Đã xáo lại cả tuần.':'Đã gợi ý '+n+' món.',true);
+  if(!n&&!all){toast('Đã chọn đủ món rồi.');return}
+  undoData=prev;toast(all?'Đã gợi ý lại tất cả.':'Đã gợi ý '+n+' món.',true);
 }
-function reroll(k,f){
-  const ds=dishes(),cur={main:'',side:'',...S.meals[k]},used=weekUsed([k,f]);
-  const want=f==='main'?d=>d.t==='man':d=>d.t!=='man';
-  let p=Object.values(ds).filter(d=>!d.hidden&&want(d)&&d.id!==cur[f]&&!used.has(d.id));
-  if(!p.length)p=Object.values(ds).filter(d=>!d.hidden&&want(d)&&d.id!==cur[f]);
+function reroll(k,s){
+  const ds=dishes(),cur=mealOf(k),t=stype(s),used=weekUsed(k,s);
+  let p=Object.values(ds).filter(d=>!d.hidden&&fits(d,t)&&d.id!==cur[s]&&!used.has(d.id));
+  if(!p.length)p=Object.values(ds).filter(d=>!d.hidden&&fits(d,t)&&d.id!==cur[s]);
   if(!p.length)return;
-  undoData={[k]:S.meals[k]?{...S.meals[k]}:null};
-  cur[f]=choose(p,rule(k,f)).id;setMeal(k,cur);
+  undoData={[k]:{...cur}};cur[s]=choose(p,rule(k,t)).id;setMeal(k,cur);
 }
-function doUndo(){if(!undoData)return;for(const[k,v]of Object.entries(undoData))setMeal(k,v||{});undoData=null;hideToast()}
+function doUndo(){if(!undoData)return;for(const[k,v]of Object.entries(undoData))setMeal(k,v);undoData=null;hideToast()}
 
 /* ---------- hiển thị ---------- */
-function render(){renderWeek();renderDishes();renderShop()}
-function wlabel(){const d=days();return dm(d[0])+' – '+dm(d[6])}
-function renderWeek(){
-  const ds=dishes(),today=ymd(new Date());
-  q('wlabel').textContent=wlabel();
-  q('lunch').setAttribute('aria-pressed',String(lunchOn()));
-  const cnt={},sc={canh:0,xao:0};
-  q('days').innerHTML=days().map((d,i)=>{
+function wlabel(){const d=weekDays();return dm(d[0])+' – '+dm(d[6])}
+function progress(){const sl=slotList(),ks=keys();let f=0;for(const k of ks){const m=mealOf(k);for(const s of sl)if(m[s])f++}return[f,sl.length*ks.length]}
+function render(){
+  q('wlabel').innerHTML=`<small>${week===0?'Tuần này':week===1?'Tuần sau':week===-1?'Tuần trước':'Tuần'}</small>${wlabel()}`;
+  q('today').hidden=week===0;
+  if(view==='buoc-1')renderStep1();else if(view==='buoc-2')renderStep2();else if(view==='buoc-3')renderStep3();else renderDishes();
+  renderFoot();if(pk)renderPick();
+}
+function renderStep1(){
+  const c=cfg(),tot=Object.values(c.comp).reduce((a,b)=>a+b,0);
+  q('comp').innerHTML=TYPES.map(([t,l,h])=>`<div class="cnt"><div><b>${l}</b><small>${h}</small></div><div class="stp"><button data-dec="${t}" aria-label="Bớt ${l}"${c.comp[t]?'':' disabled'}>−</button><output>${c.comp[t]}</output><button data-inc="${t}" aria-label="Thêm ${l}"${c.comp[t]>=4?' disabled':''}>+</button></div></div>`).join('');
+  q('ctotal').innerHTML=tot?`Mỗi bữa <b>${tot} món</b>: `+TYPES.filter(([t])=>c.comp[t]).map(([t,l])=>c.comp[t]+' '+l.toLowerCase()).join(' + '):'Chọn ít nhất 1 món cho mỗi bữa.';
+  q('cdays').innerHTML=DN.map((n,i)=>`<button data-day="${i}" aria-pressed="${c.days.includes(i)}">${DS[i]}</button>`).join('');
+  q('cmeals').innerHTML=['trua','toi'].map(m=>`<button data-meal="${m}" aria-pressed="${c.meals.includes(m)}">${SL[m]}</button>`).join('');
+  q('smart').checked=c.smart;
+}
+function renderStep2(){
+  const ds=dishes(),c=cfg(),sl=slotList(),today=ymd(new Date());
+  const[f,t]=progress();
+  q('prog').textContent=`Đã chọn ${f}/${t} món`;q('pbar').style.width=(t?f/t*100:0)+'%';
+  if(!sl.length){q('days').innerHTML='<div class="empty-state">Chưa có món nào cho mỗi bữa. Quay lại bước 1 để chọn số món.</div>';return}
+  q('days').innerHTML=days().map(({d,i})=>{
     const dk=ymd(d);
-    return `<article class="day${dk===today?' today':''}"><h3>${DN[i]}<span>${dm(d)}${dk===today?' · hôm nay':''}</span></h3>`+
-    slots().map(s=>{
-      const k=dk+'_'+s,m=S.meals[k]||{},a=ds[m.main],b=ds[m.side];
-      if(a)cnt[a.p]=(cnt[a.p]||0)+1;if(b)sc[b.t]++;
-      const row=(f,x,tag,cls)=>`<div class="row"><span class="tag ${cls}">${tag}</span><button class="dish${x?'':' empty'}" data-k="${k}" data-f="${f}">${x?esc(x.n):'Chọn món'}</button><button class="ico" data-r="${k}" data-f="${f}" aria-label="Đổi món khác">↻</button></div>`;
-      return `<div class="meal">${lunchOn()?`<h4>${SL[s]}</h4>`:''}${row('main',a,'Mặn','man')}${row('side',b,b?T[b.t]:'Canh/Xào',b?b.t:'')}${s==='toi'&&(i<4||i===6)&&a?`<p class="left${a.k?'':' warn'}">${a.k?'Để phần mang trưa '+DN[(i+1)%7]:'Món mặn này không hợp để qua đêm'}</p>`:''}</div>`;
+    return `<article class="day${dk===today?' today':''}"><h4>${DN[i]}<span>${dm(d)}${dk===today?' · hôm nay':''}</span></h4>`+c.meals.map(m=>{
+      const k=dk+'_'+m,cur=mealOf(k);
+      const rows=sl.map(s=>{const st=stype(s),x=ds[cur[s]],cls=x&&st==='side'?x.t:st;return `<div class="slot"><span class="tag ${cls}">${x&&st==='side'?TS[x.t]:TS[st]}</span><button class="dish${x?'':' empty'}" data-k="${k}" data-s="${s}">${x?esc(x.n):'+ Chọn món'}</button><button class="ico" data-r="${k}" data-s="${s}" aria-label="Đổi món khác">↻</button></div>`}).join('');
+      const a=ds[cur.man0],note=c.smart&&m==='toi'&&(i<4||i===6)&&a?`<p class="left${a.k?'':' warn'}">${a.k?'Để phần mang trưa '+DN[(i+1)%7]:'Món này không hợp để qua đêm'}</p>`:'';
+      return (c.meals.length>1?`<p class="ml">${SL[m]}</p>`:'')+rows+note;
     }).join('')+'</article>';
   }).join('');
+}
+function renderStep3(){
+  const ds=dishes(),c=cfg(),sl=slotList(),today=ymd(new Date()),cnt={};
+  const[f]=progress();
+  if(!f){q('menu').innerHTML='<div class="empty-state">Tuần này chưa có món nào. Sang bước 2 để chọn món nhé.</div>';q('sum').innerHTML='';renderShop();return}
+  q('menu').innerHTML='<div class="menu">'+days().map(({d,i})=>{
+    const dk=ymd(d);
+    return `<div class="mrow${dk===today?' today':''}"><div><b>${DN[i]}</b><small>${dm(d)}</small></div><div>`+c.meals.map(m=>{
+      const cur=mealOf(dk+'_'+m);
+      const li=sl.map(s=>ds[cur[s]]).filter(Boolean).map(x=>{if(x.t==='man')cnt[x.p]=(cnt[x.p]||0)+1;return `<li><em class="tag ${x.t}">${TS[x.t]}</em><span>${esc(x.n)}</span></li>`}).join('');
+      return (c.meals.length>1?`<p class="ml">${SL[m]}</p>`:'')+(li?`<ul>${li}</ul>`:'<p class="note" style="margin:0">Chưa chọn món</p>');
+    }).join('')+'</div></div>';
+  }).join('')+'</div>';
   const ps=Object.entries(cnt).sort((x,y)=>y[1]-x[1]);
-  q('sum').innerHTML=ps.length?'Trong tuần: '+ps.map(([p,c])=>`<span class="chip">${esc(P[p]||'Khác')} ×${c}</span>`).join('')+`<span class="chip">Canh ×${sc.canh}</span><span class="chip">Xào ×${sc.xao}</span>`:'';
+  q('sum').innerHTML=ps.length?'Đạm trong tuần: '+ps.map(([p,n])=>`<span class="chip">${esc(P[p]||'Khác')} ×${n}</span>`).join(''):'';
+  renderShop();
+}
+function shopKey(){return 'comnha.shop.'+ymd(weekDays()[0])}
+function shopItems(){
+  const ds=dishes(),m={},sl=slotList();
+  for(const k of keys()){const cur=mealOf(k);for(const s of sl){const d=ds[cur[s]];if(!d)continue;for(const g of d.g||[]){const n=g.trim().toLowerCase();if(n)(m[n]=m[n]||[]).push(d.n)}}}
+  return Object.entries(m).sort((a,b)=>a[0].localeCompare(b[0],'vi'));
+}
+function renderShop(){
+  const done=ls.get(shopKey(),[]),it=shopItems();
+  q('shop').innerHTML=it.length?'<div class="shop">'+it.map(([n,ds])=>`<label><input type="checkbox" data-sh="${esc(n)}"${done.includes(n)?' checked':''}><span>${esc(n)}<small>${esc([...new Set(ds)].join(', '))}</small></span></label>`).join('')+'</div>':'<div class="empty-state">Chưa có nguyên liệu nào.</div>';
 }
 function renderDishes(){
   const ds=Object.values(dishes()),qq=norm(q('lq').value.trim());
@@ -353,52 +488,66 @@ function renderDishes(){
   const list=ds.filter(d=>d.t===lt&&(!qq||norm(d.n).includes(qq))).sort((a,b)=>(b.fav-a.fav)||a.n.localeCompare(b.n,'vi'));
   q('dlist').innerHTML=list.map(d=>`<div class="it${d.hidden?' off':''}"><div><b>${esc(d.n)}</b><small>${d.t==='man'&&d.p?esc(P[d.p])+' · ':''}${esc((d.g||[]).join(', '))}${d.q?' · nấu nhanh':''}${d.k?' · để được qua hôm sau':''}${d.hidden?' · đang ẩn':''}</small></div><div class="grp"><button class="fav" data-fav="${d.id}" aria-pressed="${!!d.fav}" aria-label="Yêu thích">★</button><button data-ed="${d.id}">Sửa</button>${d.custom&&!DEF[d.id]?`<button data-del="${d.id}">Xóa</button>`:`<button data-hide="${d.id}">${d.hidden?'Hiện':'Ẩn'}</button>`}</div></div>`).join('')||'<p class="note">Không có món nào.</p>';
 }
-function shopKey(){return 'comnha.shop.'+ymd(days()[0])}
-function shopItems(){
-  const ds=dishes(),m={};
-  for(const k of keys()){const x=S.meals[k];if(!x)continue;for(const id of[x.main,x.side]){const d=ds[id];if(!d)continue;for(const g of d.g||[]){const n=g.trim().toLowerCase();if(!n)continue;(m[n]=m[n]||[]).push(d.n)}}}
-  return Object.entries(m).sort((a,b)=>a[0].localeCompare(b[0],'vi'));
-}
-function renderShop(){
-  q('shoph').textContent='Đi chợ tuần '+wlabel();
-  const done=ls.get(shopKey(),[]);
-  const it=shopItems();
-  q('shop').innerHTML=it.map(([n,ds])=>`<label><input type="checkbox" data-sh="${esc(n)}"${done.includes(n)?' checked':''}><span>${esc(n)}<small>${esc([...new Set(ds)].join(', '))}</small></span></label>`).join('')||'<p class="note">Chưa có món nào trong tuần này. Lên thực đơn trước nhé.</p>';
+function renderFoot(){
+  const[f,t]=progress(),c=cfg(),tot=Object.values(c.comp).reduce((a,b)=>a+b,0);
+  const F={'buoc-1':[null,'Tiếp: chọn món',`${tot} món/bữa · ${c.days.length} ngày`],'buoc-2':['buoc-1','Xem thực đơn',f<t?`Còn ${t-f} món trống`:'Đủ món rồi'],'buoc-3':['buoc-2','Sửa món',''],'mon-an':['back','Xong','']}[view];
+  q('back').hidden=!F[0];q('go').textContent=F[1];q('fmsg').textContent=F[2];
 }
 function renderPick(){
-  if(!pk)return;
-  const ds=Object.values(dishes()),qq=norm(q('pq').value.trim()),used=weekUsed();
-  const side=pk.f==='side';
-  q('ptabs').innerHTML=side?[['all','Tất cả'],['canh','Canh'],['xao','Xào']].map(([v,l])=>`<button data-pf="${v}" aria-pressed="${pf===v}">${l}</button>`).join(''):'';
-  const cur=(S.meals[pk.k]||{})[pk.f];
-  const list=ds.filter(d=>(side?d.t!=='man'&&(pf==='all'||d.t===pf):d.t==='man')&&(!qq||norm(d.n).includes(qq))).sort((a,b)=>(a.hidden-b.hidden)||(b.fav-a.fav)||a.n.localeCompare(b.n,'vi'));
-  q('plist').innerHTML=`<button data-pick=""><span>Để trống</span></button>`+list.map(d=>`<button data-pick="${d.id}"${d.id===cur?' style="font-weight:600"':''}><span>${d.fav?'★ ':''}${esc(d.n)}</span><small>${d.id===cur?'đang chọn':used.has(d.id)?'đã có trong tuần':(side?T[d.t]:esc(P[d.p]||''))+(d.q?' · nhanh':'')+(d.k?' · để được':'')}</small></button>`).join('');
+  const ds=Object.values(dishes()),qq=norm(q('pq').value.trim()),used=weekUsed(pk.k,pk.s),t=stype(pk.s);
+  q('ptabs').innerHTML=t==='side'?[['all','Tất cả'],['canh','Canh'],['xao','Xào']].map(([v,l])=>`<button data-pf="${v}" aria-pressed="${pf===v}">${l}</button>`).join(''):'';
+  const cur=mealOf(pk.k)[pk.s],r=rule(pk.k,t);
+  const good=d=>!r||((!r.q||d.q)&&(!r.k||d.k));
+  const list=ds.filter(d=>fits(d,t)&&(t!=='side'||pf==='all'||d.t===pf)&&(!qq||norm(d.n).includes(qq))).sort((a,b)=>(a.hidden-b.hidden)||(used.has(a.id)-used.has(b.id))||(good(b)-good(a))||(b.fav-a.fav)||a.n.localeCompare(b.n,'vi'));
+  q('plist').innerHTML=(cur?`<button data-pick=""><span>Bỏ trống ô này</span></button>`:'')+list.map(d=>`<button data-pick="${d.id}" class="${d.id===cur?'cur':used.has(d.id)?'used':''}"><span>${d.fav?'★ ':''}${esc(d.n)}</span><small>${d.id===cur?'đang chọn':used.has(d.id)?'đã có trong tuần':[t==='side'?TS[d.t]:P[d.p]||'',d.q?'nhanh':'',d.k?'để được':''].filter(Boolean).join(' · ')}</small></button>`).join('');
 }
-function openPick(k,f){pk={k,f};pf='all';q('pq').value='';const[d,s]=k.split('_');const dd=days().find(x=>ymd(x)===d);q('ptitle').textContent=(f==='main'?'Món mặn':'Canh hoặc xào')+' · '+(dd?DN[(dd.getDay()+6)%7]:'')+(lunchOn()?' · '+SL[s].toLowerCase():'');renderPick();q('pick').showModal()}
+function openPick(k,s){pk={k,s};pf='all';q('pq').value='';const[dk,m]=k.split('_');const i=(new Date(dk+'T12:00').getDay()+6)%7;q('ptitle').textContent=TYPES.find(x=>x[0]===stype(s))[1]+' · '+DN[i]+(cfg().meals.length>1?' · '+SL[m].toLowerCase():'');renderPick();q('pick').showModal()}
 
 function toast(msg,undo){q('tmsg').textContent=msg;q('tact').hidden=!undo;q('toast').hidden=false;clearTimeout(tt);tt=setTimeout(hideToast,undo?7000:3500)}
 function hideToast(){q('toast').hidden=true}
 async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg)}catch(e){toast('Trình duyệt không cho sao chép.')}}
 
 /* ---------- điều hướng ---------- */
-function route(){const v=['tuan','mon-an','di-cho'].includes(location.hash.slice(1))?location.hash.slice(1):'tuan';for(const s of['tuan','mon-an','di-cho'])q('v-'+s).hidden=s!==v;document.querySelectorAll('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+const VIEWS=['buoc-1','buoc-2','buoc-3','mon-an'];
+let prevView='buoc-1';
+function route(){
+  const h=location.hash.slice(1);
+  if(h!==view&&view!=='mon-an')prevView=view;
+  view=VIEWS.includes(h)?h:(progress()[0]?'buoc-3':'buoc-1');
+  for(const v of VIEWS)q('v-'+v).hidden=v!==view;
+  document.querySelectorAll('#steps a').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'));
+  render();scrollTo(0,0);
+}
+const go=v=>{location.hash=v};
 addEventListener('hashchange',route);
 
 /* ---------- sự kiện ---------- */
 q('prev').onclick=()=>{week--;render()};
 q('next').onclick=()=>{week++;render()};
 q('today').onclick=()=>{week=0;render()};
+q('kho').onclick=()=>go('mon-an');
+q('go').onclick=()=>{
+  if(view==='buoc-1'){if(!slotList().length)return toast('Chọn ít nhất 1 món cho mỗi bữa nhé.');go('buoc-2')}
+  else if(view==='buoc-2')go('buoc-3');
+  else if(view==='buoc-3')go('buoc-2');
+  else go(prevView);
+};
+q('back').onclick=()=>{if(view==='mon-an')go(prevView);else go(view==='buoc-3'?'buoc-2':'buoc-1')};
+q('comp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=cfg().comp,t=b.dataset.inc||b.dataset.dec;c[t]=Math.max(0,Math.min(4,c[t]+(b.dataset.inc?1:-1)));setCfg({comp:c})};
+q('cdays').onclick=e=>{const b=e.target.closest('[data-day]');if(!b)return;const i=+b.dataset.day,d=cfg().days;const n=d.includes(i)?d.filter(x=>x!==i):[...d,i].sort();if(!n.length)return toast('Cần ít nhất 1 ngày.');setCfg({days:n})};
+q('cmeals').onclick=e=>{const b=e.target.closest('[data-meal]');if(!b)return;const m=b.dataset.meal,d=cfg().meals;const n=d.includes(m)?d.filter(x=>x!==m):[...d,m];if(!n.length)return toast('Cần ít nhất 1 bữa.');setCfg({meals:n})};
+q('smart').onchange=e=>setCfg({smart:e.target.checked});
 q('fill').onclick=()=>fill(false);
 q('shuffle').onclick=()=>fill(true);
-q('lunch').onclick=()=>put('settings','main',{lunch:!lunchOn()});
+q('clear').onclick=()=>{const ks=keys(),prev={};ks.forEach(k=>prev[k]=mealOf(k));if(!progress()[0])return;ks.forEach(k=>setMeal(k,{}));undoData=prev;toast('Đã xóa hết món trong tuần.',true)};
 q('tact').onclick=doUndo;
-q('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r)reroll(b.dataset.r,b.dataset.f);else if(b.dataset.k)openPick(b.dataset.k,b.dataset.f)};
-q('copyweek').onclick=()=>{const ds=dishes();const L=['Thực đơn tuần '+wlabel()];days().forEach((d,i)=>{const p=slots().map(s=>{const m=S.meals[ymd(d)+'_'+s]||{};const t=[ds[m.main]?.n,ds[m.side]?.n].filter(Boolean).join(' + ')||'(chưa chọn)';return(lunchOn()?(s==='trua'?'Trưa: ':'Tối: '):'')+t});L.push(DN[i]+' '+dm(d)+': '+p.join('; '))});copy(L.join('\n'),'Đã sao chép thực đơn.')};
+q('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r)reroll(b.dataset.r,b.dataset.s);else if(b.dataset.k)openPick(b.dataset.k,b.dataset.s)};
+q('copyweek').onclick=()=>{const ds=dishes(),c=cfg(),sl=slotList();const L=['Thực đơn tuần '+wlabel()];days().forEach(({d,i})=>{const p=c.meals.map(m=>{const cur=mealOf(ymd(d)+'_'+m);const t=sl.map(s=>ds[cur[s]]?.n).filter(Boolean).join(' + ')||'(chưa chọn)';return(c.meals.length>1?(m==='trua'?'Trưa: ':'Tối: '):'')+t});L.push(DN[i]+' '+dm(d)+': '+p.join('; '))});copy(L.join('\n'),'Đã sao chép thực đơn.')};
 q('pclose').onclick=()=>q('pick').close();
 q('pick').addEventListener('close',()=>{pk=null});
 q('pq').oninput=renderPick;
 q('ptabs').onclick=e=>{const b=e.target.closest('[data-pf]');if(b){pf=b.dataset.pf;renderPick()}};
-q('plist').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b||!pk)return;const cur={main:'',side:'',...S.meals[pk.k]};undoData={[pk.k]:S.meals[pk.k]?{...S.meals[pk.k]}:null};cur[pk.f]=b.dataset.pick;setMeal(pk.k,cur);q('pick').close()};
+q('plist').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b||!pk)return;const cur=mealOf(pk.k);undoData={[pk.k]:{...cur}};cur[pk.s]=b.dataset.pick;const k=pk.k;q('pick').close();setMeal(k,cur)};
 q('lq').oninput=renderDishes;
 q('ltabs').onclick=e=>{const b=e.target.closest('[data-lt]');if(b){lt=b.dataset.lt;renderDishes()}};
 q('dp').innerHTML=Object.entries(P).map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
@@ -413,8 +562,8 @@ q('addf').onsubmit=e=>{
   const v={...(editing?S.dishes[editing]:{}),n,t,p:t==='man'?q('dp').value:'',g:q('dg').value.split(',').map(s=>s.trim()).filter(Boolean),q:q('dq').checked,k:q('dk').checked};
   const id=editing||('u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   if(!editing)v.custom=true;
+  toast(editing?'Đã lưu món.':'Đã thêm "'+n+'".');lt=t;resetForm();
   put('dishes',id,clean({...ds[id],...v}));
-  toast(editing?'Đã lưu món.':'Đã thêm "'+n+'".');lt=t;resetForm();renderDishes();
 };
 q('dlist').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const ds=dishes();
@@ -427,10 +576,14 @@ q('dlist').onclick=e=>{
 q('shop').onchange=e=>{const c=e.target.closest('[data-sh]');if(!c)return;let done=ls.get(shopKey(),[]).filter(x=>x!==c.dataset.sh);if(c.checked)done.push(c.dataset.sh);ls.set(shopKey(),done)};
 q('clrshop').onclick=()=>{ls.del(shopKey());renderShop()};
 q('copyshop').onclick=()=>{const it=shopItems();if(!it.length)return toast('Danh sách đang trống.');copy('Đi chợ tuần '+wlabel()+'\n'+it.map(([n])=>'- '+n).join('\n'),'Đã sao chép danh sách đi chợ.')};
+q('syncbtn').onclick=()=>{renderSync();q('sync').showModal()};
+q('sclose').onclick=()=>q('sync').close();
+q('sbody').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='snew'){startNew();renderSync()}else if(b.id==='scopy')copy(inviteLink(),'Đã sao chép link mời.');else if(b.id==='sleave'){leave();renderSync()}};
+q('sbody').onsubmit=e=>{e.preventDefault();if(join(q('scode').value))q('sync').close()};
 
 /* ---------- khởi động ---------- */
 {const m=new URLSearchParams(location.search).get('ma');if(m){history.replaceState(null,'',location.pathname+location.hash);if(m!==code)join(m)}}
-syncType();route();render();showStatus();pull();
+syncType();route();showStatus();pull();
 }
 </script>
 </body>
