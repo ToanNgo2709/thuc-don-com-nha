@@ -68,6 +68,14 @@ h3{font-size:17px;margin:26px 0 10px}
 
 /* bước 2 */
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.spinbtn{min-height:52px;font-size:17px;padding:0 22px}
+.spincard{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border:2px solid var(--red);border-radius:20px;padding:14px 16px;margin-bottom:22px}
+.spincard b{display:block;font-size:17px}.spincard small{color:var(--mute);font-size:14px}
+.spincard .spinbtn{flex:1 1 220px}
+.dish.spin{color:var(--mute);font-weight:500;filter:blur(.4px)}
+.dish.land{animation:land .4s ease-out}
+@keyframes land{0%{transform:scale(.92);background:var(--soft)}55%{transform:scale(1.05)}100%{transform:none}}
+body.spinning button:not(.dish){pointer-events:none}
 .prog{display:block;color:var(--mute);font-size:14px;margin-bottom:6px}
 .bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:18px}
 .bar i{display:block;height:100%;background:var(--red);transition:width .3s}
@@ -85,7 +93,7 @@ h3{font-size:17px;margin:26px 0 10px}
 .dish.empty{color:var(--red);font-weight:500}
 .ico{border:0;background:none;padding:0;font-size:22px;color:var(--mute);border-radius:10px}
 .ico:hover{color:var(--red);background:var(--soft)}
-.left{margin:0 0 4px 66px;font-size:13px;color:var(--mute)}.left.warn{color:var(--red)}
+.left{margin:0 0 4px 66px;font-size:13px;color:var(--mute)}.left.warn{color:var(--man)}
 
 /* bước 3 */
 .menu{background:var(--card);border:1px solid var(--line);box-shadow:0 3px 14px rgb(70 120 20/.08);border-radius:20px;overflow:hidden}
@@ -179,6 +187,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 <section id="v-buoc-1">
   <h2>Mỗi bữa ăn mấy món?</h2>
   <p class="lead">Chọn số món từng loại cho một bữa. Bước sau sẽ chọn món cụ thể.</p>
+  <div class="spincard"><div><b>Muốn nhanh?</b><small>Bấm một nút là có thực đơn cả tuần theo cài đặt bên dưới.</small></div><button data-spin class="pri spinbtn">Quay ngẫu nhiên cả tuần</button></div>
   <div class="panel" id="comp"></div>
   <p class="total" id="ctotal"></p>
   <h3>Lên thực đơn cho những ngày nào?</h3>
@@ -192,8 +201,8 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
   <h2>Chọn món</h2>
   <p class="lead">Bấm vào từng ô để chọn món, hoặc để app gợi ý rồi đổi món nào chưa ưng.</p>
   <div class="tools">
-    <button id="fill" class="pri">Gợi ý cho đủ</button>
-    <button id="shuffle">Gợi ý lại tất cả</button>
+    <button data-spin class="pri spinbtn">Quay ngẫu nhiên cả tuần</button>
+    <button id="fill">Gợi ý ô còn trống</button>
     <button id="clear" class="ghost">Xóa hết</button>
     </div>
   <span class="prog" id="prog"></span>
@@ -202,7 +211,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 </section>
 
 <section id="v-buoc-3" hidden>
-  <div class="hrow" style="margin-top:0"><h2 style="margin:0">Thực đơn tuần</h2><button id="copyweek">Sao chép thực đơn</button></div>
+  <div class="hrow" style="margin-top:0"><h2 style="margin:0">Thực đơn tuần</h2><div class="grp"><button data-spin>Quay thực đơn mới</button><button id="copyweek">Sao chép thực đơn</button></div></div>
   <div id="menu"></div>
   <div class="sum" id="sum"></div>
   <div class="hrow"><h3>Đi chợ</h3><div class="grp"><button id="copyshop">Sao chép danh sách</button><button id="clrshop" class="ghost">Bỏ đánh dấu</button></div></div>
@@ -391,12 +400,12 @@ function renderSync(){
 /* ---------- gợi ý ---------- */
 /* Bữa tối T2–T6: ưu tiên món nấu nhanh. Bữa tối CN–T5: ưu tiên món để được qua hôm sau. */
 function rule(k,t){if(!cfg().smart)return null;const[dk,s]=k.split('_');if(s!=='toi')return null;const i=(new Date(dk+'T12:00').getDay()+6)%7;return{q:i<5,k:i<4||i===6,x:t==='man'?.08:.3}}
-function choose(pool,r){const w=pool.map(d=>(d.fav?3:1)*(r&&r.q&&!d.q?r.x:1)*(r&&r.k&&!d.k?r.x:1));let x=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){x-=w[i];if(x<0)return pool[i]}return pool[pool.length-1]}
+function choose(pool,r){if(r){const g=pool.filter(d=>(!r.q||d.q)&&(!r.k||d.k));if(g.length)pool=g}const w=pool.map(d=>(d.fav?3:1)*(r&&r.q&&!d.q?r.x:1)*(r&&r.k&&!d.k?r.x:1));let x=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){x-=w[i];if(x<0)return pool[i]}return pool[pool.length-1]}
 function setMeal(k,m){const s={};for(const[a,b]of Object.entries(m||{}))if(b)s[a]=b;const cur=S.meals[k];if(JSON.stringify(cur?mealOf(k):{})===JSON.stringify(s))return;put('meals',k,Object.keys(s).length?{s}:null)}
 function weekUsed(skipK,skipS){const u=new Set(),sl=slotList();for(const k of keys()){const m=mealOf(k);for(const s of sl)if(m[s]&&!(k===skipK&&s===skipS))u.add(m[s])}return u}
-function fill(all){
+function plan(all){
   const ds=dishes(),act=Object.values(ds).filter(d=>!d.hidden),sl=slotList(),ks=keys();
-  const prev={};ks.forEach(k=>prev[k]=mealOf(k));
+  const prev={},res={};ks.forEach(k=>prev[k]=mealOf(k));
   const used=all?new Set():weekUsed();
   let lastP='',lastSide='',n=0;
   for(const k of ks){
@@ -413,11 +422,43 @@ function fill(all){
       used.add(d.id);if(t==='man')ps.add(d.p);
     }
     const m0=ds[cur.man0];if(m0)lastP=m0.p;const s0=ds[cur.side0];if(s0)lastSide=s0.t;
-    setMeal(k,cur);
+    res[k]=cur;
   }
-  if(!n&&!all){toast('Đã chọn đủ món rồi.');return}
-  undoData=prev;toast(all?'Đã gợi ý lại tất cả.':'Đã gợi ý '+n+' món.',true);
+  return{res,prev,n};
 }
+function fill(all){
+  const{res,prev,n}=plan(all);
+  if(!n){toast(all?'Kho món đang trống, thêm món trước nhé.':'Đã chọn đủ món rồi.');return}
+  for(const k in res)setMeal(k,res[k]);
+  undoData=prev;toast('Đã gợi ý '+n+' món.',true);
+}
+/* Quay ngẫu nhiên cả tuần: các ô món quay rồi dừng lần lượt */
+let spinning=false;
+async function spin(){
+  if(spinning)return;
+  if(!slotList().length){toast('Chọn số món mỗi bữa ở bước 1 trước nhé.');return go('buoc-1')}
+  const{res,prev,n}=plan(true);
+  if(!n){toast('Kho món đang trống, thêm món trước nhé.');return}
+  spinning=true;document.body.classList.add('spinning');
+  if(view!=='buoc-2'){go('buoc-2');await new Promise(r=>setTimeout(r,60))}
+  const ds=dishes(),act=Object.values(ds).filter(d=>!d.hidden);
+  const els=[...document.querySelectorAll('#days .dish')];
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!still&&els.length){
+    q('days').scrollIntoView({behavior:'smooth',block:'start'});
+    await Promise.all(els.map((el,i)=>new Promise(done=>{
+      const t=stype(el.dataset.s),pool=act.filter(d=>fits(d,t));
+      el.classList.remove('empty','land');el.classList.add('spin');
+      const iv=setInterval(()=>{el.textContent=pool[Math.random()*pool.length|0].n},70);
+      setTimeout(()=>{clearInterval(iv);const d=ds[(res[el.dataset.k]||{})[el.dataset.s]];el.textContent=d?d.n:'';el.classList.remove('spin');el.classList.add('land');done()},700+i*Math.min(110,2600/els.length));
+    })));
+    await new Promise(r=>setTimeout(r,250));
+  }
+  spinning=false;document.body.classList.remove('spinning');
+  for(const k in res)setMeal(k,res[k]);
+  undoData=prev;toast('Xong! Thực đơn cả tuần đã có.',true);
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-spin]'))spin()});
 function reroll(k,s){
   const ds=dishes(),cur=mealOf(k),t=stype(s),used=weekUsed(k,s);
   let p=Object.values(ds).filter(d=>!d.hidden&&fits(d,t)&&d.id!==cur[s]&&!used.has(d.id));
@@ -462,7 +503,7 @@ function renderStep2(){
 function renderStep3(){
   const ds=dishes(),c=cfg(),sl=slotList(),today=ymd(new Date()),cnt={};
   const[f]=progress();
-  if(!f){q('menu').innerHTML='<div class="empty-state">Tuần này chưa có món nào. Sang bước 2 để chọn món nhé.</div>';q('sum').innerHTML='';renderShop();return}
+  if(!f){q('menu').innerHTML='<div class="empty-state"><p>Tuần này chưa có món nào.</p><button data-spin class="pri spinbtn">Quay ngẫu nhiên cả tuần</button></div>';q('sum').innerHTML='';renderShop();return}
   q('menu').innerHTML='<div class="menu">'+days().map(({d,i})=>{
     const dk=ymd(d);
     return `<div class="mrow${dk===today?' today':''}"><div><b>${DN[i]}</b><small>${dm(d)}</small></div><div>`+c.meals.map(m=>{
@@ -541,7 +582,6 @@ q('cdays').onclick=e=>{const b=e.target.closest('[data-day]');if(!b)return;const
 q('cmeals').onclick=e=>{const b=e.target.closest('[data-meal]');if(!b)return;const m=b.dataset.meal,d=cfg().meals;const n=d.includes(m)?d.filter(x=>x!==m):[...d,m];if(!n.length)return toast('Cần ít nhất 1 bữa.');setCfg({meals:n})};
 q('smart').onchange=e=>setCfg({smart:e.target.checked});
 q('fill').onclick=()=>fill(false);
-q('shuffle').onclick=()=>fill(true);
 q('clear').onclick=()=>{const ks=keys(),prev={};ks.forEach(k=>prev[k]=mealOf(k));if(!progress()[0])return;ks.forEach(k=>setMeal(k,{}));undoData=prev;toast('Đã xóa hết món trong tuần.',true)};
 q('tact').onclick=doUndo;
 q('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r)reroll(b.dataset.r,b.dataset.s);else if(b.dataset.k)openPick(b.dataset.k,b.dataset.s)};
