@@ -775,7 +775,7 @@ const aiBusy=new Set();
 async function aiSuggest(mode,text){
   if(!code)throw new Error('Cần bật Đồng bộ (nút Đồng bộ ở trên) để dùng AI.');
   const r=await fetch('/api/suggest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,mode,text})});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Lỗi '+r.status));return j.dishes||[]}
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||('Lỗi '+r.status));return j.dishes||[]}
 const google=t=>window.open('https://www.google.com/search?q='+encodeURIComponent(t),'_blank','noopener');
 const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
 function guessDish(n){const t=/sữa chua|chè|bánh|kem|thạch|trái|hoa quả|quả/.test(n)?'trang':/^(rau|cải|bông cải|súp lơ|bí|su su|đậu cô ve|măng)/.test(n)?'xao':'man';

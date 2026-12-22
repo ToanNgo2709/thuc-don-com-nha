@@ -50,16 +50,21 @@ function clean(d) {
   };
 }
 
-async function ask(model, prompt) {
+async function ask(model, prompt, thinking = true) {
+  const generationConfig = { responseMimeType: "application/json", temperature: 0.4 };
+  // Món ăn không cần suy nghĩ lâu: đặt mức suy nghĩ thấp cho nhanh (model nào không hỗ trợ thì bỏ).
+  if (thinking) generationConfig.thinkingConfig = { thinkingLevel: "low" };
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+    signal: AbortSignal.timeout(45000),
     body: JSON.stringify({
       contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: "application/json", temperature: 0.4 },
+      generationConfig,
     }),
   });
   const j = await r.json().catch(() => ({}));
+  if (!r.ok && thinking && r.status === 400 && /thinking/i.test(j?.error?.message || "")) return ask(model, prompt, false);
   if (!r.ok) {
     const e = new Error(j?.error?.message || "HTTP " + r.status);
     e.status = r.status;
@@ -95,12 +100,27 @@ export default async (req) => {
   await rl.set(key, String(used + 1));
 
   const prompt = `${RULES}\n\n${taskText(mode, text)}`;
+  // Gửi dấu cách mỗi 5 giây để kết nối không bị ngắt khi AI trả lời chậm (JSON vẫn đọc được).
+  const enc = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(ctl) {
+      const beat = setInterval(() => ctl.enqueue(enc.encode(" ")), 5000);
+      const res = await suggest(prompt, mode, used);
+      clearInterval(beat);
+      ctl.enqueue(enc.encode(JSON.stringify(res)));
+      ctl.close();
+    },
+  });
+  return new Response(stream, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+};
+
+async function suggest(prompt, mode, used) {
   let last;
   for (const model of MODELS) {
     try {
       const dishes = (await ask(model, prompt)).map(clean).filter(Boolean).slice(0, mode === "dish" ? 1 : 3);
-      if (!dishes.length) return json({ error: "Không tìm được món phù hợp, thử ghi tên khác xem" }, 404);
-      return json({ dishes, left: DAILY_LIMIT - used - 1 });
+      if (!dishes.length) return { error: "Không tìm được món phù hợp, thử ghi tên khác xem" };
+      return { dishes, left: DAILY_LIMIT - used - 1 };
     } catch (e) {
       last = e;
       console.error("gemini", model, e.status, e.message);
@@ -108,10 +128,10 @@ export default async (req) => {
       if (e.status === 400 || e.status === 401 || e.status === 403) break;
     }
   }
-  if (last?.status === 429) return json({ error: "Hết lượt AI miễn phí, thử lại sau ít phút hoặc ngày mai" }, 503);
+  if (last?.status === 429) return { error: "Hết lượt AI miễn phí, thử lại sau ít phút hoặc ngày mai" };
   if (last?.status === 400 || last?.status === 401 || last?.status === 403)
-    return json({ error: "Khóa GEMINI_API_KEY không đúng hoặc chưa được bật" }, 503);
-  return json({ error: "AI đang lỗi, thử lại nhé" }, 502);
-};
+    return { error: "Khóa GEMINI_API_KEY không đúng hoặc chưa được bật" };
+  return { error: "AI đang lỗi, thử lại nhé" };
+}
 
 export const config = { path: "/api/suggest" };
