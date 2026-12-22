@@ -72,6 +72,7 @@ h3{font-size:17px;margin:26px 0 10px}
 .spincard{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border:2px solid var(--red);border-radius:20px;padding:14px 16px;margin-bottom:22px}
 .spincard b{display:block;font-size:17px}.spincard small{color:var(--mute);font-size:14px}
 .spincard .spinbtn{flex:1 1 220px}
+.mute{font-size:14px;color:var(--mute)}
 .dish.spin{color:var(--mute);font-weight:500;filter:blur(.4px)}
 .dish.land{animation:land .4s ease-out}
 @keyframes land{0%{transform:scale(.92);background:var(--soft)}55%{transform:scale(1.05)}100%{transform:none}}
@@ -187,7 +188,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 <section id="v-buoc-1">
   <h2>Mỗi bữa ăn mấy món?</h2>
   <p class="lead">Chọn số món từng loại cho một bữa. Bước sau sẽ chọn món cụ thể.</p>
-  <div class="spincard"><div><b>Muốn nhanh?</b><small>Bấm một nút là có thực đơn cả tuần theo cài đặt bên dưới.</small></div><button data-spin class="pri spinbtn">Quay ngẫu nhiên cả tuần</button></div>
+  <div class="spincard"><div><b>Muốn nhanh?</b><small>Bấm một nút là có thực đơn cả tuần theo cài đặt bên dưới.</small></div><button data-spin class="pri spinbtn">Quay ngẫu nhiên cả tuần</button><button data-mute class="ghost mute"></button></div>
   <div class="panel" id="comp"></div>
   <p class="total" id="ctotal"></p>
   <h3>Lên thực đơn cho những ngày nào?</h3>
@@ -203,6 +204,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
   <div class="tools">
     <button data-spin class="pri spinbtn">Quay ngẫu nhiên cả tuần</button>
     <button id="fill">Gợi ý ô còn trống</button>
+    <button data-mute class="ghost mute"></button>
     <button id="clear" class="ghost">Xóa hết</button>
     </div>
   <span class="prog" id="prog"></span>
@@ -432,6 +434,18 @@ function fill(all){
   for(const k in res)setMeal(k,res[k]);
   undoData=prev;toast('Đã gợi ý '+n+' món.',true);
 }
+/* Âm thanh tạo bằng Web Audio (không cần file) */
+let actx=null,muted=ls.get('comnha.mute',false);
+function audio(){if(muted)return null;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}catch(e){return null}}
+function tone(f,dur,type,vol,when){const a=actx;if(!a||muted)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.03)}
+const NOTES=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
+const sfx={
+  tick(){tone(1100+Math.random()*600,.03,'square',.035)},
+  land(i){const f=NOTES[Math.min(i,NOTES.length-1)];tone(f,.22,'triangle',.16);tone(f*2,.12,'sine',.05)},
+  done(){[784,988,1175,1568].forEach((f,i)=>tone(f,i===3?.6:.2,'triangle',.18,i*.1));tone(392,.7,'sine',.08,.3)}
+};
+function muteLabel(){document.querySelectorAll('[data-mute]').forEach(b=>{b.textContent=muted?'Âm thanh: tắt':'Âm thanh: bật';b.setAttribute('aria-pressed',String(!muted))})}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-mute]'))return;muted=!muted;ls.set('comnha.mute',muted);muteLabel();if(!muted&&audio())sfx.land(4)});
 /* Quay ngẫu nhiên cả tuần: các ô món quay rồi dừng lần lượt */
 let spinning=false;
 async function spin(){
@@ -439,24 +453,26 @@ async function spin(){
   if(!slotList().length){toast('Chọn số món mỗi bữa ở bước 1 trước nhé.');return go('buoc-1')}
   const{res,prev,n}=plan(true);
   if(!n){toast('Kho món đang trống, thêm món trước nhé.');return}
-  spinning=true;document.body.classList.add('spinning');
+  audio();spinning=true;document.body.classList.add('spinning');
   if(view!=='buoc-2'){go('buoc-2');await new Promise(r=>setTimeout(r,60))}
   const ds=dishes(),act=Object.values(ds).filter(d=>!d.hidden);
   const els=[...document.querySelectorAll('#days .dish')];
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!still&&els.length){
     q('days').scrollIntoView({behavior:'smooth',block:'start'});
+    const ticker=setInterval(sfx.tick,85);let landed=0;const step=Math.max(1,Math.ceil(els.length/NOTES.length));
     await Promise.all(els.map((el,i)=>new Promise(done=>{
       const t=stype(el.dataset.s),pool=act.filter(d=>fits(d,t));
       el.classList.remove('empty','land');el.classList.add('spin');
       const iv=setInterval(()=>{el.textContent=pool[Math.random()*pool.length|0].n},70);
-      setTimeout(()=>{clearInterval(iv);const d=ds[(res[el.dataset.k]||{})[el.dataset.s]];el.textContent=d?d.n:'';el.classList.remove('spin');el.classList.add('land');done()},700+i*Math.min(110,2600/els.length));
+      setTimeout(()=>{clearInterval(iv);const d=ds[(res[el.dataset.k]||{})[el.dataset.s]];el.textContent=d?d.n:'';el.classList.remove('spin');el.classList.add('land');sfx.land(Math.floor(landed++/step));if(landed===els.length)clearInterval(ticker);done()},700+i*Math.min(110,2600/els.length));
     })));
+    clearInterval(ticker);
     await new Promise(r=>setTimeout(r,250));
   }
   spinning=false;document.body.classList.remove('spinning');
   for(const k in res)setMeal(k,res[k]);
-  undoData=prev;toast('Xong! Thực đơn cả tuần đã có.',true);
+  sfx.done();undoData=prev;toast('Xong! Thực đơn cả tuần đã có.',true);
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-spin]'))spin()});
 function reroll(k,s){
@@ -626,7 +642,7 @@ q('sbody').onsubmit=e=>{e.preventDefault();if(join(q('scode').value))q('sync').c
 
 /* ---------- khởi động ---------- */
 {const m=new URLSearchParams(location.search).get('ma');if(m){history.replaceState(null,'',location.pathname+location.hash);if(m!==code)join(m)}}
-syncType();route();showStatus();pull();
+syncType();muteLabel();route();showStatus();pull();
 }
 </script>
 </body>
