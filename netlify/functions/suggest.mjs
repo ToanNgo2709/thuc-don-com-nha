@@ -20,6 +20,7 @@ const RULES = `Bạn giúp một gia đình Việt lên thực đơn cơm nhà. 
 Quy ước:
 - n: tên món tiếng Việt quen thuộc, ngắn gọn, viết hoa chữ đầu.
 - t: "man" món mặn, "canh" canh, "xao" rau xào/luộc, "trang" tráng miệng.
+- Món xào/kho/chiên có thịt, cá, tôm, mực, trứng hoặc đậu phụ là "man"; "xao" chỉ dành cho món rau, củ, nấm.
 - p: đạm chính của món mặn (dau = đậu phụ); canh, rau, tráng miệng thì p = "".
 - g: 2 đến 6 nguyên liệu chính cho 1 người 1 bữa, mỗi mục "tên lượng+đơn vị" như "thịt ba chỉ 120g", "cà chua 80g", "trứng gà 1 quả", "chả ram 3 cái". Tên viết thường. Không ghi gia vị (muối, nước mắm, dầu ăn, hành khô, tỏi...).
 - Nguyên liệu người dùng đưa ra phải có trong g, viết đúng như họ ghi.
