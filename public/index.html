@@ -233,6 +233,9 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
   <p class="total" id="ctotal"></p>
   <h3>Nhà mình mấy người ăn?</h3>
   <div class="panel" id="ppl"></div>
+  <h3>Nhà mình ở miền nào?</h3>
+  <div class="chips" id="creg"></div>
+  <p class="note" id="cregn"></p>
   <h3>Lên thực đơn cho những ngày nào?</h3>
   <div class="chips" id="cdays"></div>
   <h3>Bữa nào?</h3>
@@ -533,6 +536,11 @@ const hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const str=x=>typeof x==='string'?x.slice(0,80):'';
 
 /* ---------- cài đặt bữa ---------- */
+/* Vùng miền: ẩn món ít gặp ở vùng đó và gọi tên món theo cách gọi địa phương */
+const REGIONS=[['bac','Miền Bắc'],['trung','Miền Trung'],['nam','Miền Nam']];
+const REG_HIDE={bac:['c25'],nam:['m55','c26','m32']};
+const NAM_WORDS=[['nem rán','chả giò'],['đậu phụ','đậu hũ'],['thịt băm','thịt bằm'],['rán','chiên'],['súp lơ','bông cải'],['mướp đắng','khổ qua'],['ngao','nghêu'],['giò lụa','chả lụa'],['đỗ cô ve','đậu que'],['đậu cô ve','đậu que'],['cải cúc','tần ô'],['bí xanh','bí đao'],['dứa','thơm'],['lợn','heo'],['mắm tôm','mắm nêm']];
+function regionName(n,reg){if(reg!=='nam')return n;let o=n;for(const[a,b]of NAM_WORDS)o=o.replace(new RegExp('(^|\\s)('+a+'|'+cap(a)+')(?=\\s|$)','g'),(m,sp,w)=>sp+(w[0]===w[0].toUpperCase()?cap(b):b));return o}
 function cfg(){
   const v=S.settings.main||{},c=v.comp||{};
   const comp={};for(const[t]of TYPES)comp[t]=Math.max(0,Math.min(4,c[t]|0));
@@ -540,7 +548,7 @@ function cfg(){
   if(!('trang' in c))comp.trang=1;
   const days=Array.isArray(v.days)&&v.days.length?v.days.filter(i=>i>=0&&i<7):[0,1,2,3,4,5,6];
   const meals=Array.isArray(v.meals)&&v.meals.length?['trua','toi'].filter(m=>v.meals.includes(m)):(v.lunch?['trua','toi']:['toi']);
-  return{comp,days,meals,smart:v.smart!==false,people:Math.max(1,Math.min(20,(v.people|0)||2)),extra:v.extra!==false};
+  return{comp,days,meals,smart:v.smart!==false,people:Math.max(1,Math.min(20,(v.people|0)||2)),extra:v.extra!==false,region:REGIONS.some(([k])=>k===v.region)?v.region:''};
 }
 const setCfg=ch=>put('settings','main',{...cfg(),...ch});
 const slotList=()=>{const c=cfg().comp;return TYPES.flatMap(([t])=>[...Array(c[t])].map((_,n)=>t+n))};
@@ -553,7 +561,7 @@ const keys=()=>{const c=cfg();return days().flatMap(({d})=>c.meals.map(s=>ymd(d)
 function mealOf(k){const m=S.meals[k];if(!m)return{};if(m.s&&typeof m.s==='object'){const o={};for(const[a,b]of Object.entries(m.s))o[a]=str(b);return o}return{man0:str(m.main),side0:str(m.side)}}
 
 function clean(v){v=v||{};const o={};if('n'in v)o.n=str(v.n);if(['man','canh','xao','trang'].includes(v.t))o.t=v.t;if('p'in v)o.p=P[v.p]?v.p:'';if(Array.isArray(v.g))o.g=v.g.filter(x=>typeof x==='string').map(x=>x.slice(0,40)).slice(0,20);if('q'in v)o.q=!!v.q;if('k'in v)o.k=!!v.k;o.fav=!!v.fav;o.hidden=!!v.hidden;if(v.custom)o.custom=true;return o}
-function dishes(){const o={};for(const id in DEF)o[id]={...DEF[id]};for(const[id,v]of Object.entries(S.dishes)){const b={...(o[id]||{}),...clean(v),id};if(b.n&&b.t)o[id]=b}return o}
+function dishes(){const o={},reg=cfg().region,hide=REG_HIDE[reg]||[];for(const id in DEF)o[id]={...DEF[id],n:regionName(DEF[id].n,reg),hidden:hide.includes(id)};for(const[id,v]of Object.entries(S.dishes)){const b={...(o[id]||{}),...clean(v),id};const df=DEF[id];if(df){if(b.n===df.n||b.n===regionName(df.n,'nam'))b.n=regionName(df.n,reg);if(hide.includes(id))b.hidden=true}if(b.n&&b.t)o[id]=b}return o}
 
 /* ---------- lưu trữ: máy này + đồng bộ qua /api/data ---------- */
 const LS='comnha.v1',LQ='comnha.queue',LC='comnha.code';
@@ -713,6 +721,8 @@ function renderStep1(){
   q('cdays').innerHTML=DN.map((n,i)=>`<button data-day="${i}" aria-pressed="${c.days.includes(i)}">${DS[i]}</button>`).join('');
   q('cmeals').innerHTML=['trua','toi'].map(m=>`<button data-meal="${m}" aria-pressed="${c.meals.includes(m)}">${SL[m]}</button>`).join('');
   q('smart').checked=c.smart;
+  q('creg').innerHTML=REGIONS.map(([k,l])=>`<button data-reg="${k}" aria-pressed="${c.region===k}">${l}</button>`).join('');
+  q('cregn').textContent=c.region==='nam'?'Đã ẩn món ít gặp ở miền Nam (thịt đông, canh rau muống sấu, nem chua rán) và gọi tên món theo miền Nam.':c.region==='bac'?'Đã ẩn món ít gặp ở miền Bắc (canh gà lá giang).':c.region?'AI gợi ý món theo khẩu vị miền Trung.':'Chọn miền để app gợi ý món và gọi tên món quen thuộc với nhà mình.';
   q('ppl').innerHTML=`<div class="cnt"><div><b>Số người ăn</b><small>Dùng để tính lượng nguyên liệu cần mua</small></div><div class="stp"><button data-pp="-1" aria-label="Bớt người"${c.people>1?'':' disabled'}>−</button><output>${c.people}</output><button data-pp="1" aria-label="Thêm người"${c.people>=20?' disabled':''}>+</button></div></div><label class="cnt ck2"><div><b>Nấu dư mang cơm trưa</b><small>Tối Chủ Nhật đến Thứ Năm tính gấp đôi để hôm sau hâm lại ăn trưa${c.meals.includes('trua')?'. Đang không áp dụng vì đã lên thực đơn bữa trưa.':''}</small></div><input type="checkbox" id="extra"${c.extra?' checked':''}></label>`;
 }
 function renderStep2(){
@@ -774,7 +784,7 @@ let undoFridge=null;
 const aiBusy=new Set();
 async function aiSuggest(mode,text){
   if(!code)throw new Error('Cần bật Đồng bộ (nút Đồng bộ ở trên) để dùng AI.');
-  const r=await fetch('/api/suggest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,mode,text})});
+  const r=await fetch('/api/suggest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,mode,text,region:cfg().region})});
   const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||('Lỗi '+r.status));return j.dishes||[]}
 const google=t=>window.open('https://www.google.com/search?q='+encodeURIComponent(t),'_blank','noopener');
 const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
@@ -871,6 +881,7 @@ q('comp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=cf
 q('cdays').onclick=e=>{const b=e.target.closest('[data-day]');if(!b)return;const i=+b.dataset.day,d=cfg().days;const n=d.includes(i)?d.filter(x=>x!==i):[...d,i].sort();if(!n.length)return toast('Cần ít nhất 1 ngày.');setCfg({days:n})};
 q('cmeals').onclick=e=>{const b=e.target.closest('[data-meal]');if(!b)return;const m=b.dataset.meal,d=cfg().meals;const n=d.includes(m)?d.filter(x=>x!==m):[...d,m];if(!n.length)return toast('Cần ít nhất 1 bữa.');setCfg({meals:n})};
 q('smart').onchange=e=>setCfg({smart:e.target.checked});
+q('creg').onclick=e=>{const b=e.target.closest('[data-reg]');if(b)setCfg({region:cfg().region===b.dataset.reg?'':b.dataset.reg})};
 q('ppl').onclick=e=>{const b=e.target.closest('[data-pp]');if(b)setCfg({people:Math.max(1,Math.min(20,cfg().people+ +b.dataset.pp))})};
 q('ppl').onchange=e=>{if(e.target.id==='extra')setCfg({extra:e.target.checked})};
 q('fill').onclick=()=>fill(false);

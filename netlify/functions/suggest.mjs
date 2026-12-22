@@ -101,7 +101,12 @@ export default async (req) => {
   if (used >= DAILY_LIMIT) return json({ error: `Hôm nay đã tìm ${DAILY_LIMIT} lần, mai thử lại nhé` }, 429);
   await rl.set(key, String(used + 1));
 
-  const prompt = `${RULES}\n\n${taskText(mode, text)}`;
+  const REG = {
+    bac: "Gia đình ở miền Bắc: gợi ý món quen thuộc ở miền Bắc, dùng tên gọi miền Bắc.",
+    trung: "Gia đình ở miền Trung: gợi ý món quen thuộc ở miền Trung, dùng tên gọi miền Trung.",
+    nam: "Gia đình ở miền Nam: gợi ý món quen thuộc ở miền Nam, dùng tên gọi miền Nam (đậu hũ, thịt bằm, chiên, bông cải, khổ qua, thơm...).",
+  };
+  const prompt = `${RULES}\n${REG[body.region] || ""}\n\n${taskText(mode, text)}`;
   // Gửi dấu cách mỗi 5 giây để kết nối không bị ngắt khi AI trả lời chậm (JSON vẫn đọc được).
   const enc = new TextEncoder();
   const stream = new ReadableStream({
