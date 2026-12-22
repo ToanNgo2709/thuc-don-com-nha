@@ -111,7 +111,10 @@ body.spinning button:not(.dish){pointer-events:none}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:0 20px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 16px}
 .shop label{display:flex;gap:10px;align-items:center;min-height:48px;border-bottom:1px solid var(--line);cursor:pointer}
 .shop input{width:22px;height:22px;accent-color:var(--red);flex:none}
-.shop label:has(input:checked) span{text-decoration:line-through;color:var(--mute)}
+.shop label:has(input:checked) .iname,.shop label:has(input:checked) .qty{text-decoration:line-through;color:var(--mute)}
+.shop .qty{float:right;margin-left:8px;color:var(--red);white-space:nowrap}
+.shop label>span{flex:1}
+.ck2{cursor:pointer}.ck2 input{width:24px;height:24px;accent-color:var(--red)}
 .shop small{color:var(--mute);font-size:13px;display:block}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:28px 0 10px}
 .hrow h3{margin:0}
@@ -191,6 +194,8 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
   <div class="spincard"><div><b>Muốn nhanh?</b><small>Bấm một nút là có thực đơn cả tuần theo cài đặt bên dưới.</small></div><button data-spin class="pri spinbtn">Quay ngẫu nhiên cả tuần</button><button data-mute class="ghost mute"></button></div>
   <div class="panel" id="comp"></div>
   <p class="total" id="ctotal"></p>
+  <h3>Nhà mình mấy người ăn?</h3>
+  <div class="panel" id="ppl"></div>
   <h3>Lên thực đơn cho những ngày nào?</h3>
   <div class="chips" id="cdays"></div>
   <h3>Bữa nào?</h3>
@@ -217,6 +222,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
   <div id="menu"></div>
   <div class="sum" id="sum"></div>
   <div class="hrow"><h3>Đi chợ</h3><div class="grp"><button id="copyshop">Sao chép danh sách</button><button id="clrshop" class="ghost">Bỏ đánh dấu</button></div></div>
+  <p class="note" id="shopnote" style="margin:-4px 0 10px"></p>
   <div id="shop"></div>
   <p class="note">Gom từ nguyên liệu chính của các món; gia vị (tỏi, hành, nước mắm…) không liệt kê. Dấu tích chỉ lưu trên máy này.</p>
 </section>
@@ -228,7 +234,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
     <label class="f">Tên món<input id="dn" required maxlength="60" placeholder="VD: Cá kho riềng"></label>
     <label class="f">Loại<select id="dt"><option value="man">Món mặn</option><option value="canh">Canh</option><option value="xao">Rau xào</option></select></label>
     <label class="f" id="dpw">Đạm chính<select id="dp"></select></label>
-    <label class="f">Nguyên liệu (cách nhau dấu phẩy)<input id="dg" maxlength="200" placeholder="cá trắm, riềng"></label>
+    <label class="f">Nguyên liệu cho 1 người, cách nhau dấu phẩy<input id="dg" maxlength="200" placeholder="cá trắm 150g, riềng 10g"></label>
     <label class="ck"><input type="checkbox" id="dq">Nấu nhanh (khoảng 30 phút)</label>
     <label class="ck"><input type="checkbox" id="dk">Để qua hôm sau được</label>
     <div class="grp"><button class="pri" id="dsub">Thêm món</button><button type="button" id="dcancel" hidden>Hủy sửa</button></div>
@@ -273,55 +279,55 @@ const SL={trua:'Bữa trưa',toi:'Bữa tối'};
 const DN=['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ Nhật'];
 const DS=['T2','T3','T4','T5','T6','T7','CN'];
 const D=[
-['m01','Thịt kho trứng','man','heo','thịt ba chỉ, trứng vịt, nước dừa'],
-['m02','Thịt rang cháy cạnh','man','heo','thịt ba chỉ'],
-['m03','Sườn xào chua ngọt','man','heo','sườn non, cà chua, dứa'],
-['m04','Thịt luộc chấm mắm tôm','man','heo','thịt ba chỉ, mắm tôm'],
-['m05','Đậu nhồi thịt sốt cà chua','man','heo','đậu phụ, thịt xay, cà chua'],
-['m06','Thịt viên sốt cà chua','man','heo','thịt xay, cà chua'],
-['m07','Nem rán','man','heo','thịt xay, miến, mộc nhĩ, bánh đa nem, cà rốt'],
-['m08','Thịt kho tiêu','man','heo','thịt nạc vai'],
-['m09','Sườn rim mặn ngọt','man','heo','sườn non'],
-['m10','Chả trứng hấp','man','trung','trứng gà, thịt xay, mộc nhĩ'],
-['m11','Trứng rán hành','man','trung','trứng gà, hành lá'],
-['m12','Bò xào hành tây','man','bo','thịt bò, hành tây'],
-['m13','Bò xào cần tỏi','man','bo','thịt bò, cần tây'],
-['m14','Gà kho gừng','man','ga','thịt gà, gừng'],
-['m15','Gà rang sả ớt','man','ga','thịt gà, sả'],
-['m16','Cánh gà chiên nước mắm','man','ga','cánh gà'],
-['m17','Cá kho tộ','man','ca','cá lóc, thịt ba chỉ'],
-['m18','Cá rô phi chiên giòn','man','ca','cá rô phi'],
-['m19','Cá thu sốt cà chua','man','ca','cá thu, cà chua'],
-['m20','Cá basa kho tiêu','man','ca','cá basa'],
-['m21','Tôm rim mặn ngọt','man','tom','tôm'],
-['m22','Tôm rang thịt','man','tom','tôm, thịt ba chỉ'],
-['m23','Mực xào chua ngọt','man','muc','mực, dứa, cà chua, hành tây'],
-['m24','Đậu phụ sốt cà chua','man','dau','đậu phụ, cà chua, hành lá'],
-['m25','Đậu phụ rán chấm mắm','man','dau','đậu phụ'],
-['c01','Canh chua cá','canh','','cá lóc, dứa, cà chua, đậu bắp, giá đỗ'],
-['c02','Canh rau ngót thịt băm','canh','','rau ngót, thịt xay'],
-['c03','Canh bí đỏ thịt băm','canh','','bí đỏ, thịt xay'],
-['c04','Canh cua mồng tơi','canh','','cua đồng, mồng tơi, mướp'],
-['c05','Canh cải cúc thịt băm','canh','','cải cúc, thịt xay'],
-['c06','Canh trứng cà chua','canh','','trứng gà, cà chua, hành lá'],
-['c07','Canh bầu nấu tôm','canh','','bầu, tôm'],
-['c08','Canh khổ qua nhồi thịt','canh','','khổ qua, thịt xay'],
-['c09','Canh sườn bí xanh','canh','','sườn non, bí xanh'],
-['c10','Canh mướp mồng tơi','canh','','mướp, mồng tơi'],
-['c11','Canh rong biển đậu phụ','canh','','rong biển, đậu phụ'],
-['c12','Canh su su cà rốt','canh','','su su, cà rốt, xương ống'],
-['c13','Canh ngao nấu chua','canh','','ngao, cà chua, thì là'],
-['x01','Rau muống xào tỏi','xao','','rau muống'],
-['x02','Cải ngọt xào tỏi','xao','','cải ngọt'],
-['x03','Su su xào tỏi','xao','','su su'],
-['x04','Bắp cải xào cà chua','xao','','bắp cải, cà chua'],
-['x05','Đậu cô ve xào','xao','','đậu cô ve, cà rốt'],
-['x06','Giá xào hẹ','xao','','giá đỗ, hẹ'],
-['x07','Cải thìa xào nấm','xao','','cải thìa, nấm hương'],
-['x08','Súp lơ xào','xao','','súp lơ xanh, cà rốt'],
-['x09','Rau lang xào tỏi','xao','','rau lang'],
-['x10','Măng tây xào tỏi','xao','','măng tây'],
-['x11','Mướp xào','xao','','mướp']
+['m01','Thịt kho trứng','man','heo','thịt ba chỉ 100g, trứng vịt 1 quả, nước dừa 100ml'],
+['m02','Thịt rang cháy cạnh','man','heo','thịt ba chỉ 120g'],
+['m03','Sườn xào chua ngọt','man','heo','sườn non 150g, cà chua 50g, dứa 50g'],
+['m04','Thịt luộc chấm mắm tôm','man','heo','thịt ba chỉ 130g, mắm tôm'],
+['m05','Đậu nhồi thịt sốt cà chua','man','heo','đậu phụ 1.5 miếng, thịt xay 60g, cà chua 60g'],
+['m06','Thịt viên sốt cà chua','man','heo','thịt xay 120g, cà chua 80g'],
+['m07','Nem rán','man','heo','thịt xay 80g, miến 10g, mộc nhĩ 5g, bánh đa nem 5 cái, cà rốt 30g'],
+['m08','Thịt kho tiêu','man','heo','thịt nạc vai 120g'],
+['m09','Sườn rim mặn ngọt','man','heo','sườn non 150g'],
+['m10','Chả trứng hấp','man','trung','trứng gà 1 quả, thịt xay 70g, mộc nhĩ 3g'],
+['m11','Trứng rán hành','man','trung','trứng gà 2 quả, hành lá 10g'],
+['m12','Bò xào hành tây','man','bo','thịt bò 100g, hành tây 60g'],
+['m13','Bò xào cần tỏi','man','bo','thịt bò 100g, cần tây 60g'],
+['m14','Gà kho gừng','man','ga','thịt gà 150g, gừng 10g'],
+['m15','Gà rang sả ớt','man','ga','thịt gà 150g, sả 15g'],
+['m16','Cánh gà chiên nước mắm','man','ga','cánh gà 200g'],
+['m17','Cá kho tộ','man','ca','cá lóc 150g, thịt ba chỉ 30g'],
+['m18','Cá rô phi chiên giòn','man','ca','cá rô phi 200g'],
+['m19','Cá thu sốt cà chua','man','ca','cá thu 130g, cà chua 70g'],
+['m20','Cá basa kho tiêu','man','ca','cá basa 150g'],
+['m21','Tôm rim mặn ngọt','man','tom','tôm 120g'],
+['m22','Tôm rang thịt','man','tom','tôm 80g, thịt ba chỉ 60g'],
+['m23','Mực xào chua ngọt','man','muc','mực 120g, dứa 40g, cà chua 40g, hành tây 30g'],
+['m24','Đậu phụ sốt cà chua','man','dau','đậu phụ 1.5 miếng, cà chua 70g, hành lá 5g'],
+['m25','Đậu phụ rán chấm mắm','man','dau','đậu phụ 2 miếng'],
+['c01','Canh chua cá','canh','','cá lóc 100g, dứa 40g, cà chua 40g, đậu bắp 30g, giá đỗ 30g'],
+['c02','Canh rau ngót thịt băm','canh','','rau ngót 80g, thịt xay 30g'],
+['c03','Canh bí đỏ thịt băm','canh','','bí đỏ 120g, thịt xay 30g'],
+['c04','Canh cua mồng tơi','canh','','cua đồng 100g, mồng tơi 60g, mướp 60g'],
+['c05','Canh cải cúc thịt băm','canh','','cải cúc 80g, thịt xay 30g'],
+['c06','Canh trứng cà chua','canh','','trứng gà 0.5 quả, cà chua 70g, hành lá 5g'],
+['c07','Canh bầu nấu tôm','canh','','bầu 150g, tôm 30g'],
+['c08','Canh khổ qua nhồi thịt','canh','','khổ qua 120g, thịt xay 50g'],
+['c09','Canh sườn bí xanh','canh','','sườn non 70g, bí xanh 150g'],
+['c10','Canh mướp mồng tơi','canh','','mướp 80g, mồng tơi 60g'],
+['c11','Canh rong biển đậu phụ','canh','','rong biển 5g, đậu phụ 0.5 miếng'],
+['c12','Canh su su cà rốt','canh','','su su 100g, cà rốt 50g, xương ống 100g'],
+['c13','Canh ngao nấu chua','canh','','ngao 200g, cà chua 50g, thì là 5g'],
+['x01','Rau muống xào tỏi','xao','','rau muống 150g'],
+['x02','Cải ngọt xào tỏi','xao','','cải ngọt 150g'],
+['x03','Su su xào tỏi','xao','','su su 150g'],
+['x04','Bắp cải xào cà chua','xao','','bắp cải 150g, cà chua 40g'],
+['x05','Đậu cô ve xào','xao','','đậu cô ve 120g, cà rốt 30g'],
+['x06','Giá xào hẹ','xao','','giá đỗ 120g, hẹ 20g'],
+['x07','Cải thìa xào nấm','xao','','cải thìa 120g, nấm hương 20g'],
+['x08','Súp lơ xào','xao','','súp lơ xanh 150g, cà rốt 30g'],
+['x09','Rau lang xào tỏi','xao','','rau lang 150g'],
+['x10','Măng tây xào tỏi','xao','','măng tây 120g'],
+['x11','Mướp xào','xao','','mướp 150g']
 ];
 // q = nấu nhanh (~30 phút), k = để qua hôm sau được
 const QK={m01:'k',m02:'qk',m03:'k',m04:'q',m05:'k',m06:'qk',m08:'qk',m09:'k',m10:'qk',m11:'q',m12:'q',m13:'q',m14:'qk',m15:'qk',m16:'q',m17:'k',m18:'q',m19:'qk',m20:'qk',m21:'qk',m22:'qk',m23:'q',m24:'qk',m25:'q',c01:'qk',c02:'qk',c03:'qk',c04:'k',c05:'q',c06:'q',c07:'qk',c08:'k',c09:'k',c10:'q',c11:'qk',c12:'k',c13:'q',x01:'q',x02:'q',x03:'qk',x04:'qk',x05:'qk',x06:'q',x07:'q',x08:'qk',x09:'q',x10:'q',x11:'q'};
@@ -347,7 +353,7 @@ function cfg(){
   if(!v.comp){comp.man=1;comp.side=1}
   const days=Array.isArray(v.days)&&v.days.length?v.days.filter(i=>i>=0&&i<7):[0,1,2,3,4,5,6];
   const meals=Array.isArray(v.meals)&&v.meals.length?['trua','toi'].filter(m=>v.meals.includes(m)):(v.lunch?['trua','toi']:['toi']);
-  return{comp,days,meals,smart:v.smart!==false};
+  return{comp,days,meals,smart:v.smart!==false,people:Math.max(1,Math.min(20,(v.people|0)||2)),extra:v.extra!==false};
 }
 const setCfg=ch=>put('settings','main',{...cfg(),...ch});
 const slotList=()=>{const c=cfg().comp;return TYPES.flatMap(([t])=>[...Array(c[t])].map((_,n)=>t+n))};
@@ -516,6 +522,7 @@ function renderStep1(){
   q('cdays').innerHTML=DN.map((n,i)=>`<button data-day="${i}" aria-pressed="${c.days.includes(i)}">${DS[i]}</button>`).join('');
   q('cmeals').innerHTML=['trua','toi'].map(m=>`<button data-meal="${m}" aria-pressed="${c.meals.includes(m)}">${SL[m]}</button>`).join('');
   q('smart').checked=c.smart;
+  q('ppl').innerHTML=`<div class="cnt"><div><b>Số người ăn</b><small>Dùng để tính lượng nguyên liệu cần mua</small></div><div class="stp"><button data-pp="-1" aria-label="Bớt người"${c.people>1?'':' disabled'}>−</button><output>${c.people}</output><button data-pp="1" aria-label="Thêm người"${c.people>=20?' disabled':''}>+</button></div></div><label class="cnt ck2"><div><b>Nấu dư mang cơm trưa</b><small>Tối Chủ Nhật đến Thứ Năm tính gấp đôi để hôm sau hâm lại ăn trưa${c.meals.includes('trua')?'. Đang không áp dụng vì đã lên thực đơn bữa trưa.':''}</small></div><input type="checkbox" id="extra"${c.extra?' checked':''}></label>`;
 }
 function renderStep2(){
   const ds=dishes(),c=cfg(),sl=slotList(),today=ymd(new Date());
@@ -549,14 +556,23 @@ function renderStep3(){
   renderShop();
 }
 function shopKey(){return 'comnha.shop.'+ymd(weekDays()[0])}
+/* Nguyên liệu ghi dạng "tên 120g" = lượng cho 1 người một bữa */
+const UN={g:'g',gr:'g',gam:'g',kg:'kg',ml:'ml',l:'l','lít':'l',lit:'l','quả':'quả',qua:'quả','cái':'cái',cai:'cái','miếng':'miếng',mieng:'miếng','củ':'củ',cu:'củ','bó':'bó','cây':'cây','lá':'lá','con':'con'};
+function parseIng(x){const t=String(x).trim(),m=t.match(/^(.*\S)\s+(\d+(?:[.,]\d+)?)\s*(\S*)$/);if(m){const w=m[3].toLowerCase();if(!w||UN[w]){let q=parseFloat(m[2].replace(',','.')),u=w?UN[w]:'';if(u==='kg'){q*=1000;u='g'}if(u==='l'){q*=1000;u='ml'}return{n:m[1].trim().toLowerCase(),q,u}}}return{n:t.toLowerCase(),q:null,u:''}}
+function fmtQ(q,u){if(u==='g'||u==='ml'){const r=q<100?Math.ceil(q/10)*10:Math.ceil(q/50)*50;return r>=1000?(r/1000).toLocaleString('vi-VN',{maximumFractionDigits:2})+(u==='g'?' kg':' lít'):r+' '+u}return Math.ceil(q-1e-9)+(u?' '+u:'')}
+/* số suất cho một bữa: số người, gấp đôi nếu nấu dư mang cơm trưa hôm sau */
+const leftover=k=>{const c=cfg(),[dk,m]=k.split('_'),i=(new Date(dk+'T12:00').getDay()+6)%7;return c.extra&&m==='toi'&&!c.meals.includes('trua')&&(i<4||i===6)};
+const mult=k=>cfg().people*(leftover(k)?2:1);
 function shopItems(){
   const ds=dishes(),m={},sl=slotList();
-  for(const k of keys()){const cur=mealOf(k);for(const s of sl){const d=ds[cur[s]];if(!d)continue;for(const g of d.g||[]){const n=g.trim().toLowerCase();if(n)(m[n]=m[n]||[]).push(d.n)}}}
-  return Object.entries(m).sort((a,b)=>a[0].localeCompare(b[0],'vi'));
+  for(const k of keys()){const cur=mealOf(k),x=mult(k);for(const s of sl){const d=ds[cur[s]];if(!d)continue;for(const g of d.g||[]){const p=parseIng(g);if(!p.n)continue;const id=p.n+'|'+p.u,e=m[id]=m[id]||{id,n:p.n,u:p.u,q:0,has:false,ds:new Set()};if(p.q!=null){e.q+=p.q*x;e.has=true}e.ds.add(d.n)}}}
+  return Object.values(m).sort((a,b)=>a.n.localeCompare(b.n,'vi'));
 }
+function shopNote(){const c=cfg(),lo=keys().some(leftover);return 'Tính cho '+c.people+' người'+(lo?', đã gồm phần nấu dư mang cơm trưa':'')+'. Lượng ước tính, đã làm tròn lên.'}
 function renderShop(){
   const done=ls.get(shopKey(),[]),it=shopItems();
-  q('shop').innerHTML=it.length?'<div class="shop">'+it.map(([n,ds])=>`<label><input type="checkbox" data-sh="${esc(n)}"${done.includes(n)?' checked':''}><span>${esc(n)}<small>${esc([...new Set(ds)].join(', '))}</small></span></label>`).join('')+'</div>':'<div class="empty-state">Chưa có nguyên liệu nào.</div>';
+  q('shopnote').textContent=it.length?shopNote():'';
+  q('shop').innerHTML=it.length?'<div class="shop">'+it.map(e=>`<label><input type="checkbox" data-sh="${esc(e.id)}"${done.includes(e.id)?' checked':''}><span><span class="iname">${esc(e.n)}</span>${e.has?`<b class="qty">${esc(fmtQ(e.q,e.u))}</b>`:''}<small>${esc([...e.ds].join(', '))}</small></span></label>`).join('')+'</div>':'<div class="empty-state">Chưa có nguyên liệu nào.</div>';
 }
 function renderDishes(){
   const ds=Object.values(dishes()),qq=norm(q('lq').value.trim());
@@ -613,6 +629,8 @@ q('comp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=cf
 q('cdays').onclick=e=>{const b=e.target.closest('[data-day]');if(!b)return;const i=+b.dataset.day,d=cfg().days;const n=d.includes(i)?d.filter(x=>x!==i):[...d,i].sort();if(!n.length)return toast('Cần ít nhất 1 ngày.');setCfg({days:n})};
 q('cmeals').onclick=e=>{const b=e.target.closest('[data-meal]');if(!b)return;const m=b.dataset.meal,d=cfg().meals;const n=d.includes(m)?d.filter(x=>x!==m):[...d,m];if(!n.length)return toast('Cần ít nhất 1 bữa.');setCfg({meals:n})};
 q('smart').onchange=e=>setCfg({smart:e.target.checked});
+q('ppl').onclick=e=>{const b=e.target.closest('[data-pp]');if(b)setCfg({people:Math.max(1,Math.min(20,cfg().people+ +b.dataset.pp))})};
+q('ppl').onchange=e=>{if(e.target.id==='extra')setCfg({extra:e.target.checked})};
 q('fill').onclick=()=>fill(false);
 q('clear').onclick=()=>{const ks=keys(),prev={};ks.forEach(k=>prev[k]=mealOf(k));if(!progress()[0])return;ks.forEach(k=>setMeal(k,{}));undoData=prev;toast('Đã xóa hết món trong tuần.',true)};
 q('tact').onclick=doUndo;
@@ -650,7 +668,7 @@ q('dlist').onclick=e=>{
 };
 q('shop').onchange=e=>{const c=e.target.closest('[data-sh]');if(!c)return;let done=ls.get(shopKey(),[]).filter(x=>x!==c.dataset.sh);if(c.checked)done.push(c.dataset.sh);ls.set(shopKey(),done)};
 q('clrshop').onclick=()=>{ls.del(shopKey());renderShop()};
-q('copyshop').onclick=()=>{const it=shopItems();if(!it.length)return toast('Danh sách đang trống.');copy('Đi chợ tuần '+wlabel()+'\n'+it.map(([n])=>'- '+n).join('\n'),'Đã sao chép danh sách đi chợ.')};
+q('copyshop').onclick=()=>{const it=shopItems();if(!it.length)return toast('Danh sách đang trống.');copy('Đi chợ tuần '+wlabel()+' ('+cfg().people+' người)\n'+it.map(e=>'- '+e.n+(e.has?': '+fmtQ(e.q,e.u):'')).join('\n'),'Đã sao chép danh sách đi chợ.')};
 q('syncbtn').onclick=()=>{renderSync();q('sync').showModal()};
 q('sclose').onclick=()=>q('sync').close();
 q('sbody').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='snew'){startNew();renderSync()}else if(b.id==='scopy')copy(inviteLink(),'Đã sao chép link mời.');else if(b.id==='sleave'){leave();renderSync()}};
