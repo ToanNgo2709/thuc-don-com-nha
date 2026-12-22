@@ -1,0 +1,14 @@
+{
+  "name": "thuc-don-com-nha",
+  "version": "1.0.0",
+  "description": "Lên thực đơn bữa cơm gia đình theo tuần",
+  "scripts": {},
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
+  },
+  "private": true,
+  "type": "module"
+}
