@@ -7,6 +7,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
     "@netlify/blobs": "^11.1.15"
   },
   "private": true,
