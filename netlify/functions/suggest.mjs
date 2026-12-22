@@ -3,7 +3,7 @@
 // Có thể đổi model bằng biến GEMINI_MODEL; mặc định là bản Flash mới nhất.
 import { getStore } from "@netlify/blobs";
 
-const MODELS = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-flash-lite-latest"].filter(Boolean);
+const MODELS = [process.env.GEMINI_MODEL, "gemini-flash-lite-latest", "gemini-flash-latest"].filter(Boolean);
 const DAILY_LIMIT = 30; // số lần tìm mỗi ngày cho một mã gia đình
 const TYPES = ["man", "canh", "xao", "trang"];
 const PROTEINS = ["heo", "ga", "bo", "ca", "tom", "muc", "trung", "dau", "khac"];
@@ -57,7 +57,7 @@ async function ask(model, prompt, thinking = true) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-    signal: AbortSignal.timeout(45000),
+    signal: AbortSignal.timeout(12000),
     body: JSON.stringify({
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig,
