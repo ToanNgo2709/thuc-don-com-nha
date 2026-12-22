@@ -75,7 +75,7 @@ h3{font-size:18px;line-height:1.4;margin:34px 0 12px}
 .spincard b{display:block;font-size:17px}.spincard small{color:var(--mute);font-size:14px}
 .spincard .spinbtn{flex:1 1 220px}
 .fadd{display:flex;gap:8px;margin-bottom:6px}.fadd input{flex:1;min-width:0}
-.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.quick.lone{margin:0 0 10px}.quick button:disabled{opacity:.7;cursor:progress}.quick button{border-radius:99px;min-height:40px;font-size:14px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.quick.lone{margin:0 0 10px}.quick button{border-radius:99px;min-height:40px;font-size:14px}
 .fridge{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .fchip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 4px 4px 14px;line-height:1.4}
 .fchip b{color:var(--red);font-weight:600}
@@ -294,7 +294,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
     <label class="f">Nguyên liệu cho 1 người, cách nhau dấu phẩy<input id="dg" maxlength="200" placeholder="cá trắm 150g, riềng 10g"></label>
     <label class="ck"><input type="checkbox" id="dq">Nấu nhanh (khoảng 30 phút)</label>
     <label class="ck"><input type="checkbox" id="dk">Để qua hôm sau được</label>
-    <div class="grp"><button class="pri" id="dsub">Thêm món</button><button type="button" id="dweb">🔎 Tìm nguyên liệu trên mạng</button><button type="button" id="dcancel" hidden>Hủy sửa</button></div>
+    <div class="grp"><button class="pri" id="dsub">Thêm món</button><button type="button" id="dweb">🔎 Xem cách nấu trên Google</button><button type="button" id="dcancel" hidden>Hủy sửa</button></div>
   </form>
   <div class="lbar">
     <div class="tabs" id="ltabs"></div>
@@ -399,12 +399,126 @@ const D=[
 ['t12','Bưởi','trang','','bưởi 0.25 quả'],
 ['t13','Lê','trang','','lê 1 quả'],
 ['t14','Bánh flan','trang','','bánh flan 1 cái'],
-['t15','Thạch rau câu','trang','','thạch rau câu 1 hộp']
+['t15','Thạch rau câu','trang','','thạch rau câu 1 hộp'],
+['m26','Chả ram tôm đất chiên','man','tom','chả ram tôm đất 4 cái, rau sống 30g','qk'],
+['m27','Chả lụa chiên','man','heo','chả lụa 100g','qk'],
+['m28','Giò lụa rim nước mắm','man','heo','giò lụa 100g, hành lá 5g','qk'],
+['m29','Xúc xích xào hành tây','man','heo','xúc xích 2 cái, hành tây 50g','qk'],
+['m30','Lạp xưởng chiên','man','heo','lạp xưởng 1 cây','qk'],
+['m31','Trứng chiên lạp xưởng','man','trung','trứng gà 2 quả, lạp xưởng 0.5 cây','q'],
+['m32','Nem chua rán','man','heo','nem chua rán 5 cái','q'],
+['m33','Chả cá chiên','man','ca','chả cá 100g','qk'],
+['m34','Chả cá sốt cà chua','man','ca','chả cá 100g, cà chua 60g','qk'],
+['m35','Cá viên sốt cà chua','man','ca','cá viên 100g, cà chua 60g','qk'],
+['m36','Cá mòi sốt cà','man','ca','cá hộp 0.5 hộp, cà chua 50g','qk'],
+['m37','Thịt hộp rán','man','heo','thịt hộp 0.5 hộp','qk'],
+['m38','Ruốc ăn cơm','man','heo','ruốc 30g','qk'],
+['m39','Pate trứng chiên','man','trung','trứng gà 2 quả, pate 30g','q'],
+['m40','Trứng cút kho thịt','man','trung','trứng cút 6 quả, thịt ba chỉ 60g','qk'],
+['m41','Trứng đúc thịt','man','trung','trứng gà 1 quả, thịt xay 60g, hành lá 5g','qk'],
+['m42','Trứng chiên cà chua','man','trung','trứng gà 2 quả, cà chua 60g','q'],
+['m43','Trứng hấp vân','man','trung','trứng gà 1 quả, thịt xay 50g','q'],
+['m44','Trứng kho tàu','man','trung','trứng gà 2 quả, nước dừa 80ml','k'],
+['m45','Thịt xay rang','man','heo','thịt xay 120g, hành lá 5g','qk'],
+['m46','Thịt rim nước mắm','man','heo','thịt ba chỉ 120g','qk'],
+['m47','Thịt kho đậu phụ','man','heo','thịt ba chỉ 80g, đậu phụ 1 miếng','qk'],
+['m48','Thịt luộc','man','heo','thịt ba chỉ 130g','q'],
+['m49','Thịt nướng sả','man','heo','thịt nạc vai 130g, sả 10g','q'],
+['m50','Thịt xào giá hẹ','man','heo','thịt nạc vai 80g, giá đỗ 80g, hẹ 20g','q'],
+['m51','Thịt xào su hào','man','heo','thịt nạc vai 70g, su hào 120g','q'],
+['m52','Sườn ram mặn','man','heo','sườn non 150g','qk'],
+['m53','Sườn kho thơm','man','heo','sườn non 150g, dứa 60g','k'],
+['m54','Chân giò luộc','man','heo','chân giò 150g','q'],
+['m55','Thịt đông','man','heo','chân giò 120g, mộc nhĩ 5g','k'],
+['m56','Bò lúc lắc','man','bo','thịt bò 120g, hành tây 40g, ớt chuông 40g','q'],
+['m57','Bò xào rau muống','man','bo','thịt bò 80g, rau muống 120g','q'],
+['m58','Bò xào súp lơ','man','bo','thịt bò 80g, súp lơ xanh 120g','q'],
+['m59','Bò kho','man','bo','thịt bò 150g, cà rốt 50g, sả 10g','k'],
+['m60','Bò cuốn lá lốt','man','bo','thịt bò 100g, lá lốt 15g','qk'],
+['m61','Gà luộc','man','ga','thịt gà 180g, lá chanh 2g','k'],
+['m62','Gà xào sả ớt','man','ga','thịt gà 150g, sả 15g','qk'],
+['m63','Gà chiên mắm tỏi','man','ga','đùi gà 200g','q'],
+['m64','Gà kho nấm','man','ga','thịt gà 130g, nấm hương 15g','qk'],
+['m65','Gà sốt cà chua','man','ga','thịt gà 140g, cà chua 70g','qk'],
+['m66','Ức gà áp chảo','man','ga','ức gà 150g','q'],
+['m67','Cá chiên sốt cà','man','ca','cá basa 150g, cà chua 60g','qk'],
+['m68','Cá nục kho cà','man','ca','cá nục 150g, cà chua 50g','k'],
+['m69','Cá kho riềng','man','ca','cá trắm 150g, riềng 10g','k'],
+['m70','Cá hồi áp chảo','man','ca','cá hồi 130g','q'],
+['m71','Cá diêu hồng hấp','man','ca','cá diêu hồng 200g, gừng 10g','q'],
+['m72','Cá ngừ kho thơm','man','ca','cá ngừ 150g, dứa 50g','k'],
+['m73','Tôm chiên tỏi','man','tom','tôm 130g','q'],
+['m74','Tôm hấp sả','man','tom','tôm 150g, sả 10g','q'],
+['m75','Tôm xào bông cải','man','tom','tôm 80g, súp lơ xanh 120g','q'],
+['m76','Tép rang khế','man','tom','tép 100g, khế 50g','qk'],
+['m77','Mực chiên nước mắm','man','muc','mực 130g','q'],
+['m78','Mực hấp gừng','man','muc','mực 150g, gừng 10g','q'],
+['m79','Mực xào cần tỏi','man','muc','mực 120g, cần tây 50g','q'],
+['m80','Mực nhồi thịt','man','muc','mực 120g, thịt xay 50g, mộc nhĩ 3g','k'],
+['m81','Đậu phụ nhồi thịt hấp','man','dau','đậu phụ 1.5 miếng, thịt xay 50g','qk'],
+['m82','Đậu phụ kho nấm','man','dau','đậu phụ 1.5 miếng, nấm rơm 50g','qk'],
+['m83','Đậu phụ chiên sả','man','dau','đậu phụ 2 miếng, sả 10g','q'],
+['m84','Đậu hũ non sốt thịt băm','man','dau','đậu hũ non 1 hộp, thịt xay 50g','q'],
+['m85','Ngao hấp sả','man','khac','ngao 300g, sả 10g','q'],
+['m86','Cua rang me','man','khac','cua 250g, me 20g','q'],
+['m87','Lươn xào sả ớt','man','khac','lươn 150g, sả 10g','qk'],
+['m88','Nấm xào thịt','man','heo','nấm đùi gà 100g, thịt nạc vai 60g','q'],
+['c14','Canh chua tôm','canh','','tôm 50g, dứa 40g, cà chua 40g, giá đỗ 30g','qk'],
+['c15','Canh cải ngọt thịt băm','canh','','cải ngọt 100g, thịt xay 30g','q'],
+['c16','Canh bắp cải cuộn thịt','canh','','bắp cải 100g, thịt xay 50g','qk'],
+['c17','Canh cà chua đậu phụ','canh','','cà chua 60g, đậu phụ 0.5 miếng, hành lá 5g','q'],
+['c18','Canh rau dền','canh','','rau dền 100g, tôm khô 5g','q'],
+['c19','Canh bí xanh nấu tôm','canh','','bí xanh 150g, tôm 30g','qk'],
+['c20','Canh mọc nấm','canh','','giò sống 50g, nấm hương 10g, mộc nhĩ 3g','qk'],
+['c21','Canh chả cá thì là','canh','','chả cá 60g, cà chua 40g, thì là 5g','q'],
+['c22','Canh cá viên rau cải','canh','','cá viên 60g, cải ngọt 80g','q'],
+['c23','Canh khoai tây cà rốt','canh','','khoai tây 80g, cà rốt 50g, sườn non 60g','k'],
+['c24','Canh củ cải sườn','canh','','củ cải trắng 120g, sườn non 60g','k'],
+['c25','Canh gà lá giang','canh','','thịt gà 80g, lá giang 30g','qk'],
+['c26','Canh rau muống sấu','canh','','rau muống 80g, sấu 3 quả','q'],
+['c27','Canh nấm thịt băm','canh','','nấm kim châm 60g, thịt xay 30g','q'],
+['c28','Canh hến','canh','','hến 150g, rau răm 5g','q'],
+['c29','Canh rau má thịt băm','canh','','rau má 80g, thịt xay 30g','q'],
+['c30','Canh trứng rau cải','canh','','trứng gà 0.5 quả, cải ngọt 80g','q'],
+['c31','Canh chua cá lóc','canh','','cá lóc 100g, me 15g, đậu bắp 30g, cà chua 40g','qk'],
+['c32','Canh đậu hũ non hẹ','canh','','đậu hũ non 0.5 hộp, hẹ 20g, thịt xay 20g','q'],
+['c33','Canh mướp hương nấu tôm','canh','','mướp 120g, tôm 30g','q'],
+['c34','Canh bí đao nấu xương','canh','','bí xanh 150g, xương ống 100g','k'],
+['c35','Canh cải chua sườn','canh','','dưa cải chua 80g, sườn non 60g, cà chua 40g','k'],
+['x12','Cải thảo xào','xao','','cải thảo 150g','q'],
+['x13','Bí đỏ xào tỏi','xao','','bí đỏ 150g','qk'],
+['x14','Bầu xào trứng','xao','','bầu 150g, trứng gà 0.5 quả','q'],
+['x15','Đậu bắp luộc','xao','','đậu bắp 120g','q'],
+['x16','Rau muống luộc','xao','','rau muống 150g','q'],
+['x17','Su hào xào cà rốt','xao','','su hào 120g, cà rốt 40g','qk'],
+['x18','Khoai tây xào','xao','','khoai tây 150g','qk'],
+['x19','Mướp đắng xào trứng','xao','','khổ qua 120g, trứng gà 0.5 quả','q'],
+['x20','Nấm xào','xao','','nấm đùi gà 120g','q'],
+['x21','Cải chíp xào nấm','xao','','cải chíp 150g, nấm hương 15g','q'],
+['x22','Rau cải luộc','xao','','cải ngọt 150g','q'],
+['x23','Bông cải luộc','xao','','súp lơ xanh 150g','q'],
+['x24','Đỗ cô ve luộc','xao','','đậu cô ve 130g','q'],
+['x25','Cải bó xôi xào tỏi','xao','','cải bó xôi 150g','q'],
+['x26','Dưa cải xào','xao','','dưa cải chua 120g','qk'],
+['x27','Cà tím xào','xao','','cà tím 150g, hành lá 5g','qk'],
+['x28','Rau dền xào tỏi','xao','','rau dền 150g','q'],
+['x29','Ngọn su su xào tỏi','xao','','ngọn su su 150g','q'],
+['x30','Giá xào đậu phụ','xao','','giá đỗ 100g, đậu phụ 0.5 miếng','q'],
+['t16','Chè đậu xanh','trang','','đậu xanh 30g, đường 15g','qk'],
+['t17','Sữa tươi','trang','','sữa tươi 1 hộp','qk'],
+['t18','Kem','trang','','kem 1 cốc','qk'],
+['t19','Dứa','trang','','dứa 150g','qk'],
+['t20','Mận','trang','','mận 150g','qk'],
+['t21','Na','trang','','na 1 quả','qk'],
+['t22','Chôm chôm','trang','','chôm chôm 150g','qk'],
+['t23','Vải','trang','','vải 150g','qk'],
+['t24','Sữa chua nếp cẩm','trang','','sữa chua 1 hộp, nếp cẩm 30g','qk'],
+['t25','Bánh quy','trang','','bánh quy 3 cái','qk']
 ];
 // q = nấu nhanh (~30 phút), k = để qua hôm sau được
 const QK={t01:'qk',t02:'qk',t03:'qk',t04:'qk',t05:'qk',t06:'qk',t07:'qk',t08:'qk',t09:'qk',t10:'qk',t11:'qk',t12:'qk',t13:'qk',t14:'qk',t15:'qk',m01:'k',m02:'qk',m03:'k',m04:'q',m05:'k',m06:'qk',m08:'qk',m09:'k',m10:'qk',m11:'q',m12:'q',m13:'q',m14:'qk',m15:'qk',m16:'q',m17:'k',m18:'q',m19:'qk',m20:'qk',m21:'qk',m22:'qk',m23:'q',m24:'qk',m25:'q',c01:'qk',c02:'qk',c03:'qk',c04:'k',c05:'q',c06:'q',c07:'qk',c08:'k',c09:'k',c10:'q',c11:'qk',c12:'k',c13:'q',x01:'q',x02:'q',x03:'qk',x04:'qk',x05:'qk',x06:'q',x07:'q',x08:'qk',x09:'q',x10:'q',x11:'q'};
 const DEF={};
-for(const[id,n,t,p,g]of D){const f=QK[id]||'';DEF[id]={id,n,t,p,g:g.split(', '),q:f.includes('q'),k:f.includes('k')}}
+for(const[id,n,t,p,g,fl]of D){const f=fl??QK[id]??'';DEF[id]={id,n,t,p,g:g.split(', '),q:f.includes('q'),k:f.includes('k')}}
 
 /* Trạng thái: S.dishes = món thêm/sửa, S.meals = các bữa, S.settings.main = cài đặt */
 const S={dishes:{},meals:{},settings:{}};
@@ -657,11 +771,7 @@ function parseFridge(raw,known){const t=lc(raw).replace(/\s+/g,' ');const tr=par
 function fridge(){const v=(S.settings.fridge||{}).items;if(!Array.isArray(v))return[];const known=knownNames();return v.filter(x=>x&&typeof x.n==='string'&&x.n.trim()).slice(0,200).map(x=>{const P=parseFridge(x.n,known),has=typeof x.q==='number'&&x.q>0;const f={n:P.n,q:has?x.q:P.q,u:has?(typeof x.u==='string'?x.u.slice(0,8):''):P.u};f.keys=fkeys(f.n);return f})}
 const setFridge=items=>put('settings','fridge',{items:items.map(({n,q,u})=>({n,q,u}))});
 let undoFridge=null;
-const webBusy=new Set();
-async function webSuggest(mode,text){
-  if(!code)throw new Error('Cần bật Đồng bộ (nút Đồng bộ ở trên) để dùng tìm trên mạng.');
-  const r=await fetch('/api/suggest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,mode,text})});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Lỗi '+r.status));return j.dishes||[]}
+const google=t=>window.open('https://www.google.com/search?q='+encodeURIComponent(t),'_blank','noopener');
 const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
 function guessDish(n){const t=/sữa chua|chè|bánh|kem|thạch|trái|hoa quả|quả/.test(n)?'trang':/^(rau|cải|bông cải|súp lơ|bí|su su|đậu cô ve|măng)/.test(n)?'xao':'man';
   const p=/tôm/.test(n)?'tom':/mực/.test(n)?'muc':/(^| )gà/.test(n)?'ga':/(^| )bò/.test(n)?'bo':/(^| )cá/.test(n)?'ca':/trứng/.test(n)?'trung':/đậu/.test(n)?'dau':/heo|lợn|thịt|sườn|chả|giò|xúc xích|lạp xưởng/.test(n)?'heo':'khac';
@@ -698,7 +808,7 @@ function renderFridge(){
   q('flist').innerHTML=fr.length?fr.map((f,i)=>`<span class="fchip">${esc(f.n)}${f.q!=null?` <b>${esc(fmtN(f.q,f.u))}</b>`:''}<button data-fdel="${i}" aria-label="Bỏ ${esc(f.n)}">✕</button></span>`).join('')+'<button class="ghost" id="fclear">Xóa hết</button>':'<p class="note">Tủ lạnh đang trống. Nhập ở ô phía trên hoặc bấm các nút gợi ý.</p>';
   const list=fr.length?ds.map(d=>{const gs=[...new Set((d.g||[]).map(g=>lc(parseIng(g).n)))];const have=gs.filter(g=>fr.some(f=>matchF(g,f)));return{d,gs,have}}).filter(x=>x.have.length).sort((a,b)=>(b.have.length/b.gs.length-a.have.length/a.gs.length)||(b.have.length-a.have.length)||a.d.n.localeCompare(b.d.n,'vi')):[];
   const lone=fr.map((f,i)=>({f,i})).filter(({f})=>!ds.some(d=>(d.g||[]).some(g=>matchF(lc(parseIng(g).n),f))));
-  q('flone').innerHTML=lone.length?'<p class="note" style="margin:0 0 8px">Chưa có món nào trong kho dùng những thứ này. Bấm 🔎 để app tìm món trên mạng rồi thêm vào kho, hoặc thêm thẳng thành một món:</p>'+lone.map(({f,i})=>`<div class="quick lone"><button class="pri" data-web="${i}"${webBusy.has(f.n)?' disabled':''}>${webBusy.has(f.n)?'Đang tìm món với "'+esc(f.n)+'"…':'🔎 Tìm món với "'+esc(f.n)+'" trên mạng'}</button><button data-mk="${i}">+ Thêm món "${esc(cap(f.n))}"</button></div>`).join(''):'';
+  q('flone').innerHTML=lone.length?'<p class="note" style="margin:0 0 8px">Chưa có món nào trong kho dùng những thứ này. Bấm 🔎 để xem gợi ý món trên Google rồi thêm món ở Kho món, hoặc thêm thẳng thành một món:</p>'+lone.map(({f,i})=>`<div class="quick lone"><button data-web="${i}">🔎 Món ngon với "${esc(f.n)}"</button><button data-mk="${i}">+ Thêm món "${esc(cap(f.n))}"</button></div>`).join(''):'';
   q('fmatch').innerHTML=list.length?list.map(({d,gs,have})=>{const miss=gs.filter(g=>!have.includes(g));return `<div class="it"><div><b>${esc(d.n)}</b><small>${T[d.t]} · có ${esc(have.join(', '))}${miss.length?' · cần mua '+esc(miss.join(', ')):' · đủ nguyên liệu'}</small></div><span class="tag ${d.t}">${have.length}/${gs.length}</span></div>`}).join(''):`<p class="note">${fr.length?'Chưa có món nào trong kho dùng các nguyên liệu này.':'Thêm đồ vào tủ lạnh để xem món nấu được.'}</p>`;
 }
 function renderDishes(){
@@ -773,10 +883,7 @@ q('ltabs').onclick=e=>{const b=e.target.closest('[data-lt]');if(b){lt=b.dataset.
 q('dp').innerHTML=Object.entries(P).map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
 const syncType=()=>{q('dpw').hidden=q('dt').value!=='man'};
 q('dt').onchange=syncType;
-q('dweb').onclick=async()=>{const n=q('dn').value.trim(),b=q('dweb');if(!n){toast('Nhập tên món trước rồi bấm tìm.');q('dn').focus();return}
-  b.disabled=true;b.textContent='Đang tìm…';
-  try{const[d]=await webSuggest('dish',n);if(!d)throw new Error('Không tìm được món này.');q('dt').value=d.t;if(d.p)q('dp').value=d.p;q('dg').value=d.g.join(', ');q('dq').checked=d.q;q('dk').checked=d.k;syncType();toast('Đã điền nguyên liệu tìm được, xem lại rồi bấm '+q('dsub').textContent+'.')}
-  catch(err){toast(err.message)}finally{b.disabled=false;b.textContent='🔎 Tìm nguyên liệu trên mạng'}};
+q('dweb').onclick=()=>{const n=q('dn').value.trim();if(!n){toast('Nhập tên món trước rồi bấm tìm.');q('dn').focus();return}google('cách nấu '+n+' nguyên liệu');toast('Xem nguyên liệu trên Google rồi điền vào ô Nguyên liệu nhé.')};
 function resetForm(){editing=null;q('addf').reset();q('dsub').textContent='Thêm món';q('dcancel').hidden=true;syncType()}
 q('dcancel').onclick=resetForm;
 q('addf').onsubmit=e=>{
@@ -813,11 +920,7 @@ q('fridgebtn').onclick=()=>go('tu-lanh');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 q('fform').onsubmit=e=>{e.preventDefault();const v=q('fin').value.trim();if(!v)return;addFridge(v.split(/[,;\n]/));q('fin').value=''};
 q('fquick').onclick=e=>{const b=e.target.closest('[data-fadd]');if(b)addFridge([b.dataset.fadd])};
-q('flone').onclick=async e=>{const w=e.target.closest('[data-web]');if(w){const f=fridge()[+w.dataset.web];if(!f||webBusy.has(f.n))return;webBusy.add(f.n);renderFridge();
-    try{const got=await webSuggest('item',f.n),have=new Set(Object.values(dishes()).map(d=>norm(d.n)));const add=got.filter(d=>!have.has(norm(d.n)));
-      add.forEach((d,j)=>put('dishes','u'+Date.now().toString(36)+j+Math.random().toString(36).slice(2,5),clean({...d,custom:true})));
-      toast(add.length?'Đã thêm '+add.length+' món vào kho: '+add.map(d=>d.n).join(', ')+'.':'Các món tìm được đã có sẵn trong kho.')}
-    catch(err){toast(err.message)}finally{webBusy.delete(f.n);renderFridge()}return}
+q('flone').onclick=e=>{const w=e.target.closest('[data-web]');if(w){const f=fridge()[+w.dataset.web];if(f)google('món ngon từ '+f.n);return}
   const b=e.target.closest('[data-mk]');if(!b)return;const f=fridge()[+b.dataset.mk];if(!f)return;const d=guessDish(f.n);put('dishes','u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),clean(d));toast('Đã thêm món "'+d.n+'" vào kho.')};
 q('flist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='fclear'){const old=fridge();setFridge([]);toast('Đã xóa hết đồ trong tủ lạnh.',true);undoFridge=old;return}if(b.dataset.fdel!=null){const it=fridge();it.splice(+b.dataset.fdel,1);setFridge(it)}};
 q('copyshop').onclick=()=>{const it=shopItems().filter(e=>!e.covered);if(!it.length)return toast('Không cần mua gì thêm.');copy('Đi chợ tuần '+wlabel()+' ('+cfg().people+' người)\n'+it.map(e=>'- '+e.n+(e.has?': '+fmtQ(e.need,e.u):'')).join('\n'),'Đã sao chép danh sách đi chợ.')};
