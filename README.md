@@ -27,3 +27,7 @@ npx netlify-cli dev
 ```
 
 Mở trang chỉ bằng file `public/index.html` vẫn dùng được, nhưng dữ liệu chỉ lưu trên máy (không đồng bộ).
+
+## Hình ảnh
+
+Ảnh mâm cơm ở đầu trang: [Pexels #28078570](https://www.pexels.com/photo/28078570/) (giấy phép Pexels, dùng miễn phí).
