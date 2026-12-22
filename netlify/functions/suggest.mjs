@@ -1,0 +1,117 @@
+// Gợi ý món ăn bằng Google Gemini (bản miễn phí), trả về món để thêm vào kho món.
+// Cần biến môi trường GEMINI_API_KEY trên Netlify (lấy miễn phí ở aistudio.google.com).
+// Có thể đổi model bằng biến GEMINI_MODEL; mặc định là bản Flash mới nhất.
+import { getStore } from "@netlify/blobs";
+
+const MODELS = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-flash-lite-latest"].filter(Boolean);
+const DAILY_LIMIT = 30; // số lần tìm mỗi ngày cho một mã gia đình
+const TYPES = ["man", "canh", "xao", "trang"];
+const PROTEINS = ["heo", "ga", "bo", "ca", "tom", "muc", "trung", "dau", "khac"];
+
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+
+const RULES = `Bạn giúp một gia đình Việt lên thực đơn cơm nhà. Trả lời CHỈ bằng JSON dạng:
+{"dishes":[{"n":"tên món","t":"man|canh|xao|trang","p":"heo|ga|bo|ca|tom|muc|trung|dau|khac|","g":["nguyên liệu lượng"],"q":true,"k":true}]}
+Quy ước:
+- n: tên món tiếng Việt quen thuộc, ngắn gọn, viết hoa chữ đầu.
+- t: "man" món mặn, "canh" canh, "xao" rau xào/luộc, "trang" tráng miệng.
+- p: đạm chính của món mặn (dau = đậu phụ); canh, rau, tráng miệng thì p = "".
+- g: 2 đến 6 nguyên liệu chính cho 1 người 1 bữa, mỗi mục "tên lượng+đơn vị" như "thịt ba chỉ 120g", "cà chua 80g", "trứng gà 1 quả", "chả ram 3 cái". Tên viết thường. Không ghi gia vị (muối, nước mắm, dầu ăn, hành khô, tỏi...).
+- Nguyên liệu người dùng đưa ra phải có trong g, viết đúng như họ ghi.
+- q = true nếu nấu xong trong khoảng 30 phút; k = true nếu để tủ lạnh hôm sau hâm lại vẫn ngon.
+- Chỉ đưa món ăn cơm hằng ngày có thật, phổ biến, dễ làm.`;
+
+function taskText(mode, text) {
+  return mode === "dish"
+    ? `Cho biết nguyên liệu chính của món "${text}". Trả về đúng 1 món, giữ tên món như người dùng ghi.`
+    : `Nhà mình đang có "${text}" trong tủ lạnh. Gợi ý 2 đến 3 món cơm nhà phổ biến dùng "${text}" làm nguyên liệu chính (nếu là đồ làm sẵn như chả, nem, giò thì gồm cả cách ăn đơn giản nhất, ví dụ chiên). Ưu tiên món nấu nhanh, để qua hôm sau được.`;
+}
+
+function clean(d) {
+  if (!d || typeof d !== "object") return null;
+  const n = String(d.n || "").trim().slice(0, 60);
+  if (!n || !TYPES.includes(d.t)) return null;
+  const g = (Array.isArray(d.g) ? d.g : [])
+    .filter((x) => typeof x === "string" && x.trim())
+    .map((x) => x.trim().toLowerCase().slice(0, 40))
+    .slice(0, 8);
+  if (!g.length) return null;
+  return {
+    n: n.charAt(0).toUpperCase() + n.slice(1),
+    t: d.t,
+    p: d.t === "man" ? (PROTEINS.includes(d.p) ? d.p : "khac") : "",
+    g,
+    q: !!d.q,
+    k: !!d.k,
+  };
+}
+
+async function ask(model, prompt) {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: "application/json", temperature: 0.4 },
+    }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const e = new Error(j?.error?.message || "HTTP " + r.status);
+    e.status = r.status;
+    throw e;
+  }
+  const text = (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+  const m = text.match(/\{[\s\S]*\}/);
+  return m ? JSON.parse(m[0]).dishes || [] : [];
+}
+
+export default async (req) => {
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return json({ error: "Dữ liệu gửi lên không đọc được" }, 400);
+  }
+  const code = String(body.code || "");
+  const mode = body.mode === "dish" ? "dish" : "item";
+  const text = String(body.text || "").replace(/[\r\n"`<>{}]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+  if (!text) return json({ error: "Chưa có tên để tìm" }, 400);
+  if (!/^[a-z0-9]{8,32}$/.test(code)) return json({ error: "Cần bật Đồng bộ (mã gia đình) để dùng tìm bằng AI" }, 403);
+  if (!process.env.GEMINI_API_KEY) return json({ error: "Máy chủ chưa cài khóa GEMINI_API_KEY" }, 503);
+
+  // Chỉ gia đình đã có dữ liệu đồng bộ mới được dùng, và giới hạn số lần mỗi ngày.
+  const data = getStore({ name: "comnha", consistency: "strong" });
+  if (!(await data.getMetadata(code))) return json({ error: "Mã gia đình chưa có dữ liệu, hãy đồng bộ trước" }, 403);
+  const rl = getStore({ name: "comnha-ai", consistency: "strong" });
+  const key = `${code}/${new Date().toISOString().slice(0, 10)}`;
+  const used = Number(await rl.get(key)) || 0;
+  if (used >= DAILY_LIMIT) return json({ error: `Hôm nay đã tìm ${DAILY_LIMIT} lần, mai thử lại nhé` }, 429);
+  await rl.set(key, String(used + 1));
+
+  const prompt = `${RULES}\n\n${taskText(mode, text)}`;
+  let last;
+  for (const model of MODELS) {
+    try {
+      const dishes = (await ask(model, prompt)).map(clean).filter(Boolean).slice(0, mode === "dish" ? 1 : 3);
+      if (!dishes.length) return json({ error: "Không tìm được món phù hợp, thử ghi tên khác xem" }, 404);
+      return json({ dishes, left: DAILY_LIMIT - used - 1 });
+    } catch (e) {
+      last = e;
+      console.error("gemini", model, e.status, e.message);
+      // Hết lượt miễn phí hoặc khóa sai thì đổi model cũng không giúp gì.
+      if (e.status === 400 || e.status === 401 || e.status === 403) break;
+    }
+  }
+  if (last?.status === 429) return json({ error: "Hết lượt AI miễn phí, thử lại sau ít phút hoặc ngày mai" }, 503);
+  if (last?.status === 400 || last?.status === 401 || last?.status === 403)
+    return json({ error: "Khóa GEMINI_API_KEY không đúng hoặc chưa được bật" }, 503);
+  return json({ error: "AI đang lỗi, thử lại nhé" }, 502);
+};
+
+export const config = { path: "/api/suggest" };
