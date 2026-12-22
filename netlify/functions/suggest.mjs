@@ -116,6 +116,7 @@ export default async (req) => {
 
 async function suggest(prompt, mode, used) {
   let last;
+  const errs = [];
   for (const model of MODELS) {
     try {
       const dishes = (await ask(model, prompt)).map(clean).filter(Boolean).slice(0, mode === "dish" ? 1 : 3);
@@ -124,6 +125,7 @@ async function suggest(prompt, mode, used) {
     } catch (e) {
       last = e;
       console.error("gemini", model, e.status, e.message);
+      errs.push(`${model}: ${e.status || e.name} ${String(e.message).slice(0, 160)}`);
       // Hết lượt miễn phí hoặc khóa sai thì đổi model cũng không giúp gì.
       if (e.status === 400 || e.status === 401 || e.status === 403) break;
     }
@@ -131,7 +133,7 @@ async function suggest(prompt, mode, used) {
   if (last?.status === 429) return { error: "Hết lượt AI miễn phí, thử lại sau ít phút hoặc ngày mai" };
   if (last?.status === 400 || last?.status === 401 || last?.status === 403)
     return { error: "Khóa GEMINI_API_KEY không đúng hoặc chưa được bật" };
-  return { error: "AI đang lỗi, thử lại nhé" };
+  return { error: "AI đang lỗi, thử lại nhé", detail: errs.join(" | ") };
 }
 
 export const config = { path: "/api/suggest" };
