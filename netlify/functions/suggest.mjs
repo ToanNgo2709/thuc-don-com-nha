@@ -3,7 +3,8 @@
 // Có thể đổi model bằng biến GEMINI_MODEL; mặc định là bản Flash mới nhất.
 import { getStore } from "@netlify/blobs";
 
-const MODELS = [process.env.GEMINI_MODEL, "gemini-flash-lite-latest", "gemini-flash-latest"].filter(Boolean);
+// Bản miễn phí hay bị "quá tải" (503) theo từng model, nên thử lần lượt vài model.
+const MODELS = [process.env.GEMINI_MODEL, "gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-3.1-flash-lite", "gemini-3.6-flash"].filter(Boolean);
 const DAILY_LIMIT = 30; // số lần tìm mỗi ngày cho một mã gia đình
 const TYPES = ["man", "canh", "xao", "trang"];
 const PROTEINS = ["heo", "ga", "bo", "ca", "tom", "muc", "trung", "dau", "khac"];
@@ -117,7 +118,9 @@ export default async (req) => {
 async function suggest(prompt, mode, used) {
   let last;
   const errs = [];
+  const start = Date.now();
   for (const model of MODELS) {
+    if (Date.now() - start > 22000) break; // Netlify ngắt ở 30 giây
     try {
       const dishes = (await ask(model, prompt)).map(clean).filter(Boolean).slice(0, mode === "dish" ? 1 : 3);
       if (!dishes.length) return { error: "Không tìm được món phù hợp, thử ghi tên khác xem" };
@@ -130,6 +133,7 @@ async function suggest(prompt, mode, used) {
       if (e.status === 400 || e.status === 401 || e.status === 403) break;
     }
   }
+  if (last?.status === 503) return { error: "AI miễn phí của Google đang quá tải, thử lại sau ít phút nhé", detail: errs.join(" | ") };
   if (last?.status === 429) return { error: "Hết lượt AI miễn phí, thử lại sau ít phút hoặc ngày mai" };
   if (last?.status === 400 || last?.status === 401 || last?.status === 403)
     return { error: "Khóa GEMINI_API_KEY không đúng hoặc chưa được bật" };
