@@ -439,9 +439,25 @@ let actx=null,muted=ls.get('comnha.mute',false);
 function audio(){if(muted)return null;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}catch(e){return null}}
 function tone(f,dur,type,vol,when){const a=actx;if(!a||muted)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.03)}
 const NOTES=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
+let nbuf=null;
+function noise(){if(!nbuf){const a=actx,n=a.sampleRate*2;nbuf=a.createBuffer(1,n,a.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}return nbuf}
+/* tiếng một quả bi nhựa va chạm */
+function clack(when,vol,freq){const a=actx;if(!a||muted)return;const t=a.currentTime+when,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noise();f.type='bandpass';f.frequency.value=freq;f.Q.value=6;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.045);s.connect(f);f.connect(g);g.connect(a.destination);s.start(t,Math.random()*1.5);s.stop(t+.06);tone(freq*.55,.035,'triangle',vol*.35,when)}
 const sfx={
-  tick(){tone(1100+Math.random()*600,.03,'square',.035)},
-  land(i){const f=NOTES[Math.min(i,NOTES.length-1)];tone(f,.22,'triangle',.16);tone(f*2,.12,'sine',.05)},
+  /* lồng quay xổ số: gió thổi vù vù + bi lách cách; trả về hàm dừng */
+  drum(){
+    const a=actx;if(!a||muted)return()=>{};
+    const t0=a.currentTime,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),lfo=a.createOscillator(),lg=a.createGain();
+    s.buffer=noise();s.loop=true;f.type='bandpass';f.frequency.value=650;f.Q.value=.8;
+    g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.07,t0+.35);
+    lfo.frequency.value=2.4;lg.gain.value=.03;lfo.connect(lg);lg.connect(g.gain);
+    s.connect(f);f.connect(g);g.connect(a.destination);s.start();lfo.start();
+    let on=true,tm;
+    const rattle=()=>{if(!on)return;for(let i=0;i<7;i++)clack(Math.random()*.12,.04+Math.random()*.12,1600+Math.random()*2800);tm=setTimeout(rattle,110)};rattle();
+    return()=>{if(!on)return;on=false;clearTimeout(tm);const t=a.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.0001,t+.45);s.stop(t+.5);lfo.stop(t+.5)};
+  },
+  /* một quả bi rơi ra máng: nảy vài cái rồi dừng, kèm tiếng ting nhỏ */
+  land(i){[0,.075,.13,.165,.19].forEach((w,j)=>clack(w,.32/(j+1),2300-j*150));tone(180,.09,'sine',.22,.2);const f=NOTES[Math.min(i,NOTES.length-1)];tone(f,.2,'triangle',.08,.21)},
   done(){[784,988,1175,1568].forEach((f,i)=>tone(f,i===3?.6:.2,'triangle',.18,i*.1));tone(392,.7,'sine',.08,.3)}
 };
 function muteLabel(){document.querySelectorAll('[data-mute]').forEach(b=>{b.textContent=muted?'Âm thanh: tắt':'Âm thanh: bật';b.setAttribute('aria-pressed',String(!muted))})}
@@ -460,15 +476,15 @@ async function spin(){
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!still&&els.length){
     q('days').scrollIntoView({behavior:'smooth',block:'start'});
-    const ticker=setInterval(sfx.tick,85);let landed=0;const step=Math.max(1,Math.ceil(els.length/NOTES.length));
+    const stopDrum=sfx.drum();let landed=0;const step=Math.max(1,Math.ceil(els.length/NOTES.length));
     await Promise.all(els.map((el,i)=>new Promise(done=>{
       const t=stype(el.dataset.s),pool=act.filter(d=>fits(d,t));
       el.classList.remove('empty','land');el.classList.add('spin');
       const iv=setInterval(()=>{el.textContent=pool[Math.random()*pool.length|0].n},70);
-      setTimeout(()=>{clearInterval(iv);const d=ds[(res[el.dataset.k]||{})[el.dataset.s]];el.textContent=d?d.n:'';el.classList.remove('spin');el.classList.add('land');sfx.land(Math.floor(landed++/step));if(landed===els.length)clearInterval(ticker);done()},700+i*Math.min(110,2600/els.length));
+      setTimeout(()=>{clearInterval(iv);const d=ds[(res[el.dataset.k]||{})[el.dataset.s]];el.textContent=d?d.n:'';el.classList.remove('spin');el.classList.add('land');sfx.land(Math.floor(landed++/step));if(landed===els.length)stopDrum();done()},700+i*Math.min(110,2600/els.length));
     })));
-    clearInterval(ticker);
-    await new Promise(r=>setTimeout(r,250));
+    stopDrum();
+    await new Promise(r=>setTimeout(r,350));
   }
   spinning=false;document.body.classList.remove('spinning');
   for(const k in res)setMeal(k,res[k]);
