@@ -313,6 +313,10 @@ details.addw>summary{border-radius:16px;min-height:56px;padding:0 20px;backgroun
 /* thanh dưới (bottom app bar) */
 .foot{background:var(--md-surface-c);border-top:0;box-shadow:0 -1px 3px rgb(0 0 0/.08)}
 .foot .pri{border-radius:20px;min-height:48px}
+/* Netlify tự gắn huy hiệu "Powered by Netlify" ở góc dưới phải (bắt buộc với gói miễn phí): chừa chỗ cho nó */
+body.nlb{padding-bottom:150px}
+body.nlb .foot{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+body.nlb .rpop.sheet{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 
 /* hộp thoại / bottom sheet */
 dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)}
@@ -1251,6 +1255,7 @@ window.comnha={get S(){return S},keys:()=>keys(),mealOf,dishes}; // cho bài ki�
 syncType();muteLabel();route();showStatus();pull();
 }
 </script>
+<script>new MutationObserver(()=>document.body.classList.toggle('nlb',!!document.querySelector('#nl-badge-frame,#nl-hud-frame'))).observe(document.body,{childList:true})</script>
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
