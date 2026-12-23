@@ -84,6 +84,20 @@ test("quay cả tuần: đủ món, tối ngày thường là món nấu nhanh",
   await close();
 });
 
+test("chọn cả miền Bắc và miền Nam: chỉ ẩn món cả hai miền ít ăn, giữ tên miền Bắc", async () => {
+  const { page, close } = await open({ dishes: {}, meals: {}, settings: { main: { ...MAIN, regions: ["bac", "nam"] } } });
+  await page.click("#hset summary");
+  const pressed = await page.$$eval("#creg [aria-pressed=true]", (x) => x.map((e) => e.dataset.reg));
+  const r = await page.evaluate(() => { const d = window.comnha.dishes(); return { dong: d.m55.hidden, giang: d.c25.hidden, nem: d.m07.n }; });
+  assert.deepEqual(pressed, ["bac", "nam"]);
+  assert.deepEqual(r, { dong: false, giang: false, nem: "Nem rán" });
+  await page.click("#creg [data-reg=bac]");
+  await page.waitForTimeout(200);
+  const r2 = await page.evaluate(() => { const d = window.comnha.dishes(); return { dong: d.m55.hidden, nem: d.m07.n }; });
+  assert.deepEqual(r2, { dong: true, nem: "Chả giò" });
+  await close();
+});
+
 test("miền Nam: ẩn món miền Bắc, đổi tên món", async () => {
   const { page, close } = await open({ dishes: {}, meals: {}, settings: { main: { ...MAIN, region: "nam" } } });
   const r = await page.evaluate(() => { const d = window.comnha.dishes(); return { dong: d.m55.hidden, nem: d.m07.n, dau: d.m24.n }; });
@@ -97,7 +111,9 @@ test("nhà mình không ăn bò, hải sản: quay không ra món đó", async (
     const week = await spin(page);
     for (const d of week.flat().filter(Boolean)) {
       assert.notEqual(d.p, "bo", d.n);
-      assert.ok(!/tôm|mực|cua|nghêu|ngao|hến|tép|khổ qua/i.test(d.n + " " + d.g.join(" ")), d.n);
+      // nguyên liệu hải sản tươi (mắm tôm là gia vị, không tính)
+      assert.ok(!d.g.some((g) => /^(tôm|tép|mực|cua|ghẹ|nghêu|ngao|hến)( |$)/i.test(g)), d.n);
+      assert.ok(!/khổ qua/i.test(d.n + " " + d.g.join(" ")), d.n);
     }
   }
   await close();

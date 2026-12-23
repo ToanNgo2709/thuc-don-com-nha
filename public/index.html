@@ -586,6 +586,11 @@ function avoidOf(d,av){if(!av.length)return '';const ings=(d.g||[]).map(g=>lc(pa
     else if(ings.some(i=>i===t||i.startsWith(t+' ')||(' '+i+' ').includes(' '+t+' '))||nm.includes(' '+t+' '))return t}
   return ''}
 function regionName(n,reg){if(reg!=='nam')return n;let o=n;for(const[a,b]of NAM_WORDS)o=o.replace(new RegExp('(^|\\s)('+a+'|'+cap(a)+')(?=\\s|$)','g'),(m,sp,w)=>sp+(w[0]===w[0].toUpperCase()?cap(b):b));return o}
+function regionsOf(v){const ok=k=>REGIONS.some(([x])=>x===k);const rs=(Array.isArray(v.regions)?v.regions:v.region?[v.region]:[]).filter(ok);
+  // tên món theo miền Nam chỉ khi chọn miền Nam mà không chọn miền Bắc
+  return{regions:REGIONS.map(([k])=>k).filter(k=>rs.includes(k)),region:rs.includes('nam')&&!rs.includes('bac')?'nam':''}}
+/* món bị ẩn: chỉ món mà mọi miền đã chọn đều ít ăn */
+const regHidden=rs=>rs.length?(REG_HIDE[rs[0]]||[]).filter(id=>rs.every(r=>(REG_HIDE[r]||[]).includes(id))):[];
 function cfg(){
   const v=S.settings.main||{},c=v.comp||{};
   const comp={};for(const[t]of TYPES)comp[t]=Math.max(0,Math.min(4,c[t]|0));
@@ -593,7 +598,7 @@ function cfg(){
   if(!('trang' in c))comp.trang=1;
   const days=Array.isArray(v.days)&&v.days.length?v.days.filter(i=>i>=0&&i<7):[0,1,2,3,4,5,6];
   const meals=Array.isArray(v.meals)&&v.meals.length?['trua','toi'].filter(m=>v.meals.includes(m)):(v.lunch?['trua','toi']:['toi']);
-  return{comp,days,meals,smart:v.smart!==false,people:Math.max(1,Math.min(20,(v.people|0)||2)),extra:v.extra!==false,avoid:Array.isArray(v.avoid)?v.avoid.filter(x=>typeof x==='string'&&x.trim()).map(x=>lc(x).slice(0,30)).slice(0,30):[],region:REGIONS.some(([k])=>k===v.region)?v.region:''};
+  return{comp,days,meals,smart:v.smart!==false,people:Math.max(1,Math.min(20,(v.people|0)||2)),extra:v.extra!==false,avoid:Array.isArray(v.avoid)?v.avoid.filter(x=>typeof x==='string'&&x.trim()).map(x=>lc(x).slice(0,30)).slice(0,30):[],...regionsOf(v)};
 }
 const setCfg=ch=>put('settings','main',{...cfg(),...ch});
 const slotList=()=>{const c=cfg().comp;return TYPES.flatMap(([t])=>[...Array(c[t])].map((_,n)=>t+n))};
@@ -606,7 +611,7 @@ const keys=()=>{const c=cfg();return days().flatMap(({d})=>c.meals.map(s=>ymd(d)
 function mealOf(k){const m=S.meals[k];if(!m)return{};if(m.s&&typeof m.s==='object'){const o={};for(const[a,b]of Object.entries(m.s))o[a]=str(b);return o}return{man0:str(m.main),side0:str(m.side)}}
 
 function clean(v){v=v||{};const o={};if('n'in v)o.n=str(v.n);if(['man','canh','xao','trang'].includes(v.t))o.t=v.t;if('p'in v)o.p=P[v.p]?v.p:'';if(Array.isArray(v.g))o.g=v.g.filter(x=>typeof x==='string').map(x=>x.slice(0,40)).slice(0,20);if('q'in v)o.q=!!v.q;if('k'in v)o.k=!!v.k;o.fav=!!v.fav;o.hidden=!!v.hidden;if(v.custom)o.custom=true;return o}
-function dishes(){const o={},reg=cfg().region,hide=REG_HIDE[reg]||[];for(const id in DEF)o[id]={...DEF[id],n:regionName(DEF[id].n,reg),hidden:hide.includes(id)};for(const[id,v]of Object.entries(S.dishes)){const b={...(o[id]||{}),...clean(v),id};const df=DEF[id];if(df){if(b.n===df.n||b.n===regionName(df.n,'nam'))b.n=regionName(df.n,reg);if(hide.includes(id))b.hidden=true}if(b.n&&b.t)o[id]=b}const av=cfg().avoid;if(av.length)for(const d of Object.values(o)){const a=avoidOf(d,av);if(a){d.hidden=true;d.avoid=a}}return o}
+function dishes(){const c0=cfg(),reg=c0.region,hide=regHidden(c0.regions),o={};for(const id in DEF)o[id]={...DEF[id],n:regionName(DEF[id].n,reg),hidden:hide.includes(id)};for(const[id,v]of Object.entries(S.dishes)){const b={...(o[id]||{}),...clean(v),id};const df=DEF[id];if(df){if(b.n===df.n||b.n===regionName(df.n,'nam'))b.n=regionName(df.n,reg);if(hide.includes(id))b.hidden=true}if(b.n&&b.t)o[id]=b}const av=cfg().avoid;if(av.length)for(const d of Object.values(o)){const a=avoidOf(d,av);if(a){d.hidden=true;d.avoid=a}}return o}
 
 /* ---------- lưu trữ: máy này + đồng bộ qua /api/data ---------- */
 const LS='comnha.v1',LQ='comnha.queue',LC='comnha.code';
@@ -770,12 +775,13 @@ function renderStep1(){
   q('cdays').innerHTML=DN.map((n,i)=>`<button data-day="${i}" aria-pressed="${c.days.includes(i)}">${DS[i]}</button>`).join('');
   q('cmeals').innerHTML=['trua','toi'].map(m=>`<button data-meal="${m}" aria-pressed="${c.meals.includes(m)}">${SL[m]}</button>`).join('');
   q('smart').checked=c.smart;
-  q('hsum').textContent=[c.people+' người',c.avoid.length?'không ăn '+c.avoid.join(', '):'',c.extra&&!c.meals.includes('trua')?'nấu dư mang cơm trưa':'',(REGIONS.find(([k])=>k===c.region)||[,'chưa chọn miền'])[1],c.days.length===7?'cả tuần':c.days.map(i=>DS[i]).join(', '),c.meals.map(m=>m==='trua'?'bữa trưa':'bữa tối').join(' + '),c.smart?'ngày thường ưu tiên món nhanh':''].filter(Boolean).join(' · ');
+  q('hsum').textContent=[c.people+' người',c.avoid.length?'không ăn '+c.avoid.join(', '):'',c.extra&&!c.meals.includes('trua')?'nấu dư mang cơm trưa':'',(c.regions.length?REGIONS.filter(([k])=>c.regions.includes(k)).map(x=>x[1]).join(' + '):'chưa chọn miền'),c.days.length===7?'cả tuần':c.days.map(i=>DS[i]).join(', '),c.meals.map(m=>m==='trua'?'bữa trưa':'bữa tối').join(' + '),c.smart?'ngày thường ưu tiên món nhanh':''].filter(Boolean).join(' · ');
   const av=c.avoid,custom=av.filter(t=>!AVG[t]);
   q('cavoid').innerHTML=Object.keys(AVG).map(t=>`<button data-av="${esc(t)}" aria-pressed="${av.includes(t)}">${av.includes(t)?'✕ ':''}${esc(cap(t))}</button>`).join('')+custom.map(t=>`<button data-av="${esc(t)}" aria-pressed="true">✕ ${esc(t)}</button>`).join('');
   {const n=av.length?Object.values(dishes()).filter(d=>d.avoid).length:0;q('cavn').textContent=av.length?'Đã bỏ '+n+' món có '+av.join(', ')+' khỏi gợi ý.':'Bấm để bỏ món có nguyên liệu đó khỏi gợi ý.'}
-  q('creg').innerHTML=REGIONS.map(([k,l])=>`<button data-reg="${k}" aria-pressed="${c.region===k}">${l}</button>`).join('');
-  q('cregn').textContent=c.region==='nam'?'Đã ẩn món ít gặp ở miền Nam (thịt đông, canh rau muống sấu, nem chua rán) và gọi tên món theo miền Nam.':c.region==='bac'?'Đã ẩn món ít gặp ở miền Bắc (canh gà lá giang).':c.region?'AI gợi ý món theo khẩu vị miền Trung.':'Chọn miền để app gợi ý món và gọi tên món quen thuộc với nhà mình.';
+  q('creg').innerHTML=REGIONS.map(([k,l])=>`<button data-reg="${k}" aria-pressed="${c.regions.includes(k)}">${c.regions.includes(k)?'✓ ':''}${l}</button>`).join('');
+  {const hid=regHidden(c.regions).map(id=>DEF[id].n.toLowerCase()),L=REGIONS.filter(([k])=>c.regions.includes(k)).map(x=>x[1].toLowerCase());
+   q('cregn').textContent=!c.regions.length?'Chọn một hoặc nhiều miền để app gợi ý món và gọi tên món quen thuộc với nhà mình.':[hid.length?'Đã ẩn món ít gặp ở '+L.join(' và ')+': '+hid.join(', ')+'.':'',c.region==='nam'?'Gọi tên món theo miền Nam.':'',c.regions.length>1?'Chọn nhiều miền thì chỉ ẩn món mà cả các miền đó đều ít ăn.':''].filter(Boolean).join(' ')||'AI gợi ý món theo khẩu vị '+L.join(' và ')+'.'}
   q('ppl').innerHTML=`<div class="cnt"><div><b>Số người ăn</b><small>Dùng để tính lượng nguyên liệu cần mua</small></div><div class="stp"><button data-pp="-1" aria-label="Bớt người"${c.people>1?'':' disabled'}>−</button><output>${c.people}</output><button data-pp="1" aria-label="Thêm người"${c.people>=20?' disabled':''}>+</button></div></div><label class="cnt ck2"><div><b>Nấu dư mang cơm trưa</b><small>Tối Chủ Nhật đến Thứ Năm tính gấp đôi để hôm sau hâm lại ăn trưa${c.meals.includes('trua')?'. Đang không áp dụng vì đã lên thực đơn bữa trưa.':''}</small></div><input type="checkbox" id="extra"${c.extra?' checked':''}></label>`;
 }
 function renderStep2(){
@@ -850,7 +856,7 @@ let undoFridge=null,undoCook=null;
 const aiBusy=new Set();
 async function aiSuggest(mode,text){
   if(!code)throw new Error('Cần bật Đồng bộ (nút Đồng bộ ở trên) để dùng AI.');
-  const r=await fetch('/api/suggest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,mode,text,region:cfg().region})});
+  const r=await fetch('/api/suggest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,mode,text,regions:cfg().regions})});
   const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||('Lỗi '+r.status));return j.dishes||[]}
 const google=t=>window.open('https://www.google.com/search?q='+encodeURIComponent(t),'_blank','noopener');
 const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
@@ -955,7 +961,7 @@ q('cmeals').onclick=e=>{const b=e.target.closest('[data-meal]');if(!b)return;con
 q('smart').onchange=e=>setCfg({smart:e.target.checked});
 q('cavoid').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;const t=b.dataset.av,av=cfg().avoid;setCfg({avoid:av.includes(t)?av.filter(x=>x!==t):[...av,t]})};
 q('avf').onsubmit=e=>{e.preventDefault();const t=lc(q('avin').value).replace(/\s+/g,' ').slice(0,30);if(!t)return;const av=cfg().avoid;q('avin').value='';if(!av.includes(t))setCfg({avoid:[...av,t]})};
-q('creg').onclick=e=>{const b=e.target.closest('[data-reg]');if(b)setCfg({region:cfg().region===b.dataset.reg?'':b.dataset.reg})};
+q('creg').onclick=e=>{const b=e.target.closest('[data-reg]');if(!b)return;const k=b.dataset.reg,rs=cfg().regions;setCfg({regions:rs.includes(k)?rs.filter(x=>x!==k):[...rs,k]})};
 q('ppl').onclick=e=>{const b=e.target.closest('[data-pp]');if(b)setCfg({people:Math.max(1,Math.min(20,cfg().people+ +b.dataset.pp))})};
 q('ppl').onchange=e=>{if(e.target.id==='extra')setCfg({extra:e.target.checked})};
 q('fill').onclick=()=>fill(false);

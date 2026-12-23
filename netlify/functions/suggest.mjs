@@ -106,7 +106,14 @@ export default async (req) => {
     trung: "Gia đình ở miền Trung: gợi ý món quen thuộc ở miền Trung, dùng tên gọi miền Trung.",
     nam: "Gia đình ở miền Nam: gợi ý món quen thuộc ở miền Nam, dùng tên gọi miền Nam (đậu hũ, thịt bằm, chiên, bông cải, khổ qua, thơm...).",
   };
-  const prompt = `${RULES}\n${REG[body.region] || ""}\n\n${taskText(mode, text)}`;
+  const rs = (Array.isArray(body.regions) ? body.regions : [body.region]).filter((r) => REG[r]);
+  const regionText =
+    rs.length === 1
+      ? REG[rs[0]]
+      : rs.length > 1
+        ? `Gia đình gồm người ${rs.map((r) => ({ bac: "miền Bắc", trung: "miền Trung", nam: "miền Nam" })[r]).join(" và ")}: gợi ý món phổ biến, quen thuộc ở các miền này.`
+        : "";
+  const prompt = `${RULES}\n${regionText}\n\n${taskText(mode, text)}`;
   // Gửi dấu cách mỗi 5 giây để kết nối không bị ngắt khi AI trả lời chậm (JSON vẫn đọc được).
   const enc = new TextEncoder();
   const stream = new ReadableStream({
