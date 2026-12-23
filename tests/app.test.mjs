@@ -187,3 +187,21 @@ test("sao lưu rồi khôi phục giữ nguyên dữ liệu", async () => {
   assert.deepEqual(r, { n: "Món nhà", m: 1 });
   await close();
 });
+
+test("trỏ vào món hiện cách nấu, lần sau lấy từ bộ nhớ", async () => {
+  const meals = { [dayKey(0) + "_toi"]: { s: { man0: "m17", side0: "c01", trang0: "t01" } } };
+  const data = { dishes: {}, meals, settings: { main: MAIN } };
+  const { page, errors, close } = await open(data, { hash: "buoc-2", server: JSON.parse(JSON.stringify(data)) });
+  let calls = 0;
+  await page.route("**/api/recipe", async (r) => { calls++; await r.fulfill({ json: { recipe: { time: "40 phút", steps: ["Ướp cá.", "Kho lửa nhỏ."], tip: "Dùng nồi đất." } } }); });
+  await page.hover(".dish[data-dish=m17]");
+  await page.waitForSelector("#rpop:not([hidden]) ol li");
+  assert.match(await page.textContent("#rpop"), /Kho lửa nhỏ/);
+  await page.mouse.move(5, 5);
+  await page.waitForSelector("#rpop", { state: "hidden" });
+  await page.hover(".dish[data-dish=m17]");
+  await page.waitForSelector("#rpop:not([hidden]) ol li");
+  assert.equal(calls, 1);
+  assert.deepEqual(errors, []);
+  await close();
+});

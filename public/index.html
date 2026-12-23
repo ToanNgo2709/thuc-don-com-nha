@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fdfff8,#10150c);--soft:light-dark(#f3f9e6,#151c10);--card:light-dark(#ffffff,#1c2516);--line:light-dark(#dcebc3,#2e3b24);--ink:light-dark(#1d2a12,#eef6e4);--mute:light-dark(#5f6e52,#a9b99a);--red:light-dark(#4e8a1c,#9fd45a);--man:light-dark(#d2551f,#f08a4b);--gold:#f2b200;--canh:light-dark(#17698a,#6cc3df);--xao:light-dark(#3a7526,#8fd06f)}
 *{box-sizing:border-box;min-width:0}
@@ -206,6 +206,151 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .phead{display:none}
 /* bản in A4 */
+
+/* ================= Material Design 3 ================= */
+:root{
+  --md-primary:light-dark(#3f6e1e,#a6d47e);--md-on-primary:light-dark(#fff,#173800);
+  --md-primary-container:light-dark(#c3f09c,#285312);--md-on-primary-container:light-dark(#0b2000,#c3f09c);
+  --md-secondary-container:light-dark(#d9e7c9,#3d4b34);--md-on-secondary-container:light-dark(#131f0c,#d9e7c9);
+  --md-tertiary-container:light-dark(#bbebe9,#1f4e4c);--md-on-tertiary-container:light-dark(#002020,#bbebe9);
+  --md-surface:light-dark(#f9faf0,#11140e);--md-surface-low:light-dark(#f3f5ea,#191d16);--md-surface-c:light-dark(#edefe4,#1d211a);
+  --md-surface-high:light-dark(#e7e9df,#282b24);--md-surface-highest:light-dark(#e2e4d9,#33362f);--md-surface-lowest:light-dark(#fff,#0c0f09);
+  --md-on-surface:light-dark(#1a1c16,#e2e4d9);--md-on-surface-variant:light-dark(#44483d,#c4c8b9);
+  --md-outline:light-dark(#75796c,#8e9285);--md-outline-variant:light-dark(#c4c8b9,#44483d);
+  --md-inverse-surface:light-dark(#2f312a,#e2e4d9);--md-inverse-on-surface:light-dark(#f0f2e7,#2f312a);--md-inverse-primary:light-dark(#a6d47e,#3f6e1e);
+  --e1:0 1px 2px rgb(0 0 0/.3),0 1px 3px 1px rgb(0 0 0/.15);--e2:0 1px 2px rgb(0 0 0/.3),0 2px 6px 2px rgb(0 0 0/.15);--e3:0 4px 8px 3px rgb(0 0 0/.15),0 1px 3px rgb(0 0 0/.3);
+  --bg:var(--md-surface);--soft:var(--md-surface);--card:var(--md-surface-lowest);--line:var(--md-outline-variant);--ink:var(--md-on-surface);--mute:var(--md-on-surface-variant);--red:var(--md-primary);
+  --man:light-dark(#b3401a,#ffb59b);--canh:light-dark(#0e6a80,#83d2e8);--xao:light-dark(#3f6e1e,#a6d47e)
+}
+body{font:400 16px/1.5 Roboto,system-ui,sans-serif;letter-spacing:.01em;background:var(--md-surface)}
+body::before{background:linear-gradient(180deg,light-dark(rgb(249 250 240/.9),rgb(17 20 14/.92)),light-dark(rgb(249 250 240/.96),rgb(17 20 14/.96))),url(bg-mam-com.jpg) center/cover}
+.lead,.note,.prog{text-shadow:none}
+h2{font:400 clamp(28px,5vw,36px)/1.25 'Roboto Flex',Roboto,sans-serif;letter-spacing:0}
+h3{font:500 22px/1.3 Roboto,sans-serif}
+.brand{font:500 22px/1.3 'Roboto Flex',Roboto,sans-serif;white-space:nowrap}
+.week b{font-family:'Roboto Flex',Roboto,sans-serif;font-weight:500}
+
+/* nút: filled / outlined / text, bo tròn hết, có lớp trạng thái */
+button{position:relative;overflow:hidden;min-height:40px;border-radius:20px;border:1px solid var(--md-outline);background:transparent;color:var(--md-primary);font:500 14px/20px Roboto,sans-serif;letter-spacing:.1px;padding:0 20px;transition:box-shadow .2s,background-color .2s}
+button::before{content:'';position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}
+button:hover::before{opacity:.08}button:active::before{opacity:.12}
+button:hover{border-color:var(--md-outline)}
+button:disabled{opacity:.38;cursor:default}
+.pri{background:var(--md-primary);border-color:transparent;color:var(--md-on-primary);font-weight:500}
+.pri:hover{filter:none;box-shadow:var(--e1);border-color:transparent}
+.ghost{border-color:transparent;background:transparent;color:var(--md-primary)}
+.ghost:hover{border-color:transparent}
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.16;transform:scale(0);animation:rip .5s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+:focus-visible{outline:2px solid var(--md-primary);outline-offset:2px}
+
+/* thanh trên: ảnh mâm cơm + tab */
+header{background:linear-gradient(180deg,rgb(16 40 4/.55),rgb(40 83 18/.92)),url(bg-mam-com.jpg) center 60%/cover;box-shadow:var(--e2)}
+.top .grp button{background:rgb(255 255 255/.16);border:0;color:#fff;min-height:40px;padding:0 16px;font-size:14px}
+@media(max-width:440px){.brand{font-size:19px}.top .grp{gap:4px}.top .grp button{padding:0 10px;font-size:13px}}
+.week button{color:#fff;border-radius:50%;min-width:48px;min-height:48px;font-size:28px}
+.week .now{border-radius:20px;border:1px solid rgb(255 255 255/.5);min-height:36px;font-size:14px}
+.steps{gap:0}
+.steps a{border-radius:0;padding:14px 6px 12px;font:500 14px/20px Roboto,sans-serif;opacity:.85;position:relative}
+.steps a[aria-current]{background:none;color:#fff;opacity:1}
+.steps a[aria-current]::after{content:'';position:absolute;left:22%;right:22%;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#fff}
+.steps a span{border-width:0;background:rgb(255 255 255/.22);font-size:12px}
+.steps a[aria-current] span{background:#fff;color:var(--md-primary)}
+
+/* thẻ */
+.panel,.day,.menu,.list,.shop,form.add,.empty-state{background:var(--md-surface-low);border:0;border-radius:16px;box-shadow:var(--e1)}
+.empty-state{box-shadow:none;background:var(--md-surface-c)}
+.spincard{background:var(--md-primary-container);color:var(--md-on-primary-container);border:0;border-radius:28px;box-shadow:none}
+.spincard small{color:var(--md-on-primary-container);opacity:.8}
+.spincard .mute{color:var(--md-on-primary-container)}
+.spinbtn{min-height:56px;border-radius:16px;font-size:16px;box-shadow:var(--e3)}
+.spinbtn:hover{box-shadow:var(--e3)}
+.day.today{border:0;box-shadow:var(--e1),inset 0 0 0 2px var(--md-primary)}
+.mrow.today{background:var(--md-secondary-container)}
+.cnt,.it,.mrow,.shop label{border-color:var(--md-outline-variant)}
+.sw{background:var(--md-surface-low);border:0;border-radius:16px;box-shadow:var(--e1)}
+details.set>summary .chev{color:var(--md-primary);font-weight:500}
+
+/* bộ đếm: nút tròn tonal */
+.stp button{width:40px;min-height:40px;border-radius:50%;padding:0;border:0;background:var(--md-secondary-container);color:var(--md-on-secondary-container);font-size:20px}
+.stp output{font:500 22px/1 Roboto,sans-serif}
+.total b{color:var(--md-primary);font-weight:700}
+
+/* chip lọc */
+.chips button,.tabs button,#lprot button,.quick button{border-radius:8px;min-height:32px;padding:0 16px;border:1px solid var(--md-outline-variant);color:var(--md-on-surface-variant);background:transparent;font-weight:500}
+.chips button[aria-pressed=true],.tabs button[aria-pressed=true],#lprot button[aria-pressed=true]{background:var(--md-secondary-container);color:var(--md-on-secondary-container);border-color:transparent}
+.quick button.pri{background:var(--md-primary);color:var(--md-on-primary);border-color:transparent}
+.fchip{background:var(--md-surface-lowest);border:1px solid var(--md-outline-variant);border-radius:8px;padding:2px 2px 2px 12px}
+.fchip b{color:var(--md-primary);font-weight:500}
+.chip{border-radius:8px;border-color:var(--md-outline-variant);background:var(--md-surface-lowest)}
+
+/* nút phân đoạn (Thực đơn | Đi chợ) */
+.seg{padding:0;gap:0;border:1px solid var(--md-outline);border-radius:20px;background:transparent;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px;padding:0 20px;color:var(--md-on-surface)}
+.seg button+button{border-left:1px solid var(--md-outline)}
+.seg button[aria-pressed=true]{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+.seg button[aria-pressed=true]::after{content:'✓';margin-left:6px}
+
+/* ô nhập (outlined text field) */
+input,select{min-height:48px;border:1px solid var(--md-outline);border-radius:4px;background:transparent;padding:0 14px;color:var(--md-on-surface)}
+input:focus,select:focus{outline:none;border-color:var(--md-primary);box-shadow:inset 0 0 0 1px var(--md-primary)}
+input[type=checkbox]{accent-color:var(--md-primary)}
+label.f{color:var(--md-on-surface-variant);font-size:12px;font-weight:500}
+
+/* danh sách & bước 2 */
+.dish{border:0;border-radius:8px;color:var(--md-on-surface);font-weight:500;padding:8px 10px;min-height:44px}
+.dish.empty{color:var(--md-primary)}
+.ico{border:0;border-radius:50%;min-width:40px;min-height:40px;padding:0;color:var(--md-on-surface-variant);font-size:18px}
+.slot{grid-template-columns:62px minmax(0,1fr) 40px 40px}
+.it .grp button{min-height:36px;padding:0 14px}
+.fav[aria-pressed=true]{background:var(--md-tertiary-container);color:var(--md-on-tertiary-container);border-color:transparent}
+.cook{border-radius:8px;min-height:32px;color:var(--md-on-surface-variant);border-color:var(--md-outline-variant)}
+.cook[aria-pressed=true]{background:var(--md-secondary-container);color:var(--md-on-secondary-container);border-color:transparent}
+.bar{height:4px;background:var(--md-secondary-container)}
+.dn[data-dish]{cursor:help;text-decoration:underline dotted var(--md-outline) 1px;text-underline-offset:4px}
+details.addw>summary{border-radius:16px;min-height:56px;padding:0 20px;background:var(--md-primary-container);color:var(--md-on-primary-container);box-shadow:var(--e3);font-weight:500}
+
+/* thanh dưới (bottom app bar) */
+.foot{background:var(--md-surface-c);border-top:0;box-shadow:0 -1px 3px rgb(0 0 0/.08)}
+.foot .pri{border-radius:20px;min-height:48px}
+
+/* hộp thoại / bottom sheet */
+dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)}
+@media(max-width:600px){dialog#pick{border-radius:28px 28px 0 0}dialog#pick .dh::before{content:'';display:block;width:32px;height:4px;border-radius:2px;background:var(--md-on-surface-variant);opacity:.4;margin:-6px auto 4px}}
+.dh{border-bottom:0}
+.plist button{border-radius:0;border:0;min-height:56px;color:var(--md-on-surface)}
+.plist button.cur{background:var(--md-secondary-container)}
+
+/* snackbar */
+#toast{background:var(--md-inverse-surface);color:var(--md-inverse-on-surface);border-radius:4px;box-shadow:var(--e3)}
+#toast button{background:transparent;color:var(--md-inverse-primary);border:0;font-weight:500}
+
+/* popup cách nấu */
+.rpop{position:fixed;z-index:30;max-height:min(70vh,560px);overflow:auto;background:var(--md-surface-high);color:var(--md-on-surface);border-radius:16px;box-shadow:var(--e3);padding:16px 18px 14px;animation:pop .14s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(4px) scale(.98)}}
+.rpop.sheet{left:0;right:0;bottom:0;top:auto;width:auto;box-shadow:0 0 0 100vmax rgb(0 0 0/.32);border-radius:28px 28px 0 0;max-height:80vh;padding:12px 20px calc(18px + env(safe-area-inset-bottom));animation:sheet .2s ease-out}
+.rpop.sheet::before{content:'';display:block;width:32px;height:4px;border-radius:2px;background:var(--md-on-surface-variant);opacity:.4;margin:0 auto 10px}
+@keyframes sheet{from{transform:translateY(40%);opacity:.4}}
+.rph{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.rph h3{margin:0;font:400 22px/1.3 'Roboto Flex',Roboto,sans-serif}
+.rpx{border:0;min-width:40px;min-height:40px;padding:0;border-radius:50%;color:var(--md-on-surface-variant);font-size:18px}
+.rpt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.rpt span{font-size:12px;font-weight:500;padding:4px 10px;border-radius:8px;background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+.rpop h4{margin:14px 0 6px;font:500 14px/20px Roboto,sans-serif;color:var(--md-primary);letter-spacing:.1px}
+.rpop h4 small{color:var(--md-on-surface-variant);font-weight:400;margin-left:6px}
+.rpi{margin:0;padding:0 0 0 18px;columns:2;column-gap:20px;font-size:14px}
+.rpi b{font-weight:500;color:var(--md-primary)}
+.rps{margin:0;padding:0 0 0 20px;font-size:14px;line-height:1.55}.rps li{margin:0 0 6px}
+.rptip{margin:8px 0 0;font-size:14px;background:var(--md-tertiary-container);color:var(--md-on-tertiary-container);border-radius:12px;padding:8px 12px}
+.rpf{margin-top:12px;padding-top:10px;border-top:1px solid var(--md-outline-variant)}
+.rpf a{color:var(--md-primary);font-weight:500;text-decoration:none;font-size:14px}
+.rpload{display:flex;align-items:center;gap:6px;color:var(--md-on-surface-variant);font-size:14px;padding:4px 0}
+.rpload i{width:8px;height:8px;border-radius:50%;background:var(--md-primary);animation:dot 1s infinite ease-in-out}.rpload i:nth-child(2){animation-delay:.15s}.rpload i:nth-child(3){animation-delay:.3s}
+.rpload span{margin-left:6px}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:none}}
+.rpretry{min-height:32px;padding:0 12px;margin-left:6px}
+@media print{.rpop{display:none!important}}
+
 @media print{
   @page{size:A4;margin:12mm}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -344,7 +489,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 </section>
 </main>
 
-<div class="foot"><div class="w">
+<div class="foot" id="foot"><div class="w">
   <button id="back" class="ghost">‹ Quay lại</button>
   <span class="msg" id="fmsg"></span>
   <button id="go" class="pri"></button>
@@ -365,6 +510,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
   <div class="db" style="border-top:1px solid var(--line)"><p><b>Sao lưu</b></p><p class="note">Tải toàn bộ món, thực đơn, tủ lạnh về máy thành một file. Khôi phục sẽ thay dữ liệu hiện tại bằng dữ liệu trong file.</p><div class="grp"><button id="bexp">Tải bản sao lưu</button><button id="bimp">Khôi phục từ file</button><input type="file" id="bfile" accept="application/json,.json" hidden></div></div>
 </dialog>
 
+<div id="rpop" class="rpop" hidden role="dialog" aria-label="Cách nấu"></div>
 <div id="toast" hidden role="status"><span id="tmsg"></span><button id="tact" hidden>Hoàn tác</button></div>
 
 <script>
@@ -793,7 +939,7 @@ function renderStep2(){
     const dk=ymd(d);
     return `<article class="day${dk===today?' today':''}"><h4>${DN[i]}<span>${dm(d)}${dk===today?' · hôm nay':''}</span></h4>`+c.meals.map(m=>{
       const k=dk+'_'+m,cur=mealOf(k);
-      const rows=sl.map(s=>{const st=stype(s),x=ds[cur[s]],cls=x&&st==='side'?x.t:st;return `<div class="slot"><span class="tag ${cls}">${x&&st==='side'?TS[x.t]:TS[st]}</span><button class="dish${x?'':' empty'}" data-k="${k}" data-s="${s}">${x?esc(x.n):'+ Chọn món'}</button><button class="ico" data-r="${k}" data-s="${s}" aria-label="Đổi món khác">↻</button></div>`}).join('');
+      const rows=sl.map(s=>{const st=stype(s),x=ds[cur[s]],cls=x&&st==='side'?x.t:st;return `<div class="slot"><span class="tag ${cls}">${x&&st==='side'?TS[x.t]:TS[st]}</span><button class="dish${x?'':' empty'}" data-k="${k}" data-s="${s}"${x?` data-dish="${x.id}"`:''}>${x?esc(x.n):'+ Chọn món'}</button>${x?`<button class="ico rinfo" data-dish="${x.id}" data-tap aria-label="Cách nấu ${esc(x.n)}">📖</button>`:'<span></span>'}<button class="ico" data-r="${k}" data-s="${s}" aria-label="Đổi món khác">↻</button></div>`}).join('');
       const a=ds[cur.man0],note=c.smart&&m==='toi'&&(i<4||i===6)&&a?`<p class="left${a.k?'':' warn'}">${a.k?'Để phần mang trưa '+DN[(i+1)%7]:'Món này không hợp để qua đêm'}</p>`:'';
       return (c.meals.length>1?`<p class="ml">${SL[m]}</p>`:'')+rows+note;
     }).join('')+'</article>';
@@ -808,7 +954,7 @@ function renderStep3(){
     const dk=ymd(d);
     return `<div class="mrow${dk===today?' today':''}"><div><b>${DN[i]}</b><small>${dm(d)}</small></div><div>`+c.meals.map(m=>{
       const cur=mealOf(dk+'_'+m);
-      const li=sl.map(s=>ds[cur[s]]).filter(Boolean).map(x=>{if(x.t==='man')cnt[x.p]=(cnt[x.p]||0)+1;return `<li><em class="tag ${x.t}">${TS[x.t]}</em><span>${esc(x.n)}</span></li>`}).join('');
+      const li=sl.map(s=>ds[cur[s]]).filter(Boolean).map(x=>{if(x.t==='man')cnt[x.p]=(cnt[x.p]||0)+1;return `<li><em class="tag ${x.t}">${TS[x.t]}</em><span class="dn" data-dish="${x.id}" data-tap tabindex="0">${esc(x.n)}</span></li>`}).join('');
       const k=dk+'_'+m,dn=!!S.meals[k]?.done;
       return (c.meals.length>1?`<p class="ml">${SL[m]}</p>`:'')+(li?`<ul class="${dn?'cooked':''}">${li}</ul><button class="cook noprint" data-cook="${k}" aria-pressed="${dn}">${dn?'✓ Đã nấu':'Đã nấu xong'}</button>`:'<p class="note" style="margin:0">Chưa chọn món</p>');
     }).join('')+'</div></div>';
@@ -897,7 +1043,7 @@ function renderFridge(){
   const list=fr.length?ds.map(d=>{const gs=[...new Set((d.g||[]).map(g=>lc(parseIng(g).n)))];const have=gs.filter(g=>fr.some(f=>matchF(g,f)));return{d,gs,have}}).filter(x=>x.have.length).sort((a,b)=>(b.have.length/b.gs.length-a.have.length/a.gs.length)||(b.have.length-a.have.length)||a.d.n.localeCompare(b.d.n,'vi')):[];
   const lone=fr.map((f,i)=>({f,i})).filter(({f})=>!ds.some(d=>(d.g||[]).some(g=>matchF(lc(parseIng(g).n),f))));
   q('flone').innerHTML=lone.length?'<p class="note" style="margin:0 0 8px">Chưa có món nào trong kho dùng những thứ này. Bấm ✨ để AI gợi ý món và tự thêm vào kho, hoặc xem trên Google, hoặc thêm thẳng thành một món:</p>'+lone.map(({f,i})=>`<div class="quick lone"><button class="pri" data-ai="${i}"${aiBusy.has(f.n)?' disabled':''}>${aiBusy.has(f.n)?'AI đang tìm món với "'+esc(f.n)+'"…':'✨ AI gợi ý món với "'+esc(f.n)+'"'}</button><button data-web="${i}">🔎 Google</button><button data-mk="${i}">+ Thêm món "${esc(cap(f.n))}"</button></div>`).join(''):'';
-  const FN=6;q('fmatch').innerHTML=list.length?(fmore?list:list.slice(0,FN)).map(({d,gs,have})=>{const miss=gs.filter(g=>!have.includes(g));return `<div class="it"><div><b>${esc(d.n)}</b><small>${T[d.t]} · có ${esc(have.join(', '))}${miss.length?' · cần mua '+esc(miss.join(', ')):' · đủ nguyên liệu'}</small></div><span class="tag ${d.t}">${have.length}/${gs.length}</span></div>`}).join('')+(list.length>FN?`<button class="ghost more" data-fmore style="grid-column:1/-1">${fmore?'Thu gọn ▴':'Xem thêm '+(list.length-FN)+' món ▾'}</button>`:''):`<p class="note">${fr.length?'Chưa có món nào trong kho dùng các nguyên liệu này.':'Thêm đồ vào tủ lạnh để xem món nấu được.'}</p>`;
+  const FN=6;q('fmatch').innerHTML=list.length?(fmore?list:list.slice(0,FN)).map(({d,gs,have})=>{const miss=gs.filter(g=>!have.includes(g));return `<div class="it"><div><b class="dn" data-dish="${d.id}" data-tap tabindex="0">${esc(d.n)}</b><small>${T[d.t]} · có ${esc(have.join(', '))}${miss.length?' · cần mua '+esc(miss.join(', ')):' · đủ nguyên liệu'}</small></div><span class="tag ${d.t}">${have.length}/${gs.length}</span></div>`}).join('')+(list.length>FN?`<button class="ghost more" data-fmore style="grid-column:1/-1">${fmore?'Thu gọn ▴':'Xem thêm '+(list.length-FN)+' món ▾'}</button>`:''):`<p class="note">${fr.length?'Chưa có món nào trong kho dùng các nguyên liệu này.':'Thêm đồ vào tủ lạnh để xem món nấu được.'}</p>`;
 }
 function renderDishes(){
   const ds=Object.values(dishes()),qq=norm(q('lq').value.trim());
@@ -906,7 +1052,7 @@ function renderDishes(){
   q('lprot').innerHTML=lt==='man'?[['all','Tất cả'],...Object.entries(P)].filter(([k])=>k==='all'||inT.some(d=>d.p===k)).map(([k,l])=>`<button data-lp="${k}" aria-pressed="${lp===k}">${regionName(l,cfg().region)}</button>`).join(''):'';
   const list=inT.filter(d=>(lt!=='man'||lp==='all'||d.p===lp)&&(!qq||norm(d.n).includes(qq))).sort((a,b)=>(a.hidden-b.hidden)||(b.fav-a.fav)||a.n.localeCompare(b.n,'vi'));
   const DN2=30,shown=dmore||qq?list:list.slice(0,DN2);
-  q('dlist').innerHTML=shown.map(d=>`<div class="it${d.hidden?' off':''}"><div><b>${esc(d.n)}</b><small>${d.t==='man'&&d.p?esc(P[d.p])+' · ':''}${esc((d.g||[]).join(', '))}${d.q?' · nấu nhanh':''}${d.k?' · để được qua hôm sau':''}${d.avoid?' · nhà mình không ăn '+esc(d.avoid):d.hidden?' · đang ẩn':''}</small></div><div class="grp"><button class="fav" data-fav="${d.id}" aria-pressed="${!!d.fav}" aria-label="Yêu thích">★</button><button data-ed="${d.id}">Sửa</button>${d.custom&&!DEF[d.id]?`<button data-del="${d.id}">Xóa</button>`:`<button data-hide="${d.id}">${d.hidden?'Hiện':'Ẩn'}</button>`}</div></div>`).join('')+(shown.length<list.length?`<button class="ghost more" data-dmore style="grid-column:1/-1">Xem thêm ${list.length-shown.length} món ▾</button>`:'')||'<p class="note">Không có món nào.</p>';
+  q('dlist').innerHTML=shown.map(d=>`<div class="it${d.hidden?' off':''}"><div><b class="dn" data-dish="${d.id}" data-tap tabindex="0">${esc(d.n)}</b><small>${d.t==='man'&&d.p?esc(P[d.p])+' · ':''}${esc((d.g||[]).join(', '))}${d.q?' · nấu nhanh':''}${d.k?' · để được qua hôm sau':''}${d.avoid?' · nhà mình không ăn '+esc(d.avoid):d.hidden?' · đang ẩn':''}</small></div><div class="grp"><button class="fav" data-fav="${d.id}" aria-pressed="${!!d.fav}" aria-label="Yêu thích">★</button><button data-ed="${d.id}">Sửa</button>${d.custom&&!DEF[d.id]?`<button data-del="${d.id}">Xóa</button>`:`<button data-hide="${d.id}">${d.hidden?'Hiện':'Ẩn'}</button>`}</div></div>`).join('')+(shown.length<list.length?`<button class="ghost more" data-dmore style="grid-column:1/-1">Xem thêm ${list.length-shown.length} món ▾</button>`:'')||'<p class="note">Không có món nào.</p>';
 }
 function renderFoot(){
   const[f,t]=progress(),c=cfg(),tot=Object.values(c.comp).reduce((a,b)=>a+b,0);
@@ -1056,6 +1202,50 @@ q('sbody').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==
 q('sbody').onsubmit=e=>{e.preventDefault();if(join(q('scode').value))q('sync').close()};
 
 /* ---------- khởi động ---------- */
+/* hiệu ứng gợn sóng khi bấm nút (Material) */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,s=document.createElement('span');s.className='ripple';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),550)});
+/* ---------- popup cách nấu ---------- */
+const hoverable=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const RK='comnha.recipes',rcache=ls.get(RK,{}),rload={};
+let popFor=null,popTimer=null,popHide=null,popEl=null;
+const rkey=d=>norm(d.n)+(cfg().region==='nam'?'~nam':'');
+async function loadRecipe(d){const k=rkey(d);if(rcache[k]||rload[k])return;
+  rload[k]=fetch('/api/recipe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,n:d.n,g:(d.g||[]).map(g=>parseIng(g).n),regions:cfg().regions})}).then(r=>r.json()).catch(()=>({error:'Mất mạng, thử lại sau.'}));
+  const j=await rload[k];delete rload[k];
+  if(j.recipe){rcache[k]=j.recipe;ls.set(RK,rcache)}else rcache['!'+k]=j.error||'Chưa lấy được cách nấu.';
+  if(popFor===d.id){fillPop(d);placePop()}}
+function fillPop(d){const c=cfg(),k=rkey(d),rc=rcache[k],err=rcache['!'+k];
+  const tags=[T[d.t],d.t==='man'&&d.p?P[d.p]:'',d.q?'Nấu nhanh':'',d.k?'Để được qua hôm sau':''].filter(Boolean);
+  const ing=(d.g||[]).map(g=>{const p=parseIng(g);return p.q!=null?esc(p.n)+' <b>'+esc(fmtQ(p.q*c.people,p.u))+'</b>':esc(p.n)});
+  const yt='https://www.youtube.com/results?search_query='+encodeURIComponent('cách nấu '+d.n);
+  q('rpop').innerHTML=`<div class="rph"><h3>${esc(d.n)}</h3><button class="rpx" aria-label="Đóng">✕</button></div>
+  <div class="rpt">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+  <h4>Nguyên liệu cho ${c.people} người</h4><ul class="rpi">${ing.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <h4>Cách nấu${rc&&rc.time?` <small>${esc(rc.time)}</small>`:''}</h4>`+
+  (rc?`<ol class="rps">${rc.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${rc.tip?`<p class="rptip">💡 ${esc(rc.tip)}</p>`:''}<p class="note">Cách nấu do AI soạn, mang tính tham khảo.</p>`
+    :err?`<p class="note">${esc(err)} <button class="rpretry">Thử lại</button></p>`
+    :code?'<div class="rpload"><i></i><i></i><i></i><span>AI đang soạn cách nấu…</span></div>'
+    :'<p class="note">Bật <b>Đồng bộ</b> để AI soạn cách nấu cho từng món.</p>')+
+  `<div class="rpf"><a href="${yt}" target="_blank" rel="noopener">▶ Xem video trên YouTube</a></div>`}
+function showPop(el){const id=el.dataset.dish,d=dishes()[id];if(!d)return;clearTimeout(popHide);popFor=id;fillPop(d);const p=q('rpop');p.hidden=false;
+  p.classList.toggle('sheet',!hoverable);
+  popEl=el;placePop()
+  if(code&&!rcache[rkey(d)]&&!rcache['!'+rkey(d)])loadRecipe(d)}
+function placePop(){const p=q('rpop'),el=popEl;if(p.hidden||!el)return;
+  if(!hoverable){p.style.width='';p.style.left='';p.style.top='';return}
+  const r=el.getBoundingClientRect(),w=Math.min(400,innerWidth-24),bottom=innerHeight-q('foot').offsetHeight-12;p.style.width=w+'px';p.style.maxHeight=Math.max(240,bottom-12)+'px';const h=p.offsetHeight;
+  let x=Math.min(Math.max(12,r.left),innerWidth-w-12),y=r.bottom+8;if(y+h>bottom&&r.top-h-8>12)y=r.top-h-8;y=Math.max(12,Math.min(y,bottom-h));p.style.left=x+'px';p.style.top=y+'px'}
+function hidePop(){q('rpop').hidden=true;popFor=null}
+document.addEventListener('mouseover',e=>{if(!hoverable)return;const el=e.target.closest('[data-dish]');
+  if(el&&!el.classList.contains('rinfo')){clearTimeout(popHide);if(popFor===el.dataset.dish&&!q('rpop').hidden)return;clearTimeout(popTimer);popTimer=setTimeout(()=>{if(!document.body.classList.contains('spinning'))showPop(el)},450);return}
+  if(e.target.closest('#rpop')){clearTimeout(popHide);return}
+  clearTimeout(popTimer);if(!q('rpop').hidden){clearTimeout(popHide);popHide=setTimeout(hidePop,250)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tap]');if(t&&(!hoverable||t.classList.contains('rinfo'))){e.stopPropagation();showPop(t);return}
+  if(e.target.closest('.rpx')){hidePop();return}
+  if(e.target.closest('.rpretry')){const d=dishes()[popFor];if(d){delete rcache['!'+rkey(d)];fillPop(d);loadRecipe(d)}return}
+  if(!e.target.closest('#rpop')&&!q('rpop').hidden)hidePop()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('rpop').hidden)hidePop();if(e.key==='Enter'&&e.target.matches?.('.dn[data-dish]'))showPop(e.target)});
+addEventListener('scroll',()=>{if(hoverable&&!q('rpop').hidden)hidePop()},{passive:true});
 window.comnha={get S(){return S},keys:()=>keys(),mealOf,dishes}; // cho bài kiểm tra tự động
 {const m=new URLSearchParams(location.search).get('ma');if(m){history.replaceState(null,'',location.pathname+location.hash);if(m!==code)join(m)}}
 syncType();muteLabel();route();showStatus();pull();
