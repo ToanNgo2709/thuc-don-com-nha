@@ -318,6 +318,15 @@ body.nlb{padding-bottom:150px}
 body.nlb .foot{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 body.nlb .rpop.sheet{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 
+/* bảng gửi: Zalo, Messenger, … */
+#shr{width:min(420px,94vw)}
+.shl{display:flex;flex-direction:column;padding:0 8px 4px}
+.shl a,.shl button{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 16px;border:0;border-radius:16px;background:transparent;color:var(--md-on-surface);text-decoration:none;font:500 16px/22px Roboto,sans-serif;text-align:left;position:relative;overflow:hidden}
+.shl a:hover,.shl button:hover{background:rgb(0 0 0/.05)}
+.shl small{display:block;font-weight:400;font-size:13px;color:var(--md-on-surface-variant)}
+.shi{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 18px/1 Roboto,sans-serif;font-style:normal}
+#shpre{margin:4px 24px 20px;padding:10px 12px;max-height:120px;overflow:auto;background:var(--md-surface-c);border-radius:12px;font:13px/1.5 Roboto,sans-serif;white-space:pre-wrap;color:var(--md-on-surface-variant)}
+@media(max-width:600px){dialog#shr{border-radius:28px 28px 0 0;margin:auto auto 0;width:100%;max-width:100%}body.nlb #shpre{margin-bottom:70px}}
 /* hộp thoại / bottom sheet */
 dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)}
 @media(max-width:600px){dialog#pick{border-radius:28px 28px 0 0}dialog#pick .dh::before{content:'';display:block;width:32px;height:4px;border-radius:2px;background:var(--md-on-surface-variant);opacity:.4;margin:-6px auto 4px}}
@@ -512,6 +521,17 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   <div class="dh"><h3>Đồng bộ hai máy<button id="sclose" aria-label="Đóng">✕</button></h3></div>
   <div class="db" id="sbody"></div>
   <div class="db" style="border-top:1px solid var(--line)"><p><b>Sao lưu</b></p><p class="note">Tải toàn bộ món, thực đơn, tủ lạnh về máy thành một file. Khôi phục sẽ thay dữ liệu hiện tại bằng dữ liệu trong file.</p><div class="grp"><button id="bexp">Tải bản sao lưu</button><button id="bimp">Khôi phục từ file</button><input type="file" id="bfile" accept="application/json,.json" hidden></div></div>
+</dialog>
+
+<dialog id="shr" aria-labelledby="shtitle">
+  <div class="dh"><h3><span id="shtitle">Gửi cho người nhà</span><button id="shclose" aria-label="Đóng">✕</button></h3></div>
+  <div class="shl">
+    <a data-sh="zalo" href="https://chat.zalo.me/" target="_blank" rel="noopener"><i class="shi" style="background:#0068ff">Z</i><span>Zalo<small>Chép sẵn nội dung, mở Zalo để dán</small></span></a>
+    <a data-sh="msg" href="https://www.messenger.com/" target="_blank" rel="noopener"><i class="shi" style="background:linear-gradient(45deg,#0a7cff,#a033ff 60%,#ff5c87)"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2C6.4 2 2 6.1 2 11.7c0 2.9 1.2 5.5 3.2 7.2V22l3-1.7c1.2.3 2.4.5 3.8.5 5.6 0 10-4.1 10-9.7S17.6 2 12 2zm1 13-2.5-2.7L5.6 15l5.4-5.7 2.6 2.7 4.8-2.7L13 15z"/></svg></i><span>Messenger<small>Chép sẵn nội dung, mở Messenger để dán</small></span></a>
+    <button data-sh="other" id="shother"><i class="shi" style="background:var(--md-secondary)">⋯</i><span>Ứng dụng khác…<small>Tin nhắn, email…</small></span></button>
+    <button data-sh="copy"><i class="shi" style="background:var(--md-outline)">⧉</i><span>Sao chép<small>Tự dán vào đâu cũng được</small></span></button>
+  </div>
+  <pre id="shpre"></pre>
 </dialog>
 
 <div id="rpop" class="rpop" hidden role="dialog" aria-label="Cách nấu"></div>
@@ -1075,8 +1095,18 @@ function openPick(k,s){pk={k,s};pf='all';q('pq').value='';const[dk,m]=k.split('_
 
 function toast(msg,undo){undoFridge=null;undoCook=null;q('tmsg').textContent=msg;q('tact').hidden=!undo;q('toast').hidden=false;clearTimeout(tt);tt=setTimeout(hideToast,undo?7000:3500)}
 function hideToast(){q('toast').hidden=true}
-const canShare=!!navigator.share&&matchMedia('(pointer:coarse)').matches;
-function share(text,msg){if(canShare)navigator.share({text}).catch(()=>{});else copy(text,msg)}
+// Gửi: Zalo/Messenger không cho web điền sẵn chữ, nên chép sẵn rồi mở app để dán.
+const touch=matchMedia('(pointer:coarse)').matches;let shTxt='',shMsg='';
+if(touch){for(const[k,u]of[['zalo','zalo://'],['msg','fb-messenger://']]){const a=document.querySelector(`#shr [data-sh=${k}]`);a.href=u;a.removeAttribute('target')}}
+function share(text,msg){shTxt=text;shMsg=msg;q('shpre').textContent=text;q('shother').hidden=!navigator.share;q('shr').showModal()}
+function copyNow(t){let ok=false;const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0';q('shr').append(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove();
+  navigator.clipboard?.writeText(t).catch(()=>{});return ok||!!navigator.clipboard}
+q('shclose').onclick=()=>q('shr').close();
+q('shr').onclick=e=>{if(e.target===q('shr'))return q('shr').close();const b=e.target.closest('[data-sh]');if(!b)return;const k=b.dataset.sh;
+  if(k==='other'){q('shr').close();navigator.share({text:shTxt}).catch(()=>{});e.preventDefault();return}
+  const ok=copyNow(shTxt);q('shr').close();
+  if(!ok){e.preventDefault();return toast('Trình duyệt không cho sao chép.')}
+  toast(k==='copy'?shMsg:'Đã chép sẵn. Mở khung chat rồi dán vào (giữ ngón tay → Dán).')};
 async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg)}catch(e){toast('Trình duyệt không cho sao chép.')}}
 
 /* ---------- điều hướng ---------- */

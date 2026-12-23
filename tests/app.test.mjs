@@ -205,3 +205,19 @@ test("trỏ vào món hiện cách nấu, lần sau lấy từ bộ nhớ", asyn
   assert.deepEqual(errors, []);
   await close();
 });
+
+test("gửi thực đơn qua Zalo: chép sẵn nội dung rồi mở Zalo", async () => {
+  const meals = { [dayKey(0) + "_toi"]: { s: { man0: "m17", side0: "c01", trang0: "t01" } } };
+  const { page, errors, close } = await open({ dishes: {}, meals, settings: { main: MAIN } }, { hash: "buoc-3" });
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
+  await page.context().route("https://chat.zalo.me/**", (r) => r.fulfill({ body: "zalo" }));
+  await page.click("#copyweek");
+  assert.ok(await page.isVisible("#shr"));
+  assert.match(await page.textContent("#shpre"), /^Thực đơn tuần/);
+  const [tab] = await Promise.all([page.context().waitForEvent("page"), page.click("#shr [data-sh=zalo]")]);
+  assert.match(tab.url(), /chat\.zalo\.me/);
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^Thực đơn tuần[\s\S]*Cá kho/);
+  assert.ok(!(await page.isVisible("#shr")));
+  assert.deepEqual(errors, []);
+  await close();
+});
