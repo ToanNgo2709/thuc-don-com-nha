@@ -2,9 +2,9 @@
 // Mỗi gia đình có một "mã gia đình"; toàn bộ dữ liệu lưu thành một bản ghi trong Netlify Blobs.
 import { getStore } from "@netlify/blobs";
 
-const COLS = ["dishes", "meals", "settings"];
+const COLS = ["dishes", "meals", "settings", "shop"];
 const MAX_BYTES = 500_000;
-const empty = () => ({ dishes: {}, meals: {}, settings: { main: { lunch: false } } });
+const empty = () => ({ dishes: {}, meals: {}, settings: { main: { lunch: false } }, shop: {} });
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
