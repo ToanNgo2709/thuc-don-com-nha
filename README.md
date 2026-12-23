@@ -31,3 +31,13 @@ Mở trang chỉ bằng file `public/index.html` vẫn dùng được, nhưng d�
 ## Hình ảnh
 
 Ảnh mâm cơm ở đầu trang: [Pexels #28078570](https://www.pexels.com/photo/28078570/) (giấy phép Pexels, dùng miễn phí).
+
+## Kiểm tra tự động
+
+```bash
+npm install
+npx playwright install chromium   # lần đầu
+npm test
+```
+
+Bộ kiểm tra (`tests/app.test.mjs`) mở app trong Chromium với máy chủ đồng bộ giả lập, không chạm dữ liệu thật: quay thực đơn, vùng miền, món không ăn, không lặp món tuần trước, tủ lạnh và "Đã nấu", dấu tích đi chợ đồng bộ, sao lưu và khôi phục.
