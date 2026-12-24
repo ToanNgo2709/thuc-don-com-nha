@@ -221,3 +221,62 @@ test("gửi thực đơn qua Zalo: chép sẵn nội dung rồi mở Zalo", asyn
   assert.deepEqual(errors, []);
   await close();
 });
+
+test("âm lịch đúng, ngày chay chỉ quay ra món chay", async () => {
+  const { page, errors, close } = await open({ dishes: {}, meals: {}, settings: { main: { ...MAIN, chay: "tutrai" } } });
+  const l = await page.evaluate(() => [["2026-02-17"], ["2026-03-03"], ["2025-07-25"]].map(([d]) => window.comnha.lunarOf(d)));
+  assert.deepEqual(l.map((x) => [x.day, x.mon, x.leap]), [[1, 1, false], [15, 1, false], [1, 6, true]]);
+  // tứ trai có 4 ngày mỗi tháng âm: trong 3 tuần tới chắc chắn gặp
+  let veg = [];
+  for (let n = 0; n < 3 && !veg.length; n++) {
+    veg = await page.evaluate(() => window.comnha.keys().filter((k) => window.comnha.chayDay(k.slice(0, 10))));
+    if (!veg.length) await page.click("#next");
+  }
+  assert.ok(veg.length, "phải có ngày chay");
+  for (let n = 0; n < 2; n++) {
+    await spin(page);
+    const bad = await page.evaluate((ks) => { const A = window.comnha, ds = A.dishes(); return ks.flatMap((k) => Object.values(A.mealOf(k)).map((id) => ds[id]).filter((d) => d && !A.isChay(d)).map((d) => d.n)); }, veg);
+    assert.deepEqual(bad, []);
+    const ings = await page.evaluate((ks) => { const A = window.comnha, ds = A.dishes(); return ks.flatMap((k) => Object.values(A.mealOf(k)).flatMap((id) => ds[id]?.g || [])); }, veg);
+    assert.ok(!ings.some((g) => /^(thịt|sườn|gà|cá|tôm|mực|trứng|bò)( |$)/.test(g)), ings.join(", "));
+  }
+  assert.match(await page.textContent("#days"), /ăn chay/);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test("ăn ngoài: bữa đó không quay món, không tính đi chợ", async () => {
+  const { page, errors, close } = await open({ dishes: {}, meals: {}, settings: { main: MAIN } }, { hash: "buoc-2" });
+  const k = dayKey(2) + "_toi";
+  await page.click(`[data-out="${k}"]`);
+  assert.equal(await page.evaluate((k) => window.comnha.S.meals[k]?.out, k), true);
+  await spin(page);
+  const r = await page.evaluate((k) => ({ out: window.comnha.S.meals[k], inKeys: window.comnha.keys().includes(k), n: window.comnha.keys().length }), k);
+  assert.deepEqual(r, { out: { out: true }, inKeys: false, n: 6 });
+  await page.click(`[data-out="${k}"]`);
+  assert.equal(await page.evaluate((k) => window.comnha.keys().includes(k), k), true);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test("thả tim ở thực đơn, chế độ đang nấu có hẹn giờ", async () => {
+  const meals = { [dayKey(0) + "_toi"]: { s: { man0: "m17", side0: "c01", trang0: "t01" } } };
+  const data = { dishes: {}, meals, settings: { main: MAIN } };
+  const { page, errors, close } = await open(data, { hash: "buoc-3", server: JSON.parse(JSON.stringify(data)) });
+  await page.click('[data-hrt="m17"]');
+  assert.equal(await page.evaluate(() => window.comnha.S.dishes.m17?.fav), true);
+  await page.route("**/api/recipe", (r) => r.fulfill({ json: { recipe: { time: "40 phút", steps: ["Ướp cá 15 phút.", "Kho lửa nhỏ 25–30 phút."], tip: "Dùng nồi đất." } } }));
+  await page.hover('.dn[data-dish="m17"]');
+  await page.click("#rpop [data-ckgo]");
+  assert.ok(await page.isVisible("#cookm"));
+  assert.match(await page.textContent("#ckstep"), /Chuẩn bị/);
+  await page.click("#cknext");
+  await page.click("#cknext");
+  assert.match(await page.textContent("#ckstep"), /Bước 2\/2/);
+  await page.click('[data-tm="25"]');
+  assert.match(await page.textContent("#cktm"), /2[45]:\d\d/);
+  await page.keyboard.press("Escape");
+  assert.ok(!(await page.isVisible("#cookm")));
+  assert.deepEqual(errors, []);
+  await close();
+});

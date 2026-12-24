@@ -318,6 +318,49 @@ body.nlb{padding-bottom:150px}
 body.nlb .foot{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 body.nlb .rpop.sheet{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 
+/* ngày chay, ăn ngoài, thả tim */
+.day h4{flex-wrap:wrap;align-items:center}
+.vegb{font-style:normal;font-size:12px;font-weight:500;background:#dcedc8;color:#33691e;border-radius:8px;padding:1px 8px;white-space:nowrap}
+.day h4 .outb{margin-left:auto}
+.mh{display:flex;justify-content:space-between;align-items:center;min-height:28px;margin-top:2px}.mh .ml{margin:0}
+.mh+.slot{border-top:0}
+.outb{min-height:28px;padding:0 10px;font-size:12px;border-color:transparent;color:var(--md-on-surface-variant)}
+.outb[aria-pressed=true]{color:var(--md-primary);border-color:var(--md-outline-variant)}
+.outm{margin:2px 0 8px;padding:10px 12px;border-radius:12px;background:var(--md-surface-c);color:var(--md-on-surface-variant);font-size:14px}
+.hrt{min-height:28px;min-width:32px;padding:0;border:0;border-radius:14px;color:#c2185b;font-size:17px;line-height:1;margin-left:auto;align-self:center}
+.mrow li{align-items:center}
+.fav.dis[aria-pressed=true]{background:var(--md-surface-c);color:inherit}
+.rpa{display:flex;gap:8px;margin-top:10px}
+.rpa button{min-height:32px;border-radius:8px;padding:0 12px;font-size:13px;border-color:var(--md-outline-variant);color:var(--md-on-surface-variant)}
+.rpa [data-lk=fav][aria-pressed=true]{background:#fce4ec;color:#ad1457;border-color:transparent}
+.rpa [data-lk=dis][aria-pressed=true]{background:var(--md-secondary-container);color:var(--md-on-secondary-container);border-color:transparent}
+.rpf{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+/* chế độ đang nấu */
+.cookm{position:fixed;inset:0;z-index:40;background:var(--md-surface,var(--bg));color:var(--md-on-surface);display:flex;flex-direction:column}
+.ckh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 20px 10px;border-bottom:1px solid var(--md-outline-variant)}
+.ckh small{display:block;color:var(--md-primary);font-weight:500;font-size:14px}.ckh b{font:400 24px/1.25 'Roboto Flex',Roboto,sans-serif}
+#ckx{border:0;font-size:20px;min-width:48px;min-height:48px;border-radius:24px}
+.ckb{flex:1;overflow:auto;padding:24px 20px;max-width:760px;width:100%;margin:0 auto;box-sizing:border-box}
+.cks{font:400 clamp(24px,6vw,34px)/1.45 'Roboto Flex',Roboto,sans-serif;margin:0 0 24px}
+.ckl{font-weight:500;color:var(--md-primary);margin:0 0 8px}
+.ckg{display:grid;gap:4px}
+.ckg label{display:flex;gap:14px;align-items:center;min-height:52px;font-size:20px;border-bottom:1px solid var(--md-outline-variant);cursor:pointer}
+.ckg input{width:24px;height:24px;flex:none}.ckg input:checked+span{text-decoration:line-through;opacity:.55}
+.ckg b{color:var(--md-primary);font-weight:500}
+.cktb{min-height:52px;font-size:17px;border-radius:26px;padding:0 22px;margin:0 10px 12px 0;background:var(--md-secondary-container);color:var(--md-on-secondary-container);border-color:transparent}
+.ckf{display:flex;align-items:center;gap:12px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--md-outline-variant)}
+.ckf button{min-height:56px;font-size:17px;border-radius:28px;padding:0 24px}
+.ckdots{flex:1;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.ckdots i{width:8px;height:8px;border-radius:50%;background:var(--md-outline-variant)}.ckdots i.on{background:var(--md-primary);width:20px;border-radius:4px}
+body.nlb .ckf{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+body.cooking{overflow:hidden}
+body.nlb .cktm{bottom:calc(156px + env(safe-area-inset-bottom))}
+.ckb .rptip{margin:4px 0 16px}
+.cktm{position:fixed;z-index:45;bottom:calc(100px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--md-inverse-surface,#2f312b);color:var(--md-inverse-on-surface,#f1f1ea);border-radius:24px;padding:6px 8px 6px 16px;box-shadow:var(--e3);font-size:15px;max-width:calc(100vw - 24px)}
+.cktm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}.cktm b{font-variant-numeric:tabular-nums;font-size:18px}
+.cktm button{min-height:36px;border:0;color:inherit;padding:0 12px;border-radius:18px}
+.cktm.ring{background:#b3261e;color:#fff;animation:ringp 1s ease-in-out infinite}
+@keyframes ringp{50%{transform:translateX(-50%) scale(1.06)}}
+@media print{.cookm,.cktm,.hrt,.outb{display:none!important}}
 /* bảng gửi: Zalo, Messenger, … */
 #shr{width:min(420px,94vw)}
 .shl{display:flex;flex-direction:column;padding:0 8px 4px}
@@ -337,6 +380,8 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
 /* snackbar */
 #toast{background:var(--md-inverse-surface);color:var(--md-inverse-on-surface);border-radius:4px;box-shadow:var(--e3)}
 #toast button{background:transparent;color:var(--md-inverse-primary);border:0;font-weight:500}
+#toast{width:max-content;max-width:min(92vw,560px);box-sizing:border-box}
+#toast span{white-space:normal;flex:1;line-height:1.4;padding:6px 0}
 
 /* popup cách nấu */
 .rpop{position:fixed;z-index:30;max-height:min(70vh,560px);overflow:auto;background:var(--md-surface-high);color:var(--md-on-surface);border-radius:16px;box-shadow:var(--e3);padding:16px 18px 14px;animation:pop .14s ease-out}
@@ -427,6 +472,9 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   <h3>Nhà mình ở miền nào?</h3>
   <div class="chips" id="creg"></div>
   <p class="note" id="cregn"></p>
+  <h3>Ăn chay theo lịch âm</h3>
+  <div class="chips" id="cchay"></div>
+  <p class="note" id="cchayn"></p>
   <h3>Lên thực đơn cho những ngày nào?</h3>
   <div class="chips" id="cdays"></div>
   <h3>Bữa nào?</h3>
@@ -533,6 +581,13 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   </div>
   <pre id="shpre"></pre>
 </dialog>
+
+<div id="cookm" class="cookm" hidden role="dialog" aria-modal="true" aria-label="Đang nấu">
+  <div class="ckh"><div><small id="ckstep"></small><b id="cktitle"></b></div><button id="ckx" aria-label="Thoát chế độ nấu">✕</button></div>
+  <div id="ckb" class="ckb"></div>
+  <div class="ckf"><button id="ckp">‹ Trước</button><div id="ckdots" class="ckdots"></div><button id="cknext" class="pri">Tiếp ›</button></div>
+</div>
+<div id="cktm" class="cktm" hidden role="timer" aria-live="polite"></div>
 
 <div id="rpop" class="rpop" hidden role="dialog" aria-label="Cách nấu"></div>
 <div id="toast" hidden role="status"><span id="tmsg"></span><button id="tact" hidden>Hoàn tác</button></div>
@@ -674,6 +729,12 @@ const D=[
 ['m86','Cua rang me','man','khac','cua 250g, me 20g','q'],
 ['m87','Lươn xào sả ớt','man','khac','lươn 150g, sả 10g','qk'],
 ['m88','Nấm xào thịt','man','heo','nấm đùi gà 100g, thịt nạc vai 60g','q'],
+['m89','Nấm kho tiêu','man','khac','nấm đùi gà 150g, hành tím 10g','qk'],
+['m90','Đậu phụ non sốt nấm','man','dau','đậu phụ non 1 hộp, nấm hương 20g, hành lá 5g','q'],
+['m91','Đậu phụ nhồi nấm sốt cà','man','dau','đậu phụ 2 miếng, nấm hương 20g, cà chua 70g','k'],
+['m92','Chả nấm chiên','man','khac','nấm đùi gà 120g, đậu phụ 1 miếng, bột năng 20g','q'],
+['m93','Mít non kho','man','khac','mít non 200g, nấm rơm 50g','k'],
+['m94','Rau củ kho chay','man','khac','đậu phụ 1 miếng, cà rốt 50g, củ cải trắng 60g, nấm rơm 50g','k'],
 ['c14','Canh chua tôm','canh','','tôm 50g, dứa 40g, cà chua 40g, giá đỗ 30g','qk'],
 ['c15','Canh cải ngọt thịt băm','canh','','cải ngọt 100g, thịt xay 30g','q'],
 ['c16','Canh bắp cải cuộn thịt','canh','','bắp cải 100g, thịt xay 50g','qk'],
@@ -696,6 +757,11 @@ const D=[
 ['c33','Canh mướp hương nấu tôm','canh','','mướp 120g, tôm 30g','q'],
 ['c34','Canh bí đao nấu xương','canh','','bí xanh 150g, xương ống 100g','k'],
 ['c35','Canh cải chua sườn','canh','','dưa cải chua 80g, sườn non 60g, cà chua 40g','k'],
+['c36','Canh nấm rau củ','canh','','nấm rơm 60g, cà rốt 40g, su su 60g','qk'],
+['c37','Canh bí đỏ đậu phộng','canh','','bí đỏ 120g, đậu phộng 30g','k'],
+['c38','Canh mướp đắng nhồi đậu phụ','canh','','mướp đắng 150g, đậu phụ 1 miếng, nấm hương 15g','k'],
+['c39','Canh cải nấu nấm','canh','','cải ngọt 100g, nấm hương 15g','q'],
+['c40','Canh rau ngót đậu phụ','canh','','rau ngót 80g, đậu phụ 0.5 miếng','q'],
 ['x12','Cải thảo xào','xao','','cải thảo 150g','q'],
 ['x13','Bí đỏ xào tỏi','xao','','bí đỏ 150g','qk'],
 ['x14','Bầu xào trứng','xao','','bầu 150g, trứng gà 0.5 quả','q'],
@@ -768,7 +834,7 @@ function cfg(){
   if(!('trang' in c))comp.trang=1;
   const days=Array.isArray(v.days)&&v.days.length?v.days.filter(i=>i>=0&&i<7):[0,1,2,3,4,5,6];
   const meals=Array.isArray(v.meals)&&v.meals.length?['trua','toi'].filter(m=>v.meals.includes(m)):(v.lunch?['trua','toi']:['toi']);
-  return{comp,days,meals,smart:v.smart!==false,people:Math.max(1,Math.min(20,(v.people|0)||2)),extra:v.extra!==false,avoid:Array.isArray(v.avoid)?v.avoid.filter(x=>typeof x==='string'&&x.trim()).map(x=>lc(x).slice(0,30)).slice(0,30):[],...regionsOf(v)};
+  return{comp,days,meals,smart:v.smart!==false,people:Math.max(1,Math.min(20,(v.people|0)||2)),extra:v.extra!==false,chay:['ram','tutrai'].includes(v.chay)?v.chay:'',avoid:Array.isArray(v.avoid)?v.avoid.filter(x=>typeof x==='string'&&x.trim()).map(x=>lc(x).slice(0,30)).slice(0,30):[],...regionsOf(v)};
 }
 const setCfg=ch=>put('settings','main',{...cfg(),...ch});
 const slotList=()=>{const c=cfg().comp;return TYPES.flatMap(([t])=>[...Array(c[t])].map((_,n)=>t+n))};
@@ -777,10 +843,37 @@ const fits=(d,t)=>t==='side'?(d.t==='canh'||d.t==='xao'):d.t===t;
 
 function weekDays(){const t=new Date();t.setHours(12,0,0,0);const m=new Date(t);m.setDate(t.getDate()-(t.getDay()+6)%7+week*7);return[...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return d})}
 const days=()=>{const c=cfg();return weekDays().map((d,i)=>({d,i})).filter(x=>c.days.includes(x.i))};
-const keys=()=>{const c=cfg();return days().flatMap(({d})=>c.meals.map(s=>ymd(d)+'_'+s))};
+const isOut=k=>!!S.meals[k]?.out;
+const keys=()=>{const c=cfg();return days().flatMap(({d})=>c.meals.map(s=>ymd(d)+'_'+s)).filter(k=>!isOut(k))};
+/* Âm lịch Việt Nam (múi giờ +7), theo thuật toán của Hồ Ngọc Đức */
+const LUNAR=(()=>{const I=Math.floor,PI=Math.PI,dr=PI/180;
+  const jd=(d,m,y)=>{const a=I((14-m)/12),yy=y+4800-a,mm=m+12*a-3;return d+I((153*mm+2)/5)+365*yy+I(yy/4)-I(yy/100)+I(yy/400)-32045};
+  const nm=k=>{const T=k/1236.85,T2=T*T,T3=T2*T;let J=2415020.75933+29.53058868*k+.0001178*T2-.000000155*T3+.00033*Math.sin((166.56+132.87*T-.009173*T2)*dr);
+    const M=359.2242+29.10535608*k-.0000333*T2-.00000347*T3,Mp=306.0253+385.81691806*k+.0107306*T2+.00001236*T3,F=21.2964+390.67050646*k-.0016528*T2-.00000239*T3,s=x=>Math.sin(x*dr);
+    let C=(.1734-.000393*T)*s(M)+.0021*s(2*M)-.4068*s(Mp)+.0161*s(2*Mp)-.0004*s(3*Mp)+.0104*s(2*F)-.0051*s(M+Mp)-.0074*s(M-Mp)+.0004*s(2*F+M)-.0004*s(2*F-M)-.0006*s(2*F+Mp)+.001*s(2*F-Mp)+.0005*s(2*Mp+M);
+    const dt=T<-11?.001+.000839*T+.0002261*T2-.00000845*T3-.000000081*T*T3:-.000278+.000265*T+.000262*T2;return J+C-dt};
+  const nmd=k=>I(nm(k)+.5+7/24);
+  const sun=j=>{const T=(j-2451545.5-7/24)/36525,T2=T*T,M=357.5291+35999.0503*T-.0001559*T2-.00000048*T*T2,L0=280.46645+36000.76983*T+.0003032*T2;
+    let L=(L0+(1.9146-.004817*T-.000014*T2)*Math.sin(dr*M)+(.019993-.000101*T)*Math.sin(dr*2*M)+.00029*Math.sin(dr*3*M))*dr;L-=2*PI*I(L/(2*PI));return I(L/PI*6)};
+  const m11=y=>{const k=I((jd(31,12,y)-2415021)/29.530588853);let n=nmd(k);if(sun(n)>=9)n=nmd(k-1);return n};
+  const leapOff=a=>{const k=I((a-2415021.076998695)/29.530588853+.5);let last,i=1,arc=sun(nmd(k+i));do{last=arc;i++;arc=sun(nmd(k+i))}while(arc!==last&&i<14);return i-1};
+  return(d,m,y)=>{const dn=jd(d,m,y),k=I((dn-2415021.076998695)/29.530588853);let ms=nmd(k+1);if(ms>dn)ms=nmd(k);
+    let a=m11(y),b=a,ly;if(a>=ms){ly=y;a=m11(y-1)}else{ly=y+1;b=m11(y+1)}
+    const day=dn-ms+1,diff=I((ms-a)/29);let leap=false,mon=diff+11;
+    if(b-a>365){const lo=leapOff(a);if(diff>=lo){mon=diff+10;if(diff===lo)leap=true}}
+    if(mon>12)mon-=12;if(mon>=11&&diff<4)ly--;return{day,mon,year:ly,leap}}})();
+const lcache={};
+function lunarOf(dk){if(!lcache[dk]){const[y,m,d]=dk.split('-').map(Number);lcache[dk]=LUNAR(d,m,y)}return lcache[dk]}
+const nextDk=dk=>{const d=new Date(dk+'T12:00');d.setDate(d.getDate()+1);return ymd(d)};
+// '' nếu không phải ngày chay, nếu có thì là tên ngày: Mùng 1, Rằm, 14 âm, Cuối tháng âm
+function chayDay(dk,mode=cfg().chay){if(!mode)return '';const l=lunarOf(dk);if(l.day===1)return 'Mùng 1';if(l.day===15)return 'Rằm';
+  if(mode==='tutrai'){if(l.day===14)return '14 âm';if(lunarOf(nextDk(dk)).day===1)return 'Cuối tháng âm'}return ''}
+const MEAT=/^(thịt|bò|sườn|chân giò|xương|giò|chả|lạp xưởng|xúc xích|ruốc|pate|nem|gà|cánh gà|đùi gà|ức gà|cá|tôm|tép|mực|cua|ghẹ|ngao|nghêu|hến|trứng|mắm|lòng|gan|vịt|ếch|lươn|ốc|hàu|sò|bánh flan)( |$)/;
+const MEATN=/ (thịt|bò|gà|cá|tôm|mực|cua|trứng|sườn|tép|ốc|lươn|ếch|vịt|heo|lợn|ghẹ|nghêu|ngao|hến|flan) /;
+const isChay=d=>!(d.g||[]).some(g=>MEAT.test(lc(parseIng(g).n)))&&!MEATN.test(' '+lc(d.n).replace(/nấm đùi gà/g,'nấm')+' ');
 function mealOf(k){const m=S.meals[k];if(!m)return{};if(m.s&&typeof m.s==='object'){const o={};for(const[a,b]of Object.entries(m.s))o[a]=str(b);return o}return{man0:str(m.main),side0:str(m.side)}}
 
-function clean(v){v=v||{};const o={};if('n'in v)o.n=str(v.n);if(['man','canh','xao','trang'].includes(v.t))o.t=v.t;if('p'in v)o.p=P[v.p]?v.p:'';if(Array.isArray(v.g))o.g=v.g.filter(x=>typeof x==='string').map(x=>x.slice(0,40)).slice(0,20);if('q'in v)o.q=!!v.q;if('k'in v)o.k=!!v.k;o.fav=!!v.fav;o.hidden=!!v.hidden;if(v.custom)o.custom=true;return o}
+function clean(v){v=v||{};const o={};if('n'in v)o.n=str(v.n);if(['man','canh','xao','trang'].includes(v.t))o.t=v.t;if('p'in v)o.p=P[v.p]?v.p:'';if(Array.isArray(v.g))o.g=v.g.filter(x=>typeof x==='string').map(x=>x.slice(0,40)).slice(0,20);if('q'in v)o.q=!!v.q;if('k'in v)o.k=!!v.k;o.fav=!!v.fav;o.dis=!!v.dis;o.hidden=!!v.hidden;if(v.custom)o.custom=true;return o}
 function dishes(){const c0=cfg(),reg=c0.region,hide=regHidden(c0.regions),o={};for(const id in DEF)o[id]={...DEF[id],n:regionName(DEF[id].n,reg),hidden:hide.includes(id)};for(const[id,v]of Object.entries(S.dishes)){const b={...(o[id]||{}),...clean(v),id};const df=DEF[id];if(df){if(b.n===df.n||b.n===regionName(df.n,'nam'))b.n=regionName(df.n,reg);if(hide.includes(id))b.hidden=true}if(b.n&&b.t)o[id]=b}const av=cfg().avoid;if(av.length)for(const d of Object.values(o)){const a=avoidOf(d,av);if(a){d.hidden=true;d.avoid=a}}return o}
 
 /* ---------- lưu trữ: máy này + đồng bộ qua /api/data ---------- */
@@ -823,7 +916,7 @@ function renderSync(){
 /* ---------- gợi ý ---------- */
 /* Bữa tối T2–T6: ưu tiên món nấu nhanh. Bữa tối CN–T5: ưu tiên món để được qua hôm sau. */
 function rule(k,t){if(!cfg().smart)return null;const[dk,s]=k.split('_');if(s!=='toi')return null;const i=(new Date(dk+'T12:00').getDay()+6)%7;return{q:i<5,k:i<4||i===6,x:t==='man'?.08:.3}}
-function choose(pool,r,bonus){if(r){const g=pool.filter(d=>(!r.q||d.q)&&(!r.k||d.k));if(g.length)pool=g}const w=pool.map(d=>(bonus?bonus(d):1)*(d.fav?3:1)*(r&&r.q&&!d.q?r.x:1)*(r&&r.k&&!d.k?r.x:1));let x=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){x-=w[i];if(x<0)return pool[i]}return pool[pool.length-1]}
+function choose(pool,r,bonus){if(r){const g=pool.filter(d=>(!r.q||d.q)&&(!r.k||d.k));if(g.length)pool=g}const w=pool.map(d=>(bonus?bonus(d):1)*(d.fav?3:d.dis?.15:1)*(r&&r.q&&!d.q?r.x:1)*(r&&r.k&&!d.k?r.x:1));let x=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){x-=w[i];if(x<0)return pool[i]}return pool[pool.length-1]}
 function setMeal(k,m){const s={};for(const[a,b]of Object.entries(m||{}))if(b)s[a]=b;const cur=S.meals[k];if(JSON.stringify(cur?mealOf(k):{})===JSON.stringify(s))return;put('meals',k,Object.keys(s).length?{s}:null)}
 function weekUsed(skipK,skipS){const u=new Set(),sl=slotList();for(const k of keys()){const m=mealOf(k);for(const s of sl)if(m[s]&&!(k===skipK&&s===skipS))u.add(m[s])}return u}
 function plan(all){
@@ -839,11 +932,12 @@ function plan(all){
   const rec=d=>{const l=last[d.id];if(!l)return 1.2;const gap=(new Date(ws+'T12:00')-new Date(l+'T12:00'))/864e5;return gap<=7?.12:gap<=14?.45:1};
   const bonus=d=>rec(d)*(fr.length?1+40*hits(d).length:1);
   for(const k of ks){
-    const cur=all?{}:{...mealOf(k)},ps=new Set();
+    const cur=all?{}:{...mealOf(k)},ps=new Set(),veg=!!chayDay(k.slice(0,10));
     for(const s of sl){
       const t=stype(s);let d=ds[cur[s]],nw=false;
       if(!d||!fits(d,t)){
-        const base=act.filter(x=>fits(x,t));if(!base.length)continue;
+        let base=act.filter(x=>fits(x,t));if(!base.length)continue;
+        if(veg){const v=base.filter(isChay);if(v.length)base=v}
         let p=base.filter(x=>!used.has(x.id));if(!p.length)p=base;
         if(t==='man'){const a=p.filter(x=>x.p!==lastP&&!ps.has(x.p));if(a.length)p=a}
         if(t==='side'){const a=p.filter(x=>x.t!==lastSide);if(a.length&&Math.random()<.7)p=a}
@@ -922,7 +1016,9 @@ async function spin(){
 document.addEventListener('click',e=>{if(e.target.closest('[data-spin]'))spin()});
 function reroll(k,s){
   const ds=dishes(),cur=mealOf(k),t=stype(s),used=weekUsed(k,s);
-  let p=Object.values(ds).filter(d=>!d.hidden&&fits(d,t)&&d.id!==cur[s]&&!used.has(d.id));
+  const veg=!!chayDay(k.slice(0,10)),vf=d=>!veg||isChay(d);
+  let p=Object.values(ds).filter(d=>!d.hidden&&fits(d,t)&&d.id!==cur[s]&&!used.has(d.id)&&vf(d));
+  if(!p.length)p=Object.values(ds).filter(d=>!d.hidden&&fits(d,t)&&d.id!==cur[s]&&vf(d));
   if(!p.length)p=Object.values(ds).filter(d=>!d.hidden&&fits(d,t)&&d.id!==cur[s]);
   if(!p.length)return;
   undoData={[k]:{...cur}};cur[s]=choose(p,rule(k,t)).id;setMeal(k,cur);
@@ -945,13 +1041,16 @@ function renderStep1(){
   q('cdays').innerHTML=DN.map((n,i)=>`<button data-day="${i}" aria-pressed="${c.days.includes(i)}">${DS[i]}</button>`).join('');
   q('cmeals').innerHTML=['trua','toi'].map(m=>`<button data-meal="${m}" aria-pressed="${c.meals.includes(m)}">${SL[m]}</button>`).join('');
   q('smart').checked=c.smart;
-  q('hsum').textContent=[c.people+' người',c.avoid.length?'không ăn '+c.avoid.join(', '):'',c.extra&&!c.meals.includes('trua')?'nấu dư mang cơm trưa':'',(c.regions.length?REGIONS.filter(([k])=>c.regions.includes(k)).map(x=>x[1]).join(' + '):'chưa chọn miền'),c.days.length===7?'cả tuần':c.days.map(i=>DS[i]).join(', '),c.meals.map(m=>m==='trua'?'bữa trưa':'bữa tối').join(' + '),c.smart?'ngày thường ưu tiên món nhanh':''].filter(Boolean).join(' · ');
+  q('hsum').textContent=[c.people+' người',c.avoid.length?'không ăn '+c.avoid.join(', '):'',c.extra&&!c.meals.includes('trua')?'nấu dư mang cơm trưa':'',(c.regions.length?REGIONS.filter(([k])=>c.regions.includes(k)).map(x=>x[1]).join(' + '):'chưa chọn miền'),c.chay?'ăn chay '+(c.chay==='ram'?'mùng 1, rằm':'tứ trai'):'',c.days.length===7?'cả tuần':c.days.map(i=>DS[i]).join(', '),c.meals.map(m=>m==='trua'?'bữa trưa':'bữa tối').join(' + '),c.smart?'ngày thường ưu tiên món nhanh':''].filter(Boolean).join(' · ');
   const av=c.avoid,custom=av.filter(t=>!AVG[t]);
   q('cavoid').innerHTML=Object.keys(AVG).map(t=>`<button data-av="${esc(t)}" aria-pressed="${av.includes(t)}">${av.includes(t)?'✕ ':''}${esc(cap(t))}</button>`).join('')+custom.map(t=>`<button data-av="${esc(t)}" aria-pressed="true">✕ ${esc(t)}</button>`).join('');
   {const n=av.length?Object.values(dishes()).filter(d=>d.avoid).length:0;q('cavn').textContent=av.length?'Đã bỏ '+n+' món có '+av.join(', ')+' khỏi gợi ý.':'Bấm để bỏ món có nguyên liệu đó khỏi gợi ý.'}
   q('creg').innerHTML=REGIONS.map(([k,l])=>`<button data-reg="${k}" aria-pressed="${c.regions.includes(k)}">${c.regions.includes(k)?'✓ ':''}${l}</button>`).join('');
   {const hid=regHidden(c.regions).map(id=>DEF[id].n.toLowerCase()),L=REGIONS.filter(([k])=>c.regions.includes(k)).map(x=>x[1].toLowerCase());
    q('cregn').textContent=!c.regions.length?'Chọn một hoặc nhiều miền để app gợi ý món và gọi tên món quen thuộc với nhà mình.':[hid.length?'Đã ẩn món ít gặp ở '+L.join(' và ')+': '+hid.join(', ')+'.':'',c.region==='nam'?'Gọi tên món theo miền Nam.':'',c.regions.length>1?'Chọn nhiều miền thì chỉ ẩn món mà cả các miền đó đều ít ăn.':''].filter(Boolean).join(' ')||'AI gợi ý món theo khẩu vị '+L.join(' và ')+'.'}
+  q('cchay').innerHTML=[['','Không'],['ram','Mùng 1 và rằm'],['tutrai','Tứ trai (1, 14, 15, cuối tháng)']].map(([k,l])=>`<button data-chay="${k}" aria-pressed="${c.chay===k}">${l}</button>`).join('');
+  {let nx='';if(c.chay)for(let j=0;j<40&&!nx;j++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+j);const dk=ymd(d),cd=chayDay(dk);if(cd){const l=lunarOf(dk);nx=cd+' ('+l.day+'/'+l.mon+' âm) là '+(j===0?'hôm nay, ':j===1?'ngày mai, ':'')+DN[(d.getDay()+6)%7]+' '+dm(d)+'.'}}
+   q('cchayn').textContent=c.chay?'Ngày chay chỉ quay ra món chay (đậu, nấm, rau), cả nhà đỡ phải nhớ. Ngày chay tới: '+nx:'App tự tính lịch âm. Bật lên thì mùng 1, rằm sẽ chỉ quay ra món chay.'}
   q('ppl').innerHTML=`<div class="cnt"><div><b>Số người ăn</b><small>Dùng để tính lượng nguyên liệu cần mua</small></div><div class="stp"><button data-pp="-1" aria-label="Bớt người"${c.people>1?'':' disabled'}>−</button><output>${c.people}</output><button data-pp="1" aria-label="Thêm người"${c.people>=20?' disabled':''}>+</button></div></div><label class="cnt ck2"><div><b>Nấu dư mang cơm trưa</b><small>Tối Chủ Nhật đến Thứ Năm tính gấp đôi để hôm sau hâm lại ăn trưa${c.meals.includes('trua')?'. Đang không áp dụng vì đã lên thực đơn bữa trưa.':''}</small></div><input type="checkbox" id="extra"${c.extra?' checked':''}></label>`;
 }
 function renderStep2(){
@@ -960,12 +1059,15 @@ function renderStep2(){
   q('prog').textContent=`Đã chọn ${f}/${t} món`;q('pbar').style.width=(t?f/t*100:0)+'%';
   if(!sl.length){q('days').innerHTML='<div class="empty-state">Chưa có món nào cho mỗi bữa. Quay lại bước 1 để chọn số món.</div>';return}
   q('days').innerHTML=days().map(({d,i})=>{
-    const dk=ymd(d);
-    return `<article class="day${dk===today?' today':''}"><h4>${DN[i]}<span>${dm(d)}${dk===today?' · hôm nay':''}</span></h4>`+c.meals.map(m=>{
-      const k=dk+'_'+m,cur=mealOf(k);
+    const dk=ymd(d),cd=chayDay(dk);
+    return `<article class="day${dk===today?' today':''}"><h4>${DN[i]}<span>${dm(d)}${dk===today?' · hôm nay':''}</span>${cd?`<em class="vegb">🌿 ${cd} · ăn chay</em>`:''}${c.meals.length>1?'':outBtn(dk+'_'+c.meals[0])}</h4>`+c.meals.map(m=>{
+      const k=dk+'_'+m,cur=mealOf(k),out=isOut(k);
+      const head=c.meals.length>1?`<div class="mh"><p class="ml">${SL[m]}</p>${outBtn(k)}</div>`:'';
+      if(out)return head+'<p class="outm">🍜 Ăn ngoài, không cần nấu, không tính vào đi chợ</p>';
       const rows=sl.map(s=>{const st=stype(s),x=ds[cur[s]],cls=x&&st==='side'?x.t:st;return `<div class="slot"><span class="tag ${cls}">${x&&st==='side'?TS[x.t]:TS[st]}</span><button class="dish${x?'':' empty'}" data-k="${k}" data-s="${s}"${x?` data-dish="${x.id}"`:''}>${x?esc(x.n):'+ Chọn món'}</button>${x?`<button class="ico rinfo" data-dish="${x.id}" data-tap aria-label="Cách nấu ${esc(x.n)}">📖</button>`:'<span></span>'}<button class="ico" data-r="${k}" data-s="${s}" aria-label="Đổi món khác">↻</button></div>`}).join('');
       const a=ds[cur.man0],note=c.smart&&m==='toi'&&(i<4||i===6)&&a?`<p class="left${a.k?'':' warn'}">${a.k?'Để phần mang trưa '+DN[(i+1)%7]:'Món này không hợp để qua đêm'}</p>`:'';
-      return (c.meals.length>1?`<p class="ml">${SL[m]}</p>`:'')+rows+note;
+      const vn=cd&&sl.some(s=>ds[cur[s]]&&!isChay(ds[cur[s]]))?'<p class="left warn">Ngày chay mà còn món mặn, bấm ↻ để đổi món chay</p>':'';
+      return head+rows+note+vn;
     }).join('')+'</article>';
   }).join('');
 }
@@ -976,9 +1078,10 @@ function renderStep3(){
   if(!f){q('menu').innerHTML='<div class="empty-state"><p>Tuần này chưa có món nào.</p><button data-spin class="pri spinbtn">Quay ngẫu nhiên cả tuần</button></div>';q('sum').innerHTML='';renderShop();return}
   q('menu').innerHTML='<div class="menu">'+days().map(({d,i})=>{
     const dk=ymd(d);
-    return `<div class="mrow${dk===today?' today':''}"><div><b>${DN[i]}</b><small>${dm(d)}</small></div><div>`+c.meals.map(m=>{
-      const cur=mealOf(dk+'_'+m);
-      const li=sl.map(s=>ds[cur[s]]).filter(Boolean).map(x=>{if(x.t==='man')cnt[x.p]=(cnt[x.p]||0)+1;return `<li><em class="tag ${x.t}">${TS[x.t]}</em><span class="dn" data-dish="${x.id}" data-tap tabindex="0">${esc(x.n)}</span></li>`}).join('');
+    const cd=chayDay(dk);
+    return `<div class="mrow${dk===today?' today':''}"><div><b>${DN[i]}</b><small>${dm(d)}${cd?' · 🌿 '+cd:''}</small></div><div>`+c.meals.map(m=>{
+      const cur=mealOf(dk+'_'+m);if(isOut(dk+'_'+m))return (c.meals.length>1?`<p class="ml">${SL[m]}</p>`:'')+'<p class="note" style="margin:0">🍜 Ăn ngoài</p>';
+      const li=sl.map(s=>ds[cur[s]]).filter(Boolean).map(x=>{if(x.t==='man')cnt[x.p]=(cnt[x.p]||0)+1;return `<li><em class="tag ${x.t}">${TS[x.t]}</em><span class="dn" data-dish="${x.id}" data-tap tabindex="0">${esc(x.n)}</span><button class="hrt noprint" data-hrt="${x.id}" aria-pressed="${!!x.fav}" aria-label="${x.fav?'Bỏ thích':'Nhà mình thích'} ${esc(x.n)}">${x.fav?'♥':'♡'}</button></li>`}).join('');
       const k=dk+'_'+m,dn=!!S.meals[k]?.done;
       return (c.meals.length>1?`<p class="ml">${SL[m]}</p>`:'')+(li?`<ul class="${dn?'cooked':''}">${li}</ul><button class="cook noprint" data-cook="${k}" aria-pressed="${dn}">${dn?'✓ Đã nấu':'Đã nấu xong'}</button>`:'<p class="note" style="margin:0">Chưa chọn món</p>');
     }).join('')+'</div></div>';
@@ -1036,7 +1139,7 @@ function guessDish(n){const t=/sữa chua|chè|bánh|kem|thạch|trái|hoa quả
 const fmtN=(q,u)=>String(+q.toFixed(2)).replace('.',',')+(u?' '+u:'');
 function addFridge(arr){const items=fridge(),known=knownNames();let n=0;for(const raw of arr){const p=parseFridge(raw,known),nm=p.n;if(!nm)continue;n++;const ex=items.find(f=>f.n===nm);if(ex){if(p.q!=null&&ex.q!=null&&ex.u===p.u)ex.q+=p.q;else if(p.q!=null&&ex.q!=null){ex.q=p.q;ex.u=p.u}else if(p.q!=null){ex.q=p.q;ex.u=p.u}}else items.push({n:nm,q:p.q,u:p.u})}if(n){setFridge(items);toast('Đã thêm '+n+' thứ vào tủ lạnh.')}}
 /* số suất cho một bữa: số người, gấp đôi nếu nấu dư mang cơm trưa hôm sau */
-const leftover=k=>{const c=cfg(),[dk,m]=k.split('_'),i=(new Date(dk+'T12:00').getDay()+6)%7;return c.extra&&m==='toi'&&!c.meals.includes('trua')&&(i<4||i===6)};
+const leftover=k=>{const c=cfg(),[dk,m]=k.split('_'),i=(new Date(dk+'T12:00').getDay()+6)%7;return c.extra&&m==='toi'&&!c.meals.includes('trua')&&(i<4||i===6)&&!chayDay(nextDk(dk))};
 const mult=k=>cfg().people*(leftover(k)?2:1);
 function shopItems(){
   const ds=dishes(),m={},sl=slotList();
@@ -1074,9 +1177,9 @@ function renderDishes(){
   q('ltabs').innerHTML=Object.entries(T).map(([t,l])=>`<button data-lt="${t}" aria-pressed="${t===lt}">${l} (${ds.filter(d=>d.t===t).length})</button>`).join('');
   const inT=ds.filter(d=>d.t===lt);
   q('lprot').innerHTML=lt==='man'?[['all','Tất cả'],...Object.entries(P)].filter(([k])=>k==='all'||inT.some(d=>d.p===k)).map(([k,l])=>`<button data-lp="${k}" aria-pressed="${lp===k}">${regionName(l,cfg().region)}</button>`).join(''):'';
-  const list=inT.filter(d=>(lt!=='man'||lp==='all'||d.p===lp)&&(!qq||norm(d.n).includes(qq))).sort((a,b)=>(a.hidden-b.hidden)||(b.fav-a.fav)||a.n.localeCompare(b.n,'vi'));
+  const list=inT.filter(d=>(lt!=='man'||lp==='all'||d.p===lp)&&(!qq||norm(d.n).includes(qq))).sort((a,b)=>(a.hidden-b.hidden)||(b.fav-a.fav)||(a.dis-b.dis)||a.n.localeCompare(b.n,'vi'));
   const DN2=30,shown=dmore||qq?list:list.slice(0,DN2);
-  q('dlist').innerHTML=shown.map(d=>`<div class="it${d.hidden?' off':''}"><div><b class="dn" data-dish="${d.id}" data-tap tabindex="0">${esc(d.n)}</b><small>${d.t==='man'&&d.p?esc(P[d.p])+' · ':''}${esc((d.g||[]).join(', '))}${d.q?' · nấu nhanh':''}${d.k?' · để được qua hôm sau':''}${d.avoid?' · nhà mình không ăn '+esc(d.avoid):d.hidden?' · đang ẩn':''}</small></div><div class="grp"><button class="fav" data-fav="${d.id}" aria-pressed="${!!d.fav}" aria-label="Yêu thích">★</button><button data-ed="${d.id}">Sửa</button>${d.custom&&!DEF[d.id]?`<button data-del="${d.id}">Xóa</button>`:`<button data-hide="${d.id}">${d.hidden?'Hiện':'Ẩn'}</button>`}</div></div>`).join('')+(shown.length<list.length?`<button class="ghost more" data-dmore style="grid-column:1/-1">Xem thêm ${list.length-shown.length} món ▾</button>`:'')||'<p class="note">Không có món nào.</p>';
+  q('dlist').innerHTML=shown.map(d=>`<div class="it${d.hidden?' off':''}"><div><b class="dn" data-dish="${d.id}" data-tap tabindex="0">${esc(d.n)}</b><small>${d.t==='man'&&d.p?esc(P[d.p])+' · ':''}${esc((d.g||[]).join(', '))}${d.q?' · nấu nhanh':''}${d.k?' · để được qua hôm sau':''}${d.fav?' · nhà mình thích':d.dis?' · ít nấu thôi':''}${isChay(d)&&d.t!=='trang'?' · chay':''}${d.avoid?' · nhà mình không ăn '+esc(d.avoid):d.hidden?' · đang ẩn':''}</small></div><div class="grp"><button class="fav" data-fav="${d.id}" aria-pressed="${!!d.fav}" aria-label="Nhà mình thích">♥</button><button class="fav dis" data-dis="${d.id}" aria-pressed="${!!d.dis}" aria-label="Ít nấu thôi">👎</button><button data-ed="${d.id}">Sửa</button>${d.custom&&!DEF[d.id]?`<button data-del="${d.id}">Xóa</button>`:`<button data-hide="${d.id}">${d.hidden?'Hiện':'Ẩn'}</button>`}</div></div>`).join('')+(shown.length<list.length?`<button class="ghost more" data-dmore style="grid-column:1/-1">Xem thêm ${list.length-shown.length} món ▾</button>`:'')||'<p class="note">Không có món nào.</p>';
 }
 function renderFoot(){
   const[f,t]=progress(),c=cfg(),tot=Object.values(c.comp).reduce((a,b)=>a+b,0);
@@ -1087,9 +1190,9 @@ function renderPick(){
   const ds=Object.values(dishes()),qq=norm(q('pq').value.trim()),used=weekUsed(pk.k,pk.s),t=stype(pk.s);
   q('ptabs').innerHTML=t==='side'?[['all','Tất cả'],['canh','Canh'],['xao','Xào']].map(([v,l])=>`<button data-pf="${v}" aria-pressed="${pf===v}">${l}</button>`).join(''):'';
   const cur=mealOf(pk.k)[pk.s],r=rule(pk.k,t);
-  const good=d=>!r||((!r.q||d.q)&&(!r.k||d.k));
+  const veg=!!chayDay(pk.k.slice(0,10)),good=d=>(!veg||isChay(d))&&(!r||((!r.q||d.q)&&(!r.k||d.k)));
   const list=ds.filter(d=>fits(d,t)&&(t!=='side'||pf==='all'||d.t===pf)&&(!qq||norm(d.n).includes(qq))).sort((a,b)=>(a.hidden-b.hidden)||(used.has(a.id)-used.has(b.id))||(good(b)-good(a))||(b.fav-a.fav)||a.n.localeCompare(b.n,'vi'));
-  q('plist').innerHTML=(cur?`<button data-pick=""><span>Bỏ trống ô này</span></button>`:'')+list.map(d=>`<button data-pick="${d.id}" class="${d.id===cur?'cur':used.has(d.id)?'used':''}"><span>${d.fav?'★ ':''}${esc(d.n)}</span><small>${d.id===cur?'đang chọn':used.has(d.id)?'đã có trong tuần':[t==='side'?TS[d.t]:P[d.p]||'',d.q?'nhanh':'',d.k?'để được':''].filter(Boolean).join(' · ')}</small></button>`).join('');
+  q('plist').innerHTML=(cur?`<button data-pick=""><span>Bỏ trống ô này</span></button>`:'')+list.map(d=>`<button data-pick="${d.id}" class="${d.id===cur?'cur':used.has(d.id)?'used':''}"><span>${d.fav?'♥ ':''}${esc(d.n)}</span><small>${d.id===cur?'đang chọn':used.has(d.id)?'đã có trong tuần':[t==='side'?TS[d.t]:P[d.p]||'',veg&&isChay(d)?'chay':'',d.q?'nhanh':'',d.k?'để được':''].filter(Boolean).join(' · ')}</small></button>`).join('');
 }
 function openPick(k,s){pk={k,s};pf='all';q('pq').value='';const[dk,m]=k.split('_');const i=(new Date(dk+'T12:00').getDay()+6)%7;q('ptitle').textContent=TYPES.find(x=>x[0]===stype(s))[1]+' · '+DN[i]+(cfg().meals.length>1?' · '+SL[m].toLowerCase():'');renderPick();q('pick').showModal()}
 
@@ -1114,6 +1217,7 @@ const VIEWS=['buoc-1','buoc-2','buoc-3','mon-an','tu-lanh'];
 let prevView='buoc-1';
 function route(){
   const h=location.hash.slice(1);
+  if(popFor!==null)hidePop();
   if(h!==view&&view!=='mon-an'&&view!=='tu-lanh')prevView=view;
   view=VIEWS.includes(h)?h:(progress()[0]?'buoc-3':'buoc-1');
   for(const v of VIEWS)q('v-'+v).hidden=v!==view;
@@ -1141,13 +1245,19 @@ q('cmeals').onclick=e=>{const b=e.target.closest('[data-meal]');if(!b)return;con
 q('smart').onchange=e=>setCfg({smart:e.target.checked});
 q('cavoid').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;const t=b.dataset.av,av=cfg().avoid;setCfg({avoid:av.includes(t)?av.filter(x=>x!==t):[...av,t]})};
 q('avf').onsubmit=e=>{e.preventDefault();const t=lc(q('avin').value).replace(/\s+/g,' ').slice(0,30);if(!t)return;const av=cfg().avoid;q('avin').value='';if(!av.includes(t))setCfg({avoid:[...av,t]})};
+q('cchay').onclick=e=>{const b=e.target.closest('[data-chay]');if(b)setCfg({chay:b.dataset.chay})};
 q('creg').onclick=e=>{const b=e.target.closest('[data-reg]');if(!b)return;const k=b.dataset.reg,rs=cfg().regions;setCfg({regions:rs.includes(k)?rs.filter(x=>x!==k):[...rs,k]})};
 q('ppl').onclick=e=>{const b=e.target.closest('[data-pp]');if(b)setCfg({people:Math.max(1,Math.min(20,cfg().people+ +b.dataset.pp))})};
 q('ppl').onchange=e=>{if(e.target.id==='extra')setCfg({extra:e.target.checked})};
 q('fill').onclick=()=>fill(false);
 q('clear').onclick=()=>{const ks=keys(),prev={};ks.forEach(k=>prev[k]=mealOf(k));if(!progress()[0])return;ks.forEach(k=>setMeal(k,{}));undoData=prev;toast('Đã xóa hết món trong tuần.',true)};
 q('tact').onclick=doUndo;
-q('menu').onclick=e=>{const b=e.target.closest('[data-cook]');if(b)cook(b.dataset.cook)};
+q('menu').onclick=e=>{const h=e.target.closest('[data-hrt]');if(h){const on=likeDish(h.dataset.hrt,'fav');toast(on?'Đã thả tim. Món này sẽ được gợi ý thường hơn.':'Đã bỏ thích.');return}const b=e.target.closest('[data-cook]');if(b)cook(b.dataset.cook)};
+// thích (fav) hoặc chê (dis) một món; hai cái loại trừ nhau
+function likeDish(id,f){const d=dishes()[id];if(!d)return;const on=!d[f];put('dishes',id,clean({...(S.dishes[id]||{}),fav:f==='fav'?on:false,dis:f==='dis'?on:false}));return on}
+const outBtn=k=>`<button class="outb" data-out="${k}" aria-pressed="${isOut(k)}">${isOut(k)?'Nấu ở nhà':'Ăn ngoài'}</button>`;
+function toggleOut(k){if(isOut(k)){put('meals',k,null);toast('Bữa này nấu ở nhà. Bấm ↻ hoặc "Gợi ý chỗ trống" để có món.')}
+  else{undoData={[k]:mealOf(k)};put('meals',k,{out:true});toast('Đã đánh dấu ăn ngoài.',true)}}
 function cook(k){const m=S.meals[k];if(!m)return;
   if(m.done){put('meals',k,{...m,done:false});toast('Đã bỏ đánh dấu. Tủ lạnh không thay đổi.');return}
   const ds=dishes(),cur=mealOf(k),x=mult(k),old=fridge(),items=old.map(f=>({...f})),used=[];
@@ -1157,8 +1267,8 @@ function cook(k){const m=S.meals[k];if(!m)return;
   put('meals',k,{...m,done:true});
   if(used.length){setFridge(left);toast('Đã trừ khỏi tủ lạnh: '+used.join(', ')+'.',true);undoFridge=old;undoCook=k}
   else toast('Đã đánh dấu nấu xong.')}
-q('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r)reroll(b.dataset.r,b.dataset.s);else if(b.dataset.k)openPick(b.dataset.k,b.dataset.s)};
-q('copyweek').onclick=()=>{const ds=dishes(),c=cfg(),sl=slotList();const L=['Thực đơn tuần '+wlabel()];days().forEach(({d,i})=>{const p=c.meals.map(m=>{const cur=mealOf(ymd(d)+'_'+m);const t=sl.map(s=>ds[cur[s]]?.n).filter(Boolean).join(' + ')||'(chưa chọn)';return(c.meals.length>1?(m==='trua'?'Trưa: ':'Tối: '):'')+t});L.push(DN[i]+' '+dm(d)+': '+p.join('; '))});share(L.join('\n'),'Đã sao chép thực đơn.')};
+q('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.out)toggleOut(b.dataset.out);else if(b.dataset.r)reroll(b.dataset.r,b.dataset.s);else if(b.dataset.k)openPick(b.dataset.k,b.dataset.s)};
+q('copyweek').onclick=()=>{const ds=dishes(),c=cfg(),sl=slotList();const L=['Thực đơn tuần '+wlabel()];days().forEach(({d,i})=>{const p=c.meals.map(m=>{const cur=mealOf(ymd(d)+'_'+m);const t=isOut(ymd(d)+'_'+m)?'Ăn ngoài':sl.map(s=>ds[cur[s]]?.n).filter(Boolean).join(' + ')||'(chưa chọn)';return(c.meals.length>1?(m==='trua'?'Trưa: ':'Tối: '):'')+t});L.push(DN[i]+' '+dm(d)+(chayDay(ymd(d))?' ('+chayDay(ymd(d))+', ăn chay)':'')+': '+p.join('; '))});share(L.join('\n'),'Đã sao chép thực đơn.')};
 q('pclose').onclick=()=>q('pick').close();
 q('pick').addEventListener('close',()=>{pk=null});
 q('pq').oninput=renderPick;
@@ -1192,7 +1302,8 @@ q('addf').onsubmit=e=>{
 q('dlist').onclick=e=>{if(e.target.closest('[data-dmore]')){dmore=true;renderDishes();return}
   const b=e.target.closest('button');if(!b)return;const ds=dishes();
   const upd=(id,ch)=>put('dishes',id,clean({...(S.dishes[id]||{}),...ch}));
-  if(b.dataset.fav)upd(b.dataset.fav,{fav:!ds[b.dataset.fav].fav});
+  if(b.dataset.fav)likeDish(b.dataset.fav,'fav');
+  else if(b.dataset.dis)likeDish(b.dataset.dis,'dis');
   else if(b.dataset.hide)upd(b.dataset.hide,{hidden:!ds[b.dataset.hide].hidden});
   else if(b.dataset.del){const d=ds[b.dataset.del];put('dishes',d.id,null);toast('Đã xóa "'+d.n+'".')}
   else if(b.dataset.ed){const d=ds[b.dataset.ed];editing=d.id;q('addw').open=true;q('addsum').textContent='Sửa món';q('dn').value=d.n;q('dt').value=d.t;q('dp').value=d.p||'heo';q('dg').value=(d.g||[]).join(', ');q('dq').checked=!!d.q;q('dk').checked=!!d.k;syncType();q('dsub').textContent='Lưu món';q('dcancel').hidden=false;q('dn').focus();q('addf').scrollIntoView({block:'nearest'})}
@@ -1254,18 +1365,19 @@ function fillPop(d){const c=cfg(),k=rkey(d),rc=rcache[k],err=rcache['!'+k];
   const yt='https://www.youtube.com/results?search_query='+encodeURIComponent('cách nấu '+d.n);
   q('rpop').innerHTML=`<div class="rph"><h3>${esc(d.n)}</h3><button class="rpx" aria-label="Đóng">✕</button></div>
   <div class="rpt">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+  <div class="rpa"><button data-lk="fav" aria-pressed="${!!d.fav}">${d.fav?'♥ Nhà mình thích':'♡ Thích'}</button><button data-lk="dis" aria-pressed="${!!d.dis}">👎 Ít nấu thôi</button></div>
   <h4>Nguyên liệu cho ${c.people} người</h4><ul class="rpi">${ing.map(x=>`<li>${x}</li>`).join('')}</ul>
   <h4>Cách nấu${rc&&rc.time?` <small>${esc(rc.time)}</small>`:''}</h4>`+
   (rc?`<ol class="rps">${rc.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${rc.tip?`<p class="rptip">💡 ${esc(rc.tip)}</p>`:''}<p class="note">Cách nấu do AI soạn, mang tính tham khảo.</p>`
     :err?`<p class="note">${esc(err)} <button class="rpretry">Thử lại</button></p>`
     :code?'<div class="rpload"><i></i><i></i><i></i><span>AI đang soạn cách nấu…</span></div>'
     :'<p class="note">Bật <b>Đồng bộ</b> để AI soạn cách nấu cho từng món.</p>')+
-  `<div class="rpf"><a href="${yt}" target="_blank" rel="noopener">▶ Xem video trên YouTube</a></div>`}
+  `<div class="rpf">${rc?'<button class="pri" data-ckgo>🍳 Bắt đầu nấu</button>':''}<a href="${yt}" target="_blank" rel="noopener">▶ Xem video trên YouTube</a></div>`}
 function showPop(el){const id=el.dataset.dish,d=dishes()[id];if(!d)return;clearTimeout(popHide);popFor=id;fillPop(d);const p=q('rpop');p.hidden=false;
   p.classList.toggle('sheet',!hoverable);
   popEl=el;placePop()
   if(code&&!rcache[rkey(d)]&&!rcache['!'+rkey(d)])loadRecipe(d)}
-function placePop(){const p=q('rpop'),el=popEl;if(p.hidden||!el)return;
+function placePop(){const p=q('rpop'),el=popEl;if(p.hidden||!el||!el.isConnected)return;
   if(!hoverable){p.style.width='';p.style.left='';p.style.top='';return}
   const r=el.getBoundingClientRect(),w=Math.min(400,innerWidth-24),bottom=innerHeight-q('foot').offsetHeight-12;p.style.width=w+'px';p.style.maxHeight=Math.max(240,bottom-12)+'px';const h=p.offsetHeight;
   let x=Math.min(Math.max(12,r.left),innerWidth-w-12),y=r.bottom+8;if(y+h>bottom&&r.top-h-8>12)y=r.top-h-8;y=Math.max(12,Math.min(y,bottom-h));p.style.left=x+'px';p.style.top=y+'px'}
@@ -1276,11 +1388,40 @@ document.addEventListener('mouseover',e=>{if(!hoverable)return;const el=e.target
   clearTimeout(popTimer);if(!q('rpop').hidden){clearTimeout(popHide);popHide=setTimeout(hidePop,250)}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tap]');if(t&&(!hoverable||t.classList.contains('rinfo'))){e.stopPropagation();showPop(t);return}
   if(e.target.closest('.rpx')){hidePop();return}
+  const lk=e.target.closest('#rpop [data-lk]');if(lk){const f=lk.dataset.lk,on=likeDish(popFor,f),d=dishes()[popFor];if(d)fillPop(d);toast(f==='fav'?(on?'Đã thả tim. Món này sẽ được gợi ý thường hơn.':'Đã bỏ thích.'):(on?'Món này sẽ ít được gợi ý hơn.':'Đã bỏ "ít nấu".'));return}
+  if(e.target.closest('[data-ckgo]')){const d=dishes()[popFor];if(d)startCook(d);return}
   if(e.target.closest('.rpretry')){const d=dishes()[popFor];if(d){delete rcache['!'+rkey(d)];fillPop(d);loadRecipe(d)}return}
   if(!e.target.closest('#rpop')&&!q('rpop').hidden)hidePop()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('rpop').hidden)hidePop();if(e.key==='Enter'&&e.target.matches?.('.dn[data-dish]'))showPop(e.target)});
 addEventListener('scroll',()=>{if(hoverable&&!q('rpop').hidden)hidePop()},{passive:true});
-window.comnha={get S(){return S},keys:()=>keys(),mealOf,dishes}; // cho bài kiểm tra tự động
+/* ---------- chế độ đang nấu: chữ to, màn hình không tắt, hẹn giờ ---------- */
+let ck=null,wake=null,tmr=null;
+const lockScreen=()=>{try{navigator.wakeLock?.request('screen').then(w=>{wake=w}).catch(()=>{})}catch(e){}};
+function startCook(d){const rc=rcache[rkey(d)];if(!rc)return;hidePop();ck={d,rc,i:0};q('cookm').hidden=false;document.body.classList.add('cooking');renderCook();lockScreen();q('cknext').focus()}
+function endCook(){q('cookm').hidden=true;document.body.classList.remove('cooking');const d=ck?.d;ck=null;wake?.release?.().catch(()=>{});wake=null;return d}
+document.addEventListener('visibilitychange',()=>{if(ck&&document.visibilityState==='visible')lockScreen()});
+const minsOf=t=>{const m=String(t).match(/(\d+)(?:\s*[-–]\s*\d+)?\s*phút/);return m?Math.min(180,+m[1]):0};
+function renderCook(){const{d,rc,i}=ck,c=cfg(),n=rc.steps.length;q('cktitle').textContent=d.n;
+  if(i===0){q('ckstep').textContent='Chuẩn bị'+(rc.time?' · '+rc.time:'');
+    q('ckb').innerHTML=`<p class="ckl">Nguyên liệu cho ${c.people} người</p><div class="ckg">`+(d.g||[]).map(g=>{const p=parseIng(g);return `<label><input type="checkbox"><span>${esc(p.n)}${p.q!=null?' <b>'+esc(fmtQ(p.q*c.people,p.u))+'</b>':''}</span></label>`}).join('')+'</div><p class="note">Đánh dấu từng thứ khi đã chuẩn bị xong. Màn hình sẽ không tự tắt trong lúc nấu.</p>'}
+  else{const t=rc.steps[i-1],mn=minsOf(t);q('ckstep').textContent='Bước '+i+'/'+n;
+    q('ckb').innerHTML=`<p class="cks">${esc(t)}</p>`+(mn?`<button class="tonal cktb" data-tm="${mn}">⏱ Hẹn giờ ${mn} phút</button>`:'')+(i===n?(rc.tip?`<p class="rptip">💡 ${esc(rc.tip)}</p>`:'')+`<button class="tonal cktb" data-cklk aria-pressed="${!!dishes()[d.id]?.fav}">${dishes()[d.id]?.fav?'♥ Nhà mình thích món này':'♡ Ngon thì thả tim nhé'}</button>`:'')}
+  q('ckdots').innerHTML=[...Array(n+1)].map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('');
+  q('ckp').disabled=i===0;q('cknext').textContent=i===0?'Bắt đầu ›':i===n?'Nấu xong ✓':'Tiếp ›'}
+function ckGo(dir){if(!ck)return;const n=ck.rc.steps.length,j=ck.i+dir;if(j>n){endCook();toast('Chúc cả nhà ngon miệng!');return}if(j<0)return;ck.i=j;renderCook();q('ckb').scrollTop=0}
+q('ckp').onclick=()=>ckGo(-1);q('cknext').onclick=()=>ckGo(1);q('ckx').onclick=()=>endCook();
+q('ckb').onclick=e=>{const t=e.target.closest('[data-tm]');if(t){startTimer(+t.dataset.tm,ck.d.n+' · bước '+ck.i);return}
+  if(e.target.closest('[data-cklk]')){likeDish(ck.d.id,'fav');renderCook()}};
+document.addEventListener('keydown',e=>{if(!ck)return;if(e.key==='Escape')endCook();else if(e.key==='ArrowRight')ckGo(1);else if(e.key==='ArrowLeft')ckGo(-1)});
+function startTimer(min,label){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume?.()}catch(e){}
+  clearInterval(tmr?.iv);tmr={end:Date.now()+min*60e3,label,iv:setInterval(tick,500)};q('cktm').classList.remove('ring');tick();toast('Đã hẹn giờ '+min+' phút.')}
+function tick(){const el=q('cktm');if(!tmr){el.hidden=true;return}el.hidden=false;const left=Math.max(0,tmr.end-Date.now());
+  if(left>0){const s=Math.ceil(left/1e3);el.innerHTML=`⏱ <span>${esc(tmr.label)}</span> <b>${pad(Math.floor(s/60))}:${pad(s%60)}</b><button data-tmx aria-label="Hủy hẹn giờ">✕</button>`;return}
+  clearInterval(tmr.iv);el.classList.add('ring');el.innerHTML=`⏰ <span>Hết giờ: ${esc(tmr.label)}</span><button data-tmx>Tắt</button>`;ring()}
+function ring(){navigator.vibrate?.([400,200,400,200,400]);const a=actx;if(!a)return;
+  for(let r=0;r<4;r++)for(let j=0;j<3;j++){const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+r*1.1+j*.2;o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.start(t);o.stop(t+.18)}}
+q('cktm').onclick=e=>{if(e.target.closest('[data-tmx]')){clearInterval(tmr?.iv);tmr=null;q('cktm').classList.remove('ring');tick()}};
+window.comnha={get S(){return S},keys:()=>keys(),mealOf,dishes,chayDay,isChay,lunarOf}; // cho bài kiểm tra tự động // cho bài kiểm tra tự động
 {const m=new URLSearchParams(location.search).get('ma');if(m){history.replaceState(null,'',location.pathname+location.hash);if(m!==code)join(m)}}
 syncType();muteLabel();route();showStatus();pull();
 }

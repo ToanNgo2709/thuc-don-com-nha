@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Lên thực đơn bữa cơm gia đình theo tuần",
   "scripts": {
-    "test": "node --test --test-concurrency=1 tests/app.test.mjs"
+    "test": "node --test --test-concurrency=1 --test-timeout=90000 tests/app.test.mjs"
   },
   "keywords": [],
   "author": "",
