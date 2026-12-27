@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Thực đơn cơm nhà</title>
 <meta name="description" content="Lên thực đơn bữa cơm gia đình theo tuần: chọn số món mỗi bữa, chọn món, xem thực đơn và danh sách đi chợ.">
-<meta name="theme-color" content="#4e8a1c">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11140e" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -368,6 +369,10 @@ body.nlb .cktm{bottom:calc(156px + env(safe-area-inset-bottom))}
 .gbtn{min-height:44px}
 .acrow{display:flex;align-items:center;gap:12px;margin-bottom:6px}.acrow>div{flex:1;min-width:0}.acrow b{display:block}.acrow small{color:var(--md-on-surface-variant);overflow:hidden;text-overflow:ellipsis;display:block}
 .av{width:40px;height:40px;border-radius:50%;background:var(--md-primary);color:var(--md-on-primary);display:grid;place-items:center;font-weight:500;flex:none}
+/* nền trắng cho cả app (chế độ tối giữ nguyên) */
+:root{--md-surface:light-dark(#fff,#11140e);--md-surface-low:light-dark(#f5f6f2,#191d16);--md-surface-c:light-dark(#f0f2ec,#1d211a);--md-surface-high:light-dark(#e9ebe5,#282b24);--md-surface-highest:light-dark(#e3e5df,#33362f)}
+body::before{display:none}
+.day,.menu,.panel,.shop,.list{box-shadow:0 1px 3px rgb(0 0 0/.06)}
 /* ===== bố cục: thanh trên gọn + điều hướng dưới (điện thoại) / cột trái (máy tính) ===== */
 :root{--navh:80px}
 body{padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 16px)}
