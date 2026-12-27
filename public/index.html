@@ -187,6 +187,28 @@ details.addw[open]>summary{margin-bottom:12px}
 /* hộp thoại */
 dialog{border:0;border-radius:20px;padding:0;background:var(--bg);color:var(--ink);width:min(520px,94vw);max-height:86vh}
 dialog::backdrop{background:rgb(0 0 0/.45)}
+.hello h2{margin:4px 0 0;font-size:26px}.hello .lead{margin:2px 0 14px}
+.hero2{position:relative;overflow:hidden;border-radius:28px;padding:20px;color:#fff;background:linear-gradient(135deg,#5f9d24,#2f5c0f);box-shadow:var(--e2,0 2px 6px rgb(0 0 0/.2))}
+.hero2::after{content:'';position:absolute;right:-36px;top:-36px;width:150px;height:150px;border-radius:50%;background:rgb(255 255 255/.10);pointer-events:none}.hero2>*{position:relative;z-index:1}
+.hero2 .lbl{display:inline-block;background:rgb(255 255 255/.2);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.hero2 h3{margin:10px 0 6px;font-size:22px;color:#fff;line-height:1.3}
+.hero2 ul{list-style:none;margin:8px 0 12px;padding:0;display:grid;gap:6px;position:relative;z-index:1}
+.hero2 li{display:flex;align-items:center;gap:8px;background:rgb(255 255 255/.14);border-radius:14px;padding:8px 10px}
+.hero2 li .dn{flex:1;font-weight:600;cursor:pointer}.hero2 li em{font-style:normal;font-size:12px;opacity:.85;min-width:58px}
+.hero2 li button{background:none;border:0;color:#fff;min-width:40px;min-height:36px;font-size:18px;padding:0}
+.hchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;position:relative;z-index:1}.hchips span{background:rgb(0 0 0/.18);border-radius:999px;padding:4px 12px;font-size:14px}
+.hact{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}.hact button{background:#fff;color:#2f5c0f;border:0;font-weight:600}.hact button.alt{background:rgb(255 255 255/.18);color:#fff}
+.hprog{margin:16px 0 4px;padding:14px 16px;border-radius:20px;background:var(--md-surface-container,#f0f2ec)}
+.hprog b{display:block;margin-bottom:8px}.hbar{height:10px;border-radius:99px;background:rgb(0 0 0/.08);overflow:hidden}.hbar i{display:block;height:100%;background:var(--md-primary);border-radius:99px;transition:width .4s}
+.hmeals{display:grid;gap:10px}
+.hmeal{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--md-surface-container-low,#f6f8f1);border:1px solid var(--line);cursor:pointer;text-align:left;width:100%;color:inherit;font:inherit}
+.hmeal .ico{font-size:28px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#fff;flex:none}
+.hmeal div{flex:1;min-width:0}.hmeal small{display:block;color:var(--md-on-surface-variant,#5d6052);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmeal .st{flex:none;font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;background:#fff}.hmeal .st.now{background:#ffe0c2;color:#8a4500}.hmeal .st.ok{background:var(--md-primary-container,#cdeda3);color:var(--md-on-primary-container,#102000)}
+.hcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.hcats button{display:grid;gap:2px;justify-items:start;padding:14px;border-radius:20px;border:1px solid var(--line);background:var(--md-surface-container-low,#f6f8f1);text-align:left;min-height:96px}
+.hcats button i{font-style:normal;font-size:28px}.hcats button small{color:var(--md-on-surface-variant,#5d6052)}
+body[data-view=hom-nay] .appbar .week{display:none}
 .cfb{padding:4px 16px 20px;display:grid;gap:12px;justify-items:center;text-align:center}
 .cfamt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .cfamt button{min-width:64px;border-radius:999px}.cfamt button.on{background:var(--md-secondary-container);border-color:transparent;font-weight:600}
@@ -546,7 +568,7 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   <div class="w"><p id="status"></p></div>
 </header>
 <nav class="nav noprint" id="nav" aria-label="Các mục">
-  <a href="#buoc-2" data-v="buoc-2"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM7.5 18c-.83 0-1.5-.67-1.5-1.5S6.67 15 7.5 15s1.5.67 1.5 1.5S8.33 18 7.5 18zm0-9C6.67 9 6 8.33 6 7.5S6.67 6 7.5 6 9 6.67 9 7.5 8.33 9 7.5 9zm4.5 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-9c-.83 0-1.5-.67-1.5-1.5S15.67 6 16.5 6s1.5.67 1.5 1.5S17.33 9 16.5 9z"/></svg><em id="nb-buoc-2"></em></i><span>Lên món</span></a>
+  <a href="#hom-nay" data-v="hom-nay"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><em id="nb-hom-nay" hidden></em></i><span>Hôm nay</span></a>
   <a href="#buoc-3" data-v="buoc-3"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8.1 13.34l2.83-2.83L3.91 3.5a4.008 4.008 0 0 0 0 5.66l4.19 4.18zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.65.81-6.12-1.46-1.46-4.2-1.1-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87l1.41 1.41L12 14.41l6.88 6.88 1.41-1.41L13.41 13l1.47-1.47z"/></svg></i><span>Thực đơn</span></a>
   <a href="#di-cho" data-v="di-cho"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg><em id="nb-di-cho"></em></i><span>Đi chợ</span></a>
   <a href="#tu-lanh" data-v="tu-lanh"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M18 2.01 6 2c-1.1 0-2 .89-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.11-.9-1.99-2-1.99zM18 20H6v-9.02h12V20zm0-11H6V4h12v5zM8 5h2v3H8zm0 7h2v5H8z"/></svg><em id="nb-tu-lanh"></em></i><span>Tủ lạnh</span></a>
@@ -577,6 +599,15 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   </div>
 </section>
 
+<section id="v-hom-nay" hidden>
+  <div class="hello"><h2 id="hhi">Hôm nay</h2><p class="lead" id="hdate"></p></div>
+  <div id="hnext"></div>
+  <div id="hprog"></div>
+  <h3>Các bữa hôm nay</h3>
+  <div id="hmeals" class="hmeals"></div>
+  <div class="hrow"><h3>Khám phá món</h3><button class="ghost" data-go="mon-an">Xem tất cả ›</button></div>
+  <div id="hcats" class="hcats"></div>
+</section>
 <section id="v-buoc-2" hidden>
   <div class="spincard hero"><div><b>Lên thực đơn tuần này</b><small>Bấm một nút là có món cho cả tuần. Món nào chưa ưng thì bấm ↻ để đổi.</small></div><button data-spin class="pri spinbtn">Quay ngẫu nhiên cả tuần</button><button class="ghost mute" data-go="tu-lanh" id="fridgehint">Tủ lạnh còn đồ? Nhập vào để ưu tiên</button></div>
   <div class="tools"><span class="prog" id="prog"></span><button id="fill">Gợi ý ô trống</button><button id="clear" class="ghost">Xóa hết</button></div>
@@ -588,7 +619,7 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
 <section id="v-buoc-3" hidden data-tab="menu">
   <div class="seg noprint" id="stab"><button data-st="menu" aria-pressed="true">Thực đơn</button><button data-st="shop" aria-pressed="false">Đi chợ</button></div>
   <div id="pmenu">
-  <div class="hrow" style="margin-top:0"><h2 style="margin:0">Thực đơn tuần</h2><div class="grp"><button id="printmenu" class="pri">In thực đơn</button><button data-spin>Quay thực đơn mới</button><button id="copyweek">Gửi thực đơn</button></div></div>
+  <div class="hrow" style="margin-top:0"><h2 style="margin:0">Thực đơn tuần</h2><div class="grp"><button id="printmenu" class="pri">In thực đơn</button><button data-go="buoc-2">Sửa từng món</button><button data-spin>Quay thực đơn mới</button><button id="copyweek">Gửi thực đơn</button></div></div>
   <p class="phead" id="phead"></p>
   <div id="menu"></div>
   <div class="sum" id="sum"></div>
@@ -901,7 +932,7 @@ for(const[id,n,t,p,g,fl]of D){const f=fl??QK[id]??'';DEF[id]={id,n,t,p,g:g.split
 
 /* Trạng thái: S.dishes = món thêm/sửa, S.meals = các bữa, S.settings.main = cài đặt */
 const S={dishes:{},meals:{},settings:{},shop:{}};
-let stab='menu',fmore=false,dmore=false,lp='all';
+let stab='menu',fmore=false,dmore=false,lp='all',favOnly=false;
 let week=0,lt='man',pk=null,pf='all',editing=null,undoData=null,tt=null,view='buoc-1';
 const q=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -1184,7 +1215,7 @@ function progress(){const sl=slotList(),ks=keys();let f=0;for(const k of ks){con
 function render(){
   q('wlabel').innerHTML=`<small>${week===0?'Tuần này':week===1?'Tuần sau':week===-1?'Tuần trước':'Tuần'}</small>${wlabel()}`;
   q('today').hidden=week===0;
-  if(view==='buoc-1')renderStep1();else if(view==='buoc-2')renderStep2();else if(view==='buoc-3'||view==='di-cho')renderStep3();else if(view==='tu-lanh')renderFridge();else renderDishes();
+  if(view==='buoc-1')renderStep1();else if(view==='buoc-2')renderStep2();else if(view==='buoc-3'||view==='di-cho')renderStep3();else if(view==='tu-lanh')renderFridge();else if(view==='hom-nay')renderToday();else renderDishes();
   renderFoot();if(pk)renderPick();
 }
 function renderStep1(){
@@ -1341,19 +1372,54 @@ function renderFridge(){
 }
 function renderDishes(){
   const ds=Object.values(dishes()),qq=norm(q('lq').value.trim());
-  q('ltabs').innerHTML=Object.entries(T).map(([t,l])=>`<button data-lt="${t}" aria-pressed="${t===lt}">${l} (${ds.filter(d=>d.t===t).length})</button>`).join('');
-  const inT=ds.filter(d=>d.t===lt);
-  q('lprot').innerHTML=lt==='man'?[['all','Tất cả'],...Object.entries(P)].filter(([k])=>k==='all'||inT.some(d=>d.p===k)).map(([k,l])=>`<button data-lp="${k}" aria-pressed="${lp===k}">${regionName(l,cfg().region)}</button>`).join(''):'';
-  const list=inT.filter(d=>(lt!=='man'||lp==='all'||d.p===lp)&&(!qq||norm(d.n).includes(qq))).sort((a,b)=>(a.hidden-b.hidden)||(b.fav-a.fav)||(a.dis-b.dis)||a.n.localeCompare(b.n,'vi'));
+  q('ltabs').innerHTML=Object.entries(T).map(([t,l])=>`<button data-lt="${t}" aria-pressed="${!favOnly&&t===lt}">${l} (${ds.filter(d=>d.t===t).length})</button>`).join('')+`<button data-lt="fav" aria-pressed="${favOnly}">♥ Nhà mình thích (${ds.filter(d=>d.fav).length})</button>`;
+  const inT=favOnly?ds.filter(d=>d.fav):ds.filter(d=>d.t===lt);
+  q('lprot').innerHTML=!favOnly&&lt==='man'?[['all','Tất cả'],...Object.entries(P)].filter(([k])=>k==='all'||inT.some(d=>d.p===k)).map(([k,l])=>`<button data-lp="${k}" aria-pressed="${lp===k}">${regionName(l,cfg().region)}</button>`).join(''):'';
+  const list=inT.filter(d=>(favOnly||lt!=='man'||lp==='all'||d.p===lp)&&(!qq||norm(d.n).includes(qq))).sort((a,b)=>(a.hidden-b.hidden)||(b.fav-a.fav)||(a.dis-b.dis)||a.n.localeCompare(b.n,'vi'));
   const DN2=30,shown=dmore||qq?list:list.slice(0,DN2);
   q('dlist').innerHTML=shown.map(d=>`<div class="it${d.hidden?' off':''}"><div><b class="dn" data-dish="${d.id}" data-tap tabindex="0">${esc(d.n)}</b><small>${d.t==='man'&&d.p?esc(P[d.p])+' · ':''}${esc((d.g||[]).join(', '))}${d.q?' · nấu nhanh':''}${d.k?' · để được qua hôm sau':''}${d.fav?' · nhà mình thích':d.dis?' · ít nấu thôi':''}${isChay(d)&&d.t!=='trang'?' · chay':''}${d.avoid?' · nhà mình không ăn '+esc(d.avoid):d.hidden?' · đang ẩn':''}</small></div><div class="grp"><button class="fav" data-fav="${d.id}" aria-pressed="${!!d.fav}" aria-label="Nhà mình thích">♥</button><button class="fav dis" data-dis="${d.id}" aria-pressed="${!!d.dis}" aria-label="Ít nấu thôi">👎</button><button data-ed="${d.id}">Sửa</button>${d.custom&&!DEF[d.id]?`<button data-del="${d.id}">Xóa</button>`:`<button data-hide="${d.id}">${d.hidden?'Hiện':'Ẩn'}</button>`}</div></div>`).join('')+(shown.length<list.length?`<button class="ghost more" data-dmore style="grid-column:1/-1">Xem thêm ${list.length-shown.length} món ▾</button>`:'')||'<p class="note">Không có món nào.</p>';
 }
+/* ---------- Hôm nay ---------- */
+const MICO={trua:'🍱',toi:'🍲'};
+function todayInfo(){const c=cfg(),now=new Date(),dk=ymd(now),i=(now.getDay()+6)%7,on=c.days.includes(i);
+  const ms=on?c.meals.map(m=>{const k=dk+'_'+m,cur=mealOf(k),ds=dishes(),list=slotList().map(s=>[s,ds[cur[s]]]).filter(x=>x[1]);return{m,k,list,out:isOut(k),done:!!S.meals[k]?.done}}):[];
+  return{dk,i,on,ms,h:now.getHours()}}
+function todayLeft(){const t=todayInfo();return t.ms.filter(x=>!x.out&&!x.done&&x.list.length).length}
+function nextMeal(t){const open=t.ms.filter(x=>!x.out&&!x.done);return open.find(x=>x.m==='toi'?t.h<22:t.h<15)||null}
+function mealMins(list){if(!list.length)return null;return list.every(([,d])=>d.q)?'khoảng 30 phút':'45–60 phút'}
+function fridgeHas(list){const fr=fridge();let n=0,a=0;for(const[,d]of list)for(const g of d.g||[]){const p=parseIng(g);if(!p.n)continue;a++;if(fr.some(f=>matchF(p.n,f)))n++}return[n,a]}
+function renderToday(){
+  const t=todayInfo(),now=new Date(),hi=t.h<11?'Chào buổi sáng':t.h<14?'Chào buổi trưa':t.h<18?'Chào buổi chiều':'Chào buổi tối';
+  q('hhi').textContent=hi+' 👋';
+  const cd=chayDay(t.dk);q('hdate').textContent=DN[t.i]+', '+dm(now)+(cd?' · 🌿 '+cd+' · ăn chay':'');
+  const nx=nextMeal(t),[f]=(()=>{const save=week;week=0;const r=progress();week=save;return r})();
+  let h;
+  if(!t.on)h=`<div class="hero2"><span class="lbl">Hôm nay</span><h3>Hôm nay nhà mình không nấu</h3><p>Muốn nấu thì bật ngày này trong Cài đặt.</p><div class="hact"><button data-go="buoc-1">Mở Cài đặt</button><button class="alt" data-go="buoc-3">Xem thực đơn tuần</button></div></div>`;
+  else if(!f)h=`<div class="hero2"><span class="lbl">Tuần này</span><h3>Chưa có thực đơn tuần này</h3><p>Bấm một nút là có món cho cả tuần.</p><div class="hact"><button data-spin class="spinbtn">Quay ngẫu nhiên cả tuần</button><button class="alt" data-go="buoc-2">Tự chọn món</button></div></div>`;
+  else if(!nx){const all=t.ms.length&&t.ms.every(x=>x.done||x.out);
+    h=`<div class="hero2"><span class="lbl">Hôm nay</span><h3>${all?'Xong hết các bữa hôm nay rồi! 🎉':'Hết giờ nấu hôm nay rồi'}</h3><p>Xem trước thực đơn ngày mai và đi chợ nhé.</p><div class="hact"><button data-go="buoc-3">Xem thực đơn tuần</button><button class="alt" data-go="di-cho">Danh sách đi chợ</button></div></div>`}
+  else if(!nx.list.length)h=`<div class="hero2"><span class="lbl">Sắp tới</span><h3>${SL[nx.m]} hôm nay chưa có món</h3><div class="hact"><button data-go="buoc-2">Chọn món</button></div></div>`;
+  else{const[has,all]=fridgeHas(nx.list),mins=mealMins(nx.list);
+    h=`<div class="hero2"><span class="lbl">Sắp tới</span><h3>${nx.m==='toi'?'Bữa tối nay':'Bữa trưa nay'}</h3>
+      <ul>${nx.list.map(([s,d])=>`<li><em>${TS[d.t]}</em><span class="dn" data-dish="${d.id}" data-tap tabindex="0">${esc(d.n)}</span><button data-hr="${nx.k}" data-hs="${s}" aria-label="Đổi món ${esc(d.n)}" title="Đổi món">↻</button></li>`).join('')}</ul>
+      <div class="hchips"><span>👥 ${mult(nx.k)} phần</span>${mins?`<span>⏱ ${mins}</span>`:''}${all?`<span>🧊 tủ có ${has}/${all} thứ</span>`:''}</div>
+      <div class="hact"><button data-dish="${nx.list[0][1].id}" data-tap>🍳 Xem cách nấu</button><button class="alt" data-cook="${nx.k}">✓ Đã nấu xong</button></div></div>`}
+  q('hnext').innerHTML=h;
+  const tot=t.ms.filter(x=>!x.out).length,dn=t.ms.filter(x=>x.done).length;
+  q('hprog').innerHTML=tot?`<div class="hprog"><b>Hôm nay đã nấu ${dn}/${tot} bữa</b><div class="hbar"><i style="width:${tot?Math.round(dn/tot*100):0}%"></i></div></div>`:'';
+  q('hmeals').innerHTML=t.ms.length?t.ms.map(x=>{const st=x.out?['','🍜 Ăn ngoài']:x.done?['ok','✓ Đã nấu']:!x.list.length?['','Chưa chọn']:nx&&nx.k===x.k?['now','Sắp tới']:['','Đã lên món'];
+    return `<button class="hmeal" data-go="buoc-3"><span class="ico">${MICO[x.m]||'🍽'}</span><div><b>${SL[x.m]}</b><small>${x.out?'Cả nhà ăn ngoài':x.list.length?esc(x.list.map(([,d])=>d.n).join(', ')):'Bấm để chọn món'}</small></div><span class="st ${st[0]}">${st[1]}</span></button>`}).join(''):'<p class="note">Hôm nay không có bữa nào cần nấu.</p>';
+  const ds=Object.values(dishes()).filter(d=>!d.hidden);
+  const CI={man:'🍖',canh:'🥣',xao:'🥬',trang:'🍮'};
+  q('hcats').innerHTML=Object.entries(T).map(([k,l])=>`<button data-cat="${k}"><i>${CI[k]}</i><b>${l}</b><small>${ds.filter(d=>d.t===k).length} món</small></button>`).join('')+
+    `<button data-cat="fav"><i>♥</i><b>Nhà mình thích</b><small>${ds.filter(d=>d.fav).length} món</small></button>`;
+}
 function renderFoot(){ // thanh điều hướng: mục đang mở và số nhỏ trên biểu tượng
-  const cur=view==='mon-an'?'buoc-1':view;
+  const cur=view==='mon-an'?'buoc-1':view==='buoc-2'?'buoc-3':view;
   document.querySelectorAll('#nav a').forEach(a=>a.dataset.v===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const[f,t]=progress(),buy=shopItems().filter(e=>!e.covered&&!ticked(e.id)).length,fr=fridge().length;
   const nb=(id,n)=>{const e=q('nb-'+id);e.textContent=n>99?'99+':n||'';e.hidden=!n};
-  nb('buoc-2',f&&f<t?t-f:0);nb('di-cho',f?buy:0);nb('tu-lanh',fr);
+  nb('hom-nay',todayLeft());nb('di-cho',f?buy:0);nb('tu-lanh',fr);
   const kn=q('khon');if(kn)kn.textContent=Object.keys(dishes()).length+' món · thêm, sửa, ẩn món';
   const sn=q('syncn');if(sn)sn.textContent=acct?acct.email:code?'Đang đồng bộ bằng mã gia đình':'Chưa bật · đăng nhập Google để dùng chung';
 }
@@ -1384,13 +1450,13 @@ q('shr').onclick=e=>{if(e.target===q('shr'))return q('shr').close();const b=e.ta
 async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg)}catch(e){toast('Trình duyệt không cho sao chép.')}}
 
 /* ---------- điều hướng ---------- */
-const VIEWS=['buoc-1','buoc-2','buoc-3','di-cho','mon-an','tu-lanh'];
+const VIEWS=['hom-nay','buoc-1','buoc-2','buoc-3','di-cho','mon-an','tu-lanh'];
 let prevView='buoc-1';
 function route(){
   const h=location.hash.slice(1);
   if(popFor!==null)hidePop();
   if(h!==view&&view!=='mon-an'&&view!=='tu-lanh')prevView=view;
-  view=VIEWS.includes(h)?h:(progress()[0]?'buoc-3':'buoc-2');
+  view=VIEWS.includes(h)?h:'hom-nay';
   const sec=view==='di-cho'?'buoc-3':view;for(const v of VIEWS)if(v!=='di-cho')q('v-'+v).hidden=v!==sec;
   if(sec==='buoc-3')stab=view==='di-cho'?'shop':'menu';
   document.body.dataset.view=view;
@@ -1417,6 +1483,9 @@ q('ppl').onchange=e=>{if(e.target.id==='extra')setCfg({extra:e.target.checked})}
 q('fill').onclick=()=>fill(false);
 q('clear').onclick=()=>{const ks=keys(),prev={};ks.forEach(k=>prev[k]=mealOf(k));if(!progress()[0])return;ks.forEach(k=>setMeal(k,{}));undoData=prev;toast('Đã xóa hết món trong tuần.',true)};
 q('tact').onclick=doUndo;
+q('v-hom-nay').onclick=e=>{const r=e.target.closest('[data-hr]');if(r){reroll(r.dataset.hr,r.dataset.hs);return}
+  const c=e.target.closest('[data-cook]');if(c){cook(c.dataset.cook);return}
+  const k=e.target.closest('[data-cat]');if(k){if(k.dataset.cat==='fav'){lt='man';q('lq').value='';favOnly=true}else{lt=k.dataset.cat;favOnly=false}lp='all';dmore=false;go('mon-an')}};
 q('menu').onclick=e=>{const h=e.target.closest('[data-hrt]');if(h){const on=likeDish(h.dataset.hrt,'fav');toast(on?'Đã thả tim. Món này sẽ được gợi ý thường hơn.':'Đã bỏ thích.');return}const b=e.target.closest('[data-cook]');if(b)cook(b.dataset.cook)};
 // thích (fav) hoặc chê (dis) một món; hai cái loại trừ nhau
 function likeDish(id,f){const d=dishes()[id];if(!d)return;const on=!d[f];put('dishes',id,clean({...(S.dishes[id]||{}),fav:f==='fav'?on:false,dis:f==='dis'?on:false}));return on}
@@ -1443,7 +1512,7 @@ q('lq').oninput=()=>{dmore=false;renderDishes()};
 q('stab').onclick=e=>{const b=e.target.closest('[data-st]');if(b){stab=b.dataset.st;renderStep3()}};
 q('fmatch').onclick=e=>{if(e.target.closest('[data-fmore]')){fmore=!fmore;renderFridge()}};
 q('lprot').onclick=e=>{const b=e.target.closest('[data-lp]');if(b){lp=b.dataset.lp;dmore=false;renderDishes()}};
-q('ltabs').onclick=e=>{const b=e.target.closest('[data-lt]');if(b){lt=b.dataset.lt;lp='all';dmore=false;renderDishes()}};
+q('ltabs').onclick=e=>{const b=e.target.closest('[data-lt]');if(b){if(b.dataset.lt==='fav')favOnly=true;else{favOnly=false;lt=b.dataset.lt}lp='all';dmore=false;renderDishes()}};
 q('dp').innerHTML=Object.entries(P).map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
 const syncType=()=>{q('dpw').hidden=q('dt').value!=='man'};
 q('dt').onchange=syncType;

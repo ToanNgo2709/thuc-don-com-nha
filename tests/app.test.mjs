@@ -369,6 +369,36 @@ test("đi chợ: tick đã mua thì tự vào tủ lạnh, bỏ tick thì lấy 
   await close();
 });
 
+test("Hôm nay: thẻ bữa sắp tới, đổi món, đã nấu, mở kho món theo nhóm", async () => {
+  const dk = ymd(new Date());
+  const meals = { [dk + "_toi"]: { s: { man0: "m17", side0: "c01", trang0: "t01" } } };
+  const shared = { dishes: {}, meals, settings: { main: { ...MAIN, days: [0, 1, 2, 3, 4, 5, 6], meals: ["toi"] } }, shop: {} };
+  const ctx = await browser.newContext({ viewport: { width: 400, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.clock.install({ time: new Date(new Date().setHours(16, 0, 0, 0)) });
+  await page.route("**/sw.js", (r) => r.fulfill({ status: 404 }));
+  await page.addInitScript((d) => { localStorage.setItem("comnha.v1", JSON.stringify(d)); localStorage.setItem("comnha.mute", "true"); }, shared);
+  await page.goto(base);
+  await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(() => location.hash || document.body.dataset.view), "hom-nay");
+  assert.match(await page.textContent("#hnext"), /Bữa tối nay[\s\S]*Cá kho tộ/);
+  await page.click('#hnext [data-hs="man0"]');
+  await page.waitForTimeout(200);
+  assert.doesNotMatch(await page.textContent("#hnext .hero2 ul li:first-child .dn"), /^Cá kho tộ$/, "đã đổi món mặn");
+  await page.click("#hnext [data-cook]");
+  await page.waitForTimeout(200);
+  assert.match(await page.textContent("#hprog"), /đã nấu 1\/1 bữa/);
+  assert.match(await page.textContent("#hnext"), /Xong hết/);
+  await page.click('#hcats [data-cat="canh"]');
+  await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(() => location.hash), "#mon-an");
+  assert.equal(await page.getAttribute('#ltabs [data-lt="canh"]', "aria-pressed"), "true");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 const FAKE_GSI = "window.google={accounts:{id:{initialize(o){window.__gsi=o},renderButton(el){const b=document.createElement('button');b.id='fakeg';b.textContent='Đăng nhập bằng Google';b.onclick=()=>window.__gsi.callback({credential:'h.p.s'});el.append(b)},disableAutoSelect(){}}}};";
 async function withAuth(page, linked) {
   const calls = [];
