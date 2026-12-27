@@ -1559,10 +1559,10 @@ q('printshop').onclick=()=>doPrint('print-shop');
 q('syncli').onclick=()=>q('syncbtn').click();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 /* Mời cà phê: QR chuyển khoản VietQR (img.vietqr.io). Điền tài khoản vào DONATE thì nút mới hiện. */
-const DONATE={bank:'',acc:'',name:'',note:'Cafe cho Com nha'};
+const DONATE={bank:'TPBank',code:'TPB',acc:'03628110601',name:'NGO VU THANH TOAN',note:'Cafe cho Com nha'};
 if(DONATE.bank&&DONATE.acc){q('coffeeli').hidden=q('coffeelink').hidden=q('coffeesep').hidden=false}
 let cfAmt=50000;
-function coffeeQR(){q('cfqr').src='https://img.vietqr.io/image/'+encodeURIComponent(DONATE.bank)+'-'+encodeURIComponent(DONATE.acc)+'-qr_only.png?'+new URLSearchParams({...(cfAmt?{amount:cfAmt}:{}),addInfo:DONATE.note,accountName:DONATE.name});
+function coffeeQR(){q('cfqr').src='https://img.vietqr.io/image/'+encodeURIComponent(DONATE.code)+'-'+encodeURIComponent(DONATE.acc)+'-qr_only.png?'+new URLSearchParams({...(cfAmt?{amount:cfAmt}:{}),addInfo:DONATE.note,accountName:DONATE.name});
   q('cfamt').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.amt===cfAmt))}
 function openCoffee(){q('cfbank').textContent='Ngân hàng '+DONATE.bank;q('cfno').textContent=DONATE.acc;q('cfname').textContent=DONATE.name;coffeeQR();q('coffee').showModal()}
 q('coffeeli').onclick=openCoffee;
