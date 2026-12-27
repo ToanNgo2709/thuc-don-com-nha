@@ -67,8 +67,8 @@ async function open(data, { server: shared, hash = "buoc-1" } = {}) {
   return { page, errors, close: () => ctx.close() };
 }
 async function spin(page) {
-  await page.evaluate(() => { location.hash = "buoc-1"; });
-  await page.click(".spincard [data-spin]");
+  await page.evaluate(() => { location.hash = "buoc-2"; });
+  await page.click("#v-buoc-2 .spincard [data-spin]");
   await page.waitForFunction(() => !document.querySelector("#tmsg")?.textContent.includes("…") && document.querySelectorAll("#days .dish").length > 0, null, { timeout: 15000 });
   await page.waitForTimeout(4000);
   return page.evaluate(() => { const A = window.comnha, ds = A.dishes(); return A.keys().map((k) => Object.values(A.mealOf(k)).map((id) => ds[id])); });
@@ -86,7 +86,6 @@ test("quay cả tuần: đủ món, tối ngày thường là món nấu nhanh",
 
 test("chọn cả miền Bắc và miền Nam: chỉ ẩn món cả hai miền ít ăn, giữ tên miền Bắc", async () => {
   const { page, close } = await open({ dishes: {}, meals: {}, settings: { main: { ...MAIN, regions: ["bac", "nam"] } } });
-  await page.click("#hset summary");
   const pressed = await page.$$eval("#creg [aria-pressed=true]", (x) => x.map((e) => e.dataset.reg));
   const r = await page.evaluate(() => { const d = window.comnha.dishes(); return { dong: d.m55.hidden, giang: d.c25.hidden, nem: d.m07.n }; });
   assert.deepEqual(pressed, ["bac", "nam"]);
@@ -155,8 +154,8 @@ test("đi chợ: chia theo quầy, dấu tích đồng bộ giữa hai máy", as
   const shared = { dishes: {}, meals, settings: { main: MAIN }, shop: {} };
   const A = await open(shared, { server: shared, hash: "buoc-3" });
   const B = await open(shared, { server: shared, hash: "buoc-3" });
-  await A.page.click("[data-st=shop]");
-  await B.page.click("[data-st=shop]");
+  await A.page.click("#nav [data-v=di-cho]");
+  await B.page.click("#nav [data-v=di-cho]");
   const heads = await A.page.$$eval(".cathead", (x) => x.map((e) => e.firstChild.textContent.trim()));
   assert.deepEqual(heads, ["Thịt, cá, trứng", "Rau, củ, nấm", "Đậu hũ, đồ khô, đồ làm sẵn", "Trái cây, tráng miệng"]);
   const id = await A.page.$eval("#shop [data-sh]", (e) => e.dataset.sh);

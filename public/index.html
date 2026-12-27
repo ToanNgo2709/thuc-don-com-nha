@@ -368,6 +368,77 @@ body.nlb .cktm{bottom:calc(156px + env(safe-area-inset-bottom))}
 .gbtn{min-height:44px}
 .acrow{display:flex;align-items:center;gap:12px;margin-bottom:6px}.acrow>div{flex:1;min-width:0}.acrow b{display:block}.acrow small{color:var(--md-on-surface-variant);overflow:hidden;text-overflow:ellipsis;display:block}
 .av{width:40px;height:40px;border-radius:50%;background:var(--md-primary);color:var(--md-on-primary);display:grid;place-items:center;font-weight:500;flex:none}
+/* ===== bố cục: thanh trên gọn + điều hướng dưới (điện thoại) / cột trái (máy tính) ===== */
+:root{--navh:80px}
+body{padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 16px)}
+body.nlb{--navh:132px}
+header.appbar{position:sticky;top:0;z-index:8;background:color-mix(in srgb,var(--md-surface) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--md-on-surface);box-shadow:none;border-bottom:1px solid var(--md-outline-variant);padding-top:env(safe-area-inset-top)}
+header.appbar .top,header.appbar .week{text-shadow:none}
+.appbar .top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding-top:8px;padding-bottom:4px}
+.appbar .brand{display:flex;align-items:center;gap:10px;font:500 20px/1.2 'Roboto Flex',Roboto,sans-serif;color:var(--md-on-surface);flex:1}
+.appbar .week{order:3;flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:2px;padding:0 0 6px}
+.appbar .week b{order:0;flex:none;font:500 18px/1.3 'Roboto Flex',Roboto,sans-serif;margin:0 4px;text-align:center;min-width:132px}
+.appbar .week b small{display:block;font-size:12px;font-weight:500;line-height:1.3;color:var(--md-primary);opacity:1;margin:0}
+.appbar .week button{color:var(--md-on-surface-variant);min-width:40px;min-height:40px;font-size:24px;border-radius:20px;border:0;padding:0}
+.appbar .week .now{font-size:13px;min-height:32px;padding:0 12px;border:1px solid var(--md-outline-variant);color:var(--md-primary);margin-left:6px}
+body[data-view=buoc-1] .appbar .week,body[data-view=tu-lanh] .appbar .week,body[data-view=mon-an] .appbar .week{display:none}
+#status{font-size:12px;color:var(--md-on-surface-variant);opacity:1;padding-bottom:6px;margin:0}
+body:not([data-view=buoc-1]) #status:not(.err){display:none}
+#status.err{color:#b3261e}
+.acbtn{position:relative;overflow:visible;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:22px;display:grid;place-items:center;color:var(--md-on-surface-variant)}
+.acbtn .av{width:34px;height:34px;font-size:15px}
+.acbtn .dot{position:absolute;right:4px;bottom:5px;width:11px;height:11px;border-radius:50%;border:2px solid var(--md-surface);background:var(--md-outline)}
+.acbtn .dot.ok{background:#2e7d32}.acbtn .dot.err{background:#c62828}
+.nav{position:fixed;z-index:9;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--md-surface-c);padding:12px 4px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--md-outline-variant)}
+body.nlb .nav{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--md-on-surface-variant);font:500 12px/16px Roboto,sans-serif;letter-spacing:.3px;-webkit-tap-highlight-color:transparent}
+.nav i{position:relative;display:grid;place-items:center;width:64px;height:32px;border-radius:16px;transition:background-color .2s}
+.nav a:hover i{background:rgb(0 0 0/.06)}
+.nav a[aria-current] i{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+.nav a[aria-current]{color:var(--md-on-surface);font-weight:700}
+.nav em{position:absolute;top:-2px;left:38px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#b3261e;color:#fff;font:500 11px/16px Roboto,sans-serif;font-style:normal;text-align:center}
+.nav em[hidden]{display:none}
+main.w{padding-top:20px}
+#toast{bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 12px)}
+.hero{background:linear-gradient(105deg,rgb(18 44 6/.88),rgb(40 83 18/.55)),url(bg-mam-com.jpg) center 60%/cover;color:#fff;border-radius:28px;padding:22px;margin-bottom:18px}
+.hero b{font:500 22px/1.3 'Roboto Flex',Roboto,sans-serif}.hero small{color:#fff!important;opacity:.9!important}
+.hero .spinbtn{background:#fff;color:var(--md-primary);flex:1 1 220px;min-height:52px;font-size:16px}
+.hero .mute{color:#fff!important;border-color:transparent}
+.tools{gap:8px;margin-bottom:10px}.tools .prog{margin-right:auto;font-weight:500;color:var(--md-on-surface-variant)}
+.nextc{display:flex;justify-content:flex-end;margin-top:18px}.nextc .pri{min-height:48px;padding:0 28px}
+#stab{display:none}
+.backl{margin:0 0 6px -12px;padding:0 12px}
+/* cài đặt: thẻ mở sẵn */
+.sgrid{columns:2 400px;column-gap:16px}
+.sgrid>.card{break-inside:avoid;margin-bottom:16px}
+.card{background:var(--md-surface-low);border-radius:24px;padding:18px 18px 16px}
+.card h3{margin:0 0 12px;font:500 18px/1.35 Roboto,sans-serif}
+.card h3:not(:first-child){margin-top:20px}
+.card>.panel{background:none;border:0;box-shadow:none;padding:0}
+.card .total{margin-top:10px;font-size:15px}
+.card .sw{margin-top:16px;background:var(--md-surface-c);box-shadow:none}
+.card .note{margin-bottom:0}
+.links{display:flex;flex-direction:column;padding-bottom:8px}
+.li{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;border:0;border-radius:16px;min-height:60px;padding:8px 12px;margin:0 -8px;color:var(--md-on-surface)}
+.li b{font-weight:500}.li small{grid-column:1;color:var(--md-on-surface-variant);font-size:13px;font-weight:400}
+.li span{grid-row:1/3;grid-column:2;color:var(--md-on-surface-variant);font-size:18px}
+.li[data-mute] span{font-size:13px;padding:2px 10px;border-radius:12px;background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+@media(max-width:599px){.it{grid-template-columns:1fr}.it>.grp{justify-content:flex-end}
+  .mrow{grid-template-columns:1fr;gap:6px}.mrow>div:first-child{display:flex;gap:8px;align-items:baseline}.mrow>div:first-child b{display:inline}}
+@media(min-width:900px){
+  :root{--navh:0px}
+  body{padding-left:88px;padding-bottom:24px}
+  .nav{top:0;right:auto;width:88px;grid-template-columns:none;grid-auto-rows:min-content;gap:14px;align-content:start;padding:96px 0 16px;box-shadow:1px 0 0 var(--md-outline-variant);background:var(--md-surface)}
+  body.nlb .nav{padding-bottom:16px}
+  .nav i{width:56px}
+  .nav em{left:34px}
+  .appbar .top{flex-wrap:nowrap;min-height:64px;padding-top:4px}
+  .appbar .week{order:0;flex:none;flex-basis:auto;padding:0}
+  .appbar .week .now{margin-left:8px}
+  #toast{bottom:24px}
+  body.nlb #toast{bottom:72px}
+}
+@media print{.nav{display:none!important}body{padding:0!important}}
 /* bảng gửi: Zalo, Messenger, … */
 #shr{width:min(420px,94vw)}
 .shl{display:flex;flex-direction:column;padding:0 8px 4px}
@@ -444,64 +515,56 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
 </style>
 </head>
 <body>
-<header>
+<header class="appbar">
   <div class="w top">
-    <div class="brand">Cơm nhà</div>
-    <div class="grp"><button id="fridgebtn">Tủ lạnh</button><button id="kho">Kho món</button><button id="syncbtn">Đồng bộ</button></div>
-  </div>
-  <div class="w week">
-    <b id="wlabel"></b>
-    <button id="prev" aria-label="Tuần trước">‹</button>
-    <button id="next" aria-label="Tuần sau">›</button>
-    <button id="today" class="now">Tuần này</button>
+    <div class="brand"><img src="icon.svg" alt="" width="28" height="28">Cơm nhà</div>
+    <div class="week" id="weekbar">
+      <button id="prev" aria-label="Tuần trước">‹</button>
+      <b id="wlabel"></b>
+      <button id="next" aria-label="Tuần sau">›</button>
+      <button id="today" class="now">Về tuần này</button>
+    </div>
+    <button id="syncbtn" class="acbtn" aria-label="Đồng bộ và tài khoản"></button>
   </div>
   <div class="w"><p id="status"></p></div>
-  <nav class="w steps" id="steps">
-    <a href="#buoc-1" data-v="buoc-1"><span>1</span>Số món</a>
-    <a href="#buoc-2" data-v="buoc-2"><span>2</span>Chọn món</a>
-    <a href="#buoc-3" data-v="buoc-3"><span>3</span>Thực đơn</a>
-  </nav>
 </header>
+<nav class="nav noprint" id="nav" aria-label="Các mục">
+  <a href="#buoc-2" data-v="buoc-2"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM7.5 18c-.83 0-1.5-.67-1.5-1.5S6.67 15 7.5 15s1.5.67 1.5 1.5S8.33 18 7.5 18zm0-9C6.67 9 6 8.33 6 7.5S6.67 6 7.5 6 9 6.67 9 7.5 8.33 9 7.5 9zm4.5 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-9c-.83 0-1.5-.67-1.5-1.5S15.67 6 16.5 6s1.5.67 1.5 1.5S17.33 9 16.5 9z"/></svg><em id="nb-buoc-2"></em></i><span>Lên món</span></a>
+  <a href="#buoc-3" data-v="buoc-3"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8.1 13.34l2.83-2.83L3.91 3.5a4.008 4.008 0 0 0 0 5.66l4.19 4.18zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.65.81-6.12-1.46-1.46-4.2-1.1-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87l1.41 1.41L12 14.41l6.88 6.88 1.41-1.41L13.41 13l1.47-1.47z"/></svg></i><span>Thực đơn</span></a>
+  <a href="#di-cho" data-v="di-cho"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg><em id="nb-di-cho"></em></i><span>Đi chợ</span></a>
+  <a href="#tu-lanh" data-v="tu-lanh"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M18 2.01 6 2c-1.1 0-2 .89-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.11-.9-1.99-2-1.99zM18 20H6v-9.02h12V20zm0-11H6V4h12v5zM8 5h2v3H8zm0 7h2v5H8z"/></svg><em id="nb-tu-lanh"></em></i><span>Tủ lạnh</span></a>
+  <a href="#buoc-1" data-v="buoc-1"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></i><span>Cài đặt</span></a>
+</nav>
 
 <main class="w">
 <section id="v-buoc-1">
-  <h2>Mỗi bữa ăn mấy món?</h2>
-  <div class="spincard"><div><b>Muốn nhanh?</b><small>Bấm một nút là có thực đơn cả tuần.</small></div><button data-spin class="pri spinbtn">Quay ngẫu nhiên cả tuần</button><button data-mute class="ghost mute"></button><button class="ghost mute" data-go="tu-lanh" id="fridgehint">Tủ lạnh còn đồ? Nhập vào để ưu tiên</button></div>
-  <div class="panel" id="comp"></div>
-  <p class="total" id="ctotal"></p>
-  <details class="panel set" id="hset"><summary><div><b>Cài đặt nhà mình</b><small id="hsum"></small></div><span class="chev"><span class="c">Sửa ▾</span><span class="o">Thu gọn ▴</span></span></summary><div class="setin">
-  <h3>Nhà mình mấy người ăn?</h3>
-  <div class="panel" id="ppl"></div>
-  <h3>Nhà mình không ăn</h3>
-  <div class="chips" id="cavoid"></div>
-  <form id="avf" class="fadd" style="margin-top:10px"><input id="avin" autocomplete="off" maxlength="30" placeholder="Nguyên liệu khác, VD: khổ qua, nấm, sả" aria-label="Nguyên liệu nhà mình không ăn"><button>Thêm</button></form>
-  <p class="note" id="cavn"></p>
-  <h3>Nhà mình ở miền nào?</h3>
-  <div class="chips" id="creg"></div>
-  <p class="note" id="cregn"></p>
-  <h3>Ăn chay theo lịch âm</h3>
-  <div class="chips" id="cchay"></div>
-  <p class="note" id="cchayn"></p>
-  <h3>Lên thực đơn cho những ngày nào?</h3>
-  <div class="chips" id="cdays"></div>
-  <h3>Bữa nào?</h3>
-  <div class="chips" id="cmeals"></div>
-  <label class="sw"><input type="checkbox" id="smart"><span><b>Ngày thường ưu tiên món nhanh, để được qua hôm sau</b><small>Tối Thứ Hai đến Thứ Sáu gợi ý món nấu nhanh; tối Chủ Nhật đến Thứ Năm gợi ý món hâm lại được để mang cơm trưa hôm sau.</small></span></label>
-  </div></details>
+  <h2>Cài đặt</h2>
+  <p class="lead">Chỉnh một lần, lần sau quay thực đơn app tự làm theo.</p>
+  <div class="sgrid">
+  <div class="card"><h3>Mỗi bữa mấy món?</h3><div class="panel" id="comp"></div><p class="total" id="ctotal"></p></div>
+  <div class="card"><h3>Nhà mình</h3><div class="panel" id="ppl"></div></div>
+  <div class="card"><h3>Lên thực đơn cho ngày nào?</h3><div class="chips" id="cdays"></div>
+    <h3>Bữa nào?</h3><div class="chips" id="cmeals"></div>
+    <label class="sw"><input type="checkbox" id="smart"><span><b>Ngày thường ưu tiên món nhanh, để được qua hôm sau</b><small>Tối Thứ Hai đến Thứ Sáu gợi ý món nấu nhanh; tối Chủ Nhật đến Thứ Năm gợi ý món hâm lại được để mang cơm trưa hôm sau.</small></span></label></div>
+  <div class="card"><h3>Nhà mình không ăn</h3><div class="chips" id="cavoid"></div>
+    <form id="avf" class="fadd" style="margin-top:10px"><input id="avin" autocomplete="off" maxlength="30" placeholder="Nguyên liệu khác, VD: khổ qua, nấm, sả" aria-label="Nguyên liệu nhà mình không ăn"><button>Thêm</button></form>
+    <p class="note" id="cavn"></p></div>
+  <div class="card"><h3>Nhà mình ở miền nào?</h3><div class="chips" id="creg"></div><p class="note" id="cregn"></p></div>
+  <div class="card"><h3>Ăn chay theo lịch âm</h3><div class="chips" id="cchay"></div><p class="note" id="cchayn"></p></div>
+  <div class="card links"><h3>Dữ liệu</h3>
+    <button class="li" data-go="mon-an"><b>Kho món</b><small id="khon">Thêm, sửa, ẩn món</small><span>›</span></button>
+    <button class="li" id="syncli"><b>Đồng bộ và tài khoản</b><small id="syncn"></small><span>›</span></button>
+    <button class="li" data-mute></button>
+  </div>
+  </div>
 </section>
 
 <section id="v-buoc-2" hidden>
-  <h2>Chọn món</h2>
-  <p class="lead">Bấm vào từng ô để chọn món, hoặc để app gợi ý rồi đổi món nào chưa ưng.</p>
-  <div class="tools">
-    <button data-spin class="pri spinbtn">Quay ngẫu nhiên cả tuần</button>
-    <button id="fill">Gợi ý ô còn trống</button>
-    <button data-mute class="ghost mute"></button>
-    <button id="clear" class="ghost">Xóa hết</button>
-    </div>
-  <span class="prog" id="prog"></span>
+  <div class="spincard hero"><div><b>Lên thực đơn tuần này</b><small>Bấm một nút là có món cho cả tuần. Món nào chưa ưng thì bấm ↻ để đổi.</small></div><button data-spin class="pri spinbtn">Quay ngẫu nhiên cả tuần</button><button class="ghost mute" data-go="tu-lanh" id="fridgehint">Tủ lạnh còn đồ? Nhập vào để ưu tiên</button></div>
+  <div class="tools"><span class="prog" id="prog"></span><button id="fill">Gợi ý ô trống</button><button id="clear" class="ghost">Xóa hết</button></div>
   <div class="bar"><i id="pbar"></i></div>
   <div class="days" id="days"></div>
+  <div class="nextc"><button class="pri" data-go="buoc-3">Xem thực đơn ›</button></div>
 </section>
 
 <section id="v-buoc-3" hidden data-tab="menu">
@@ -536,8 +599,9 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
 </section>
 
 <section id="v-mon-an" hidden>
+  <button class="ghost backl" data-go="buoc-1">‹ Cài đặt</button>
   <h2>Kho món ăn</h2>
-  <p class="lead">Thêm món nhà mình hay nấu, đánh dấu ★ món yêu thích để được gợi ý nhiều hơn, ẩn món không ăn.</p>
+  <p class="lead">Thêm món nhà mình hay nấu, thả ♥ món nhà mình thích để được gợi ý nhiều hơn, ẩn món không ăn.</p>
   <details class="addw" id="addw"><summary id="addsum">+ Thêm món mới</summary>
   <form class="add" id="addf">
     <label class="f">Tên món<input id="dn" required maxlength="60" placeholder="VD: Cá kho riềng"></label>
@@ -558,11 +622,7 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
 <p class="legal noprint"><a href="privacy.html">Chính sách bảo mật</a></p>
 </main>
 
-<div class="foot" id="foot"><div class="w">
-  <button id="back" class="ghost">‹ Quay lại</button>
-  <span class="msg" id="fmsg"></span>
-  <button id="go" class="pri"></button>
-</div></div>
+
 
 <dialog id="pick">
   <div class="dh">
@@ -906,7 +966,11 @@ async function pull(){
   catch(e){syncErr=e.message||'Mất mạng'}
   busy=false;showStatus();
 }
-function showStatus(){q('status').textContent=!code?'Chỉ lưu trên máy này · bấm Đồng bộ để dùng chung':syncErr?'Chưa đồng bộ được ('+syncErr+'), sẽ tự thử lại.':lastSync?'Đã đồng bộ lúc '+hm(lastSync)+'.':'Đang đồng bộ…';if(q('sync').open)renderSync()}
+const ACI='<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm0 14c-2.03 0-4.43-.82-6.14-2.88a9.947 9.947 0 0 1 12.28 0C16.43 19.18 14.03 20 12 20z"/></svg>';
+function showAcct(){const b=q('syncbtn');if(!b)return;const st=!code?'off':syncErr?'err':'ok';
+  b.innerHTML=(acct?`<span class="av">${esc((acct.name||acct.email).charAt(0).toUpperCase())}</span>`:ACI)+`<i class="dot ${st}"></i>`;
+  b.title=acct?acct.email+(code?' · đang đồng bộ':''):code?'Đang đồng bộ bằng mã gia đình':'Chưa đồng bộ'}
+function showStatus(){showAcct();q('status').classList.toggle('err',!!(code&&syncErr));q('status').textContent=!code?'Chỉ lưu trên máy này · bấm Đồng bộ để dùng chung':syncErr?'Chưa đồng bộ được ('+syncErr+'), sẽ tự thử lại.':lastSync?'Đã đồng bộ lúc '+hm(lastSync)+'.':'Đang đồng bộ…';if(q('sync').open)renderSync()}
 setInterval(()=>{if(document.visibilityState==='visible')pull()},15000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
 addEventListener('online',flush);
@@ -931,8 +995,8 @@ async function onGoogle(r){const cred=r.credential;let j=await authApi({credenti
     else{join(j.linked);msg='Đã đăng nhập, đang mở dữ liệu của gia đình.'}}
   else if(!j.linked){if(!code)startNew();j=await authApi({credential:cred,action:'link',code});msg='Đã đăng nhập. Lần sau trên máy khác chỉ cần đăng nhập là có dữ liệu.'}
   if(j.error)return toast(j.error);
-  acct={...j.user,code:j.linked,members:j.members||[]};ls.set(LA,acct);renderSync();toast(msg)}
-function logout(){try{window.google?.accounts.id.disableAutoSelect()}catch(e){}acct=null;ls.del(LA);renderSync();toast(code?'Đã đăng xuất. Máy này vẫn đồng bộ bằng mã gia đình.':'Đã đăng xuất.')}
+  acct={...j.user,code:j.linked,members:j.members||[]};ls.set(LA,acct);renderSync();showAcct();renderFoot();toast(msg)}
+function logout(){try{window.google?.accounts.id.disableAutoSelect()}catch(e){}acct=null;ls.del(LA);renderSync();showAcct();renderFoot();toast(code?'Đã đăng xuất. Máy này vẫn đồng bộ bằng mã gia đình.':'Đã đăng xuất.')}
 function acctHtml(){
   if(!acct)return `<div class="acct"><p><b>Đăng nhập bằng Google</b> để mở lại dữ liệu trên máy khác mà không cần nhớ mã.${code?'':' Chưa có gia đình thì app tự tạo.'}</p><div id="gbtn" class="gbtn"></div></div>`;
   const mem=(acct.members||[]).filter(m=>m.email!==acct.email),same=acct.code===code;
@@ -1016,7 +1080,7 @@ const sfx={
   land(i){[0,.075,.13,.165,.19].forEach((w,j)=>clack(w,.32/(j+1),2300-j*150));tone(180,.09,'sine',.22,.2);const f=NOTES[Math.min(i,NOTES.length-1)];tone(f,.2,'triangle',.08,.21)},
   done(){[784,988,1175,1568].forEach((f,i)=>tone(f,i===3?.6:.2,'triangle',.18,i*.1));tone(392,.7,'sine',.08,.3)}
 };
-function muteLabel(){document.querySelectorAll('[data-mute]').forEach(b=>{b.textContent=muted?'Âm thanh: tắt':'Âm thanh: bật';b.setAttribute('aria-pressed',String(!muted))})}
+function muteLabel(){document.querySelectorAll('[data-mute]').forEach(b=>{if(b.classList.contains('li')){b.innerHTML=`<b>Âm thanh khi quay</b><small>${muted?'Đang tắt':'Đang bật'}</small><span>${muted?'Tắt':'Bật'}</span>`}else b.textContent=muted?'Âm thanh: tắt':'Âm thanh: bật';b.setAttribute('aria-pressed',String(!muted))})}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-mute]'))return;muted=!muted;ls.set('comnha.mute',muted);muteLabel();if(!muted&&audio())sfx.land(4)});
 /* Quay ngẫu nhiên cả tuần: các ô món quay rồi dừng lần lượt */
 let spinning=false;
@@ -1064,7 +1128,7 @@ function progress(){const sl=slotList(),ks=keys();let f=0;for(const k of ks){con
 function render(){
   q('wlabel').innerHTML=`<small>${week===0?'Tuần này':week===1?'Tuần sau':week===-1?'Tuần trước':'Tuần'}</small>${wlabel()}`;
   q('today').hidden=week===0;
-  if(view==='buoc-1')renderStep1();else if(view==='buoc-2')renderStep2();else if(view==='buoc-3')renderStep3();else if(view==='tu-lanh')renderFridge();else renderDishes();
+  if(view==='buoc-1')renderStep1();else if(view==='buoc-2')renderStep2();else if(view==='buoc-3'||view==='di-cho')renderStep3();else if(view==='tu-lanh')renderFridge();else renderDishes();
   renderFoot();if(pk)renderPick();
 }
 function renderStep1(){
@@ -1074,7 +1138,7 @@ function renderStep1(){
   q('cdays').innerHTML=DN.map((n,i)=>`<button data-day="${i}" aria-pressed="${c.days.includes(i)}">${DS[i]}</button>`).join('');
   q('cmeals').innerHTML=['trua','toi'].map(m=>`<button data-meal="${m}" aria-pressed="${c.meals.includes(m)}">${SL[m]}</button>`).join('');
   q('smart').checked=c.smart;
-  q('hsum').textContent=[c.people+' người',c.avoid.length?'không ăn '+c.avoid.join(', '):'',c.extra&&!c.meals.includes('trua')?'nấu dư mang cơm trưa':'',(c.regions.length?REGIONS.filter(([k])=>c.regions.includes(k)).map(x=>x[1]).join(' + '):'chưa chọn miền'),c.chay?'ăn chay '+(c.chay==='ram'?'mùng 1, rằm':'tứ trai'):'',c.days.length===7?'cả tuần':c.days.map(i=>DS[i]).join(', '),c.meals.map(m=>m==='trua'?'bữa trưa':'bữa tối').join(' + '),c.smart?'ngày thường ưu tiên món nhanh':''].filter(Boolean).join(' · ');
+  void [c.people+' người',c.avoid.length?'không ăn '+c.avoid.join(', '):'',c.extra&&!c.meals.includes('trua')?'nấu dư mang cơm trưa':'',(c.regions.length?REGIONS.filter(([k])=>c.regions.includes(k)).map(x=>x[1]).join(' + '):'chưa chọn miền'),c.chay?'ăn chay '+(c.chay==='ram'?'mùng 1, rằm':'tứ trai'):'',c.days.length===7?'cả tuần':c.days.map(i=>DS[i]).join(', '),c.meals.map(m=>m==='trua'?'bữa trưa':'bữa tối').join(' + '),c.smart?'ngày thường ưu tiên món nhanh':''].filter(Boolean).join(' · ');
   const av=c.avoid,custom=av.filter(t=>!AVG[t]);
   q('cavoid').innerHTML=Object.keys(AVG).map(t=>`<button data-av="${esc(t)}" aria-pressed="${av.includes(t)}">${av.includes(t)?'✕ ':''}${esc(cap(t))}</button>`).join('')+custom.map(t=>`<button data-av="${esc(t)}" aria-pressed="true">✕ ${esc(t)}</button>`).join('');
   {const n=av.length?Object.values(dishes()).filter(d=>d.avoid).length:0;q('cavn').textContent=av.length?'Đã bỏ '+n+' món có '+av.join(', ')+' khỏi gợi ý.':'Bấm để bỏ món có nguyên liệu đó khỏi gợi ý.'}
@@ -1214,10 +1278,14 @@ function renderDishes(){
   const DN2=30,shown=dmore||qq?list:list.slice(0,DN2);
   q('dlist').innerHTML=shown.map(d=>`<div class="it${d.hidden?' off':''}"><div><b class="dn" data-dish="${d.id}" data-tap tabindex="0">${esc(d.n)}</b><small>${d.t==='man'&&d.p?esc(P[d.p])+' · ':''}${esc((d.g||[]).join(', '))}${d.q?' · nấu nhanh':''}${d.k?' · để được qua hôm sau':''}${d.fav?' · nhà mình thích':d.dis?' · ít nấu thôi':''}${isChay(d)&&d.t!=='trang'?' · chay':''}${d.avoid?' · nhà mình không ăn '+esc(d.avoid):d.hidden?' · đang ẩn':''}</small></div><div class="grp"><button class="fav" data-fav="${d.id}" aria-pressed="${!!d.fav}" aria-label="Nhà mình thích">♥</button><button class="fav dis" data-dis="${d.id}" aria-pressed="${!!d.dis}" aria-label="Ít nấu thôi">👎</button><button data-ed="${d.id}">Sửa</button>${d.custom&&!DEF[d.id]?`<button data-del="${d.id}">Xóa</button>`:`<button data-hide="${d.id}">${d.hidden?'Hiện':'Ẩn'}</button>`}</div></div>`).join('')+(shown.length<list.length?`<button class="ghost more" data-dmore style="grid-column:1/-1">Xem thêm ${list.length-shown.length} món ▾</button>`:'')||'<p class="note">Không có món nào.</p>';
 }
-function renderFoot(){
-  const[f,t]=progress(),c=cfg(),tot=Object.values(c.comp).reduce((a,b)=>a+b,0);
-  const F={'buoc-1':[null,'Tiếp: chọn món',`${tot} món/bữa · ${c.days.length} ngày`],'buoc-2':['buoc-1','Xem thực đơn',f<t?`Còn ${t-f} món trống`:'Đủ món rồi'],'buoc-3':['buoc-2','Sửa món',''],'mon-an':['back','Xong',''],'tu-lanh':['back','Xong',fridge().length+' thứ trong tủ']}[view];
-  q('back').hidden=!F[0];q('go').textContent=F[1];q('fmsg').textContent=F[2];
+function renderFoot(){ // thanh điều hướng: mục đang mở và số nhỏ trên biểu tượng
+  const cur=view==='mon-an'?'buoc-1':view;
+  document.querySelectorAll('#nav a').forEach(a=>a.dataset.v===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const[f,t]=progress(),buy=shopItems().filter(e=>!e.covered&&!ticked(e.id)).length,fr=fridge().length;
+  const nb=(id,n)=>{const e=q('nb-'+id);e.textContent=n>99?'99+':n||'';e.hidden=!n};
+  nb('buoc-2',f&&f<t?t-f:0);nb('di-cho',f?buy:0);nb('tu-lanh',fr);
+  const kn=q('khon');if(kn)kn.textContent=Object.keys(dishes()).length+' món · thêm, sửa, ẩn món';
+  const sn=q('syncn');if(sn)sn.textContent=acct?acct.email:code?'Đang đồng bộ bằng mã gia đình':'Chưa bật · đăng nhập Google để dùng chung';
 }
 function renderPick(){
   const ds=Object.values(dishes()),qq=norm(q('pq').value.trim()),used=weekUsed(pk.k,pk.s),t=stype(pk.s);
@@ -1246,15 +1314,16 @@ q('shr').onclick=e=>{if(e.target===q('shr'))return q('shr').close();const b=e.ta
 async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg)}catch(e){toast('Trình duyệt không cho sao chép.')}}
 
 /* ---------- điều hướng ---------- */
-const VIEWS=['buoc-1','buoc-2','buoc-3','mon-an','tu-lanh'];
+const VIEWS=['buoc-1','buoc-2','buoc-3','di-cho','mon-an','tu-lanh'];
 let prevView='buoc-1';
 function route(){
   const h=location.hash.slice(1);
   if(popFor!==null)hidePop();
   if(h!==view&&view!=='mon-an'&&view!=='tu-lanh')prevView=view;
-  view=VIEWS.includes(h)?h:(progress()[0]?'buoc-3':'buoc-1');
-  for(const v of VIEWS)q('v-'+v).hidden=v!==view;
-  document.querySelectorAll('#steps a').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'));
+  view=VIEWS.includes(h)?h:(progress()[0]?'buoc-3':'buoc-2');
+  const sec=view==='di-cho'?'buoc-3':view;for(const v of VIEWS)if(v!=='di-cho')q('v-'+v).hidden=v!==sec;
+  if(sec==='buoc-3')stab=view==='di-cho'?'shop':'menu';
+  document.body.dataset.view=view;
   render();scrollTo(0,0);
 }
 const go=v=>{location.hash=v};
@@ -1264,14 +1333,7 @@ addEventListener('hashchange',route);
 q('prev').onclick=()=>{week--;render()};
 q('next').onclick=()=>{week++;render()};
 q('today').onclick=()=>{week=0;render()};
-q('kho').onclick=()=>go('mon-an');
-q('go').onclick=()=>{
-  if(view==='buoc-1'){if(!slotList().length)return toast('Chọn ít nhất 1 món cho mỗi bữa nhé.');go('buoc-2')}
-  else if(view==='buoc-2')go('buoc-3');
-  else if(view==='buoc-3')go('buoc-2');
-  else go(prevView);
-};
-q('back').onclick=()=>{if(view==='mon-an'||view==='tu-lanh')go(prevView);else go(view==='buoc-3'?'buoc-2':'buoc-1')};
+
 q('comp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=cfg().comp,t=b.dataset.inc||b.dataset.dec;c[t]=Math.max(0,Math.min(4,c[t]+(b.dataset.inc?1:-1)));setCfg({comp:c})};
 q('cdays').onclick=e=>{const b=e.target.closest('[data-day]');if(!b)return;const i=+b.dataset.day,d=cfg().days;const n=d.includes(i)?d.filter(x=>x!==i):[...d,i].sort();if(!n.length)return toast('Cần ít nhất 1 ngày.');setCfg({days:n})};
 q('cmeals').onclick=e=>{const b=e.target.closest('[data-meal]');if(!b)return;const m=b.dataset.meal,d=cfg().meals;const n=d.includes(m)?d.filter(x=>x!==m):[...d,m];if(!n.length)return toast('Cần ít nhất 1 bữa.');setCfg({meals:n})};
@@ -1353,7 +1415,7 @@ function doPrint(mode){
 }
 q('printmenu').onclick=()=>doPrint('print-menu');
 q('printshop').onclick=()=>doPrint('print-shop');
-q('fridgebtn').onclick=()=>go('tu-lanh');
+q('syncli').onclick=()=>q('syncbtn').click();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 q('fform').onsubmit=e=>{e.preventDefault();const v=q('fin').value.trim();if(!v)return;addFridge(v.split(/[,;\n]/));q('fin').value=''};
 q('fquick').onclick=e=>{const b=e.target.closest('[data-fadd]');if(b)addFridge([b.dataset.fadd])};
@@ -1412,7 +1474,7 @@ function showPop(el){const id=el.dataset.dish,d=dishes()[id];if(!d)return;clearT
   if(code&&!rcache[rkey(d)]&&!rcache['!'+rkey(d)])loadRecipe(d)}
 function placePop(){const p=q('rpop'),el=popEl;if(p.hidden||!el||!el.isConnected)return;
   if(!hoverable){p.style.width='';p.style.left='';p.style.top='';return}
-  const r=el.getBoundingClientRect(),w=Math.min(400,innerWidth-24),bottom=innerHeight-q('foot').offsetHeight-12;p.style.width=w+'px';p.style.maxHeight=Math.max(240,bottom-12)+'px';const h=p.offsetHeight;
+  const r=el.getBoundingClientRect(),w=Math.min(400,innerWidth-24),bottom=Math.min(innerHeight,q('nav').getBoundingClientRect().top||innerHeight)-12;p.style.width=w+'px';p.style.maxHeight=Math.max(240,bottom-12)+'px';const h=p.offsetHeight;
   let x=Math.min(Math.max(12,r.left),innerWidth-w-12),y=r.bottom+8;if(y+h>bottom&&r.top-h-8>12)y=r.top-h-8;y=Math.max(12,Math.min(y,bottom-h));p.style.left=x+'px';p.style.top=y+'px'}
 function hidePop(){q('rpop').hidden=true;popFor=null}
 document.addEventListener('mouseover',e=>{if(!hoverable)return;const el=e.target.closest('[data-dish]');
