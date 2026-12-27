@@ -414,6 +414,32 @@ test("đi chợ: nút 🛒 mở cửa hàng tìm đúng món, không làm tick m
   await close();
 });
 
+test("hướng dẫn lần đầu: tự hiện trên máy mới, đi hết các bước, không hiện lại", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 400, height: 860 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.route("**/sw.js", (r) => r.fulfill({ status: 404 }));
+  await page.route("**/fonts.*/**", (r) => r.abort());
+  await page.addInitScript(() => localStorage.setItem("comnha.mute", "true"));
+  await page.goto(base);
+  await page.waitForSelector("#intro[open]");
+  assert.match(await page.textContent("#intitle"), /Chào mừng/);
+  for (let i = 0; i < 4; i++) await page.click('#inact [data-in="next"]');
+  assert.match(await page.textContent("#intitle"), /Dùng chung cả nhà/);
+  assert.ok(!(await page.isVisible("#inskip")), "bước cuối không còn nút Bỏ qua");
+  await page.click('#inact [data-in="setup"]');
+  assert.ok(!(await page.isVisible("#intro")));
+  assert.equal(await page.evaluate(() => location.hash), "#buoc-1");
+  await page.reload();
+  await page.waitForTimeout(800);
+  assert.ok(!(await page.isVisible("#intro")), "không hiện lại");
+  await page.click("#introli");
+  assert.ok(await page.isVisible("#intro"), "xem lại được từ Cài đặt");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 const FAKE_GSI = "window.google={accounts:{id:{initialize(o){window.__gsi=o},renderButton(el){const b=document.createElement('button');b.id='fakeg';b.textContent='Đăng nhập bằng Google';b.onclick=()=>window.__gsi.callback({credential:'h.p.s'});el.append(b)},disableAutoSelect(){}}}};";
 async function withAuth(page, linked) {
   const calls = [];

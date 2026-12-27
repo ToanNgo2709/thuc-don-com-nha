@@ -222,6 +222,17 @@ body[data-view=hom-nay] .appbar .week{display:none}
 #coffeeli{background:linear-gradient(135deg,#fff3e0,#ffe0b2);border-radius:16px;margin:6px 0;color:#4e2a00}#coffeeli b{font-size:17px}#coffeeli span{color:#8d4f1c;font-weight:700}
 body[data-view=hom-nay] .cfpill,body[data-view=hom-nay] .legal br{display:none!important}
 .cfpill{display:inline-block;margin:0 0 10px;padding:10px 22px;border-radius:999px;background:#8d4f1c;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:16px}
+dialog#intro{width:min(440px,94vw)}
+.inb{position:relative;padding:28px 24px 22px;text-align:center;display:grid;gap:10px;justify-items:center}
+.inskip{position:absolute;top:10px;right:10px}.inskip:focus:not(:focus-visible){outline:none;box-shadow:none;border-color:transparent}
+.inart{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;font-size:64px;background:radial-gradient(circle at 30% 30%,#e7f5d4,#c3e59a);margin-top:14px;animation:inpop .35s ease}
+.inart img{width:96px;height:96px;border-radius:24px}
+@keyframes inpop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.inart{animation:none}}
+.inb h3{margin:6px 0 0;font-size:22px}.inb p{margin:0;line-height:1.55;color:var(--md-on-surface-variant,#44483d);max-width:340px}
+.inb p b{color:var(--md-on-surface,#1a1c18)}
+.indots{display:flex;gap:6px;margin:6px 0}.indots i{width:8px;height:8px;border-radius:99px;background:rgb(0 0 0/.15);transition:width .2s}.indots i.on{width:22px;background:var(--md-primary)}
+.inact{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}.inact button{flex:1;min-width:130px}
 .cfb{padding:4px 16px 20px;display:grid;gap:12px;justify-items:center;text-align:center}
 .cfway{width:100%;max-width:320px;margin:0 auto;display:flex!important}.cfway button{flex:1}.cfway[hidden]{display:none!important}
 .cfamt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -607,6 +618,7 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   <div class="card links"><h3>Dữ liệu</h3>
     <button class="li" data-go="mon-an"><b>Kho món</b><small id="khon">Thêm, sửa, ẩn món</small><span>›</span></button>
     <button class="li" id="coffeeli" hidden><b>☕ Mời mình ly cà phê</b><small>Ủng hộ để app luôn miễn phí</small><span>›</span></button>
+    <button class="li" id="introli"><b>Xem lại hướng dẫn</b><small>Cách dùng Cơm nhà trong 5 bước</small><span>›</span></button>
     <button class="li" id="syncli"><b>Đồng bộ và tài khoản</b><small id="syncn"></small><span>›</span></button>
     <button class="li" data-mute></button>
   </div>
@@ -704,6 +716,16 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   <div class="db" style="border-top:1px solid var(--line)"><p><b>Sao lưu</b></p><p class="note">Tải toàn bộ món, thực đơn, tủ lạnh về máy thành một file. Khôi phục sẽ thay dữ liệu hiện tại bằng dữ liệu trong file.</p><div class="grp"><button id="bexp">Tải bản sao lưu</button><button id="bimp">Khôi phục từ file</button><input type="file" id="bfile" accept="application/json,.json" hidden></div></div>
 </dialog>
 
+<dialog id="intro" aria-labelledby="intitle">
+  <div class="inb">
+    <button id="inskip" class="ghost inskip">Bỏ qua</button>
+    <div class="inart" id="inart" aria-hidden="true"></div>
+    <h3 id="intitle"></h3>
+    <p id="intext"></p>
+    <div class="indots" id="indots"></div>
+    <div class="inact" id="inact"></div>
+  </div>
+</dialog>
 <dialog id="buy" aria-labelledby="buytitle">
   <div class="dh"><h3><span id="buytitle">Mua online</span><button id="buyclose" aria-label="Đóng">✕</button></h3></div>
   <div class="shl" id="buylist"></div>
@@ -1037,6 +1059,7 @@ const zmp=()=>window.zmpApi;
 const LS='comnha.v1',LQ='comnha.queue',LC='comnha.code';
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let code=ls.get(LC,''),queue=ls.get(LQ,[]),busy=false,lastSync=null,syncErr='';
+const FIRST=!ls.get(LS,null);
 {const j=ls.get(LS,null);if(j){S.dishes=j.dishes||{};S.meals=j.meals||{};S.settings=j.settings||{};S.shop=j.shop||{}}}
 function applyOp({c,i,d}){S[c]=S[c]||{};if(d===null)delete S[c][i];else S[c][i]=d}
 function saveLocal(){ls.set(LS,S)}
@@ -1580,6 +1603,30 @@ q('printmenu').onclick=()=>doPrint('print-menu');
 q('printshop').onclick=()=>doPrint('print-shop');
 q('syncli').onclick=()=>q('syncbtn').click();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+/* Hướng dẫn lần đầu: tự hiện khi máy chưa có dữ liệu, xem lại ở Cài đặt */
+const INTRO=[
+  ['logo','Chào mừng đến Cơm nhà!','Lên thực đơn cơm nhà cho <b>cả tuần chỉ với một lần bấm</b>, tự gom danh sách đi chợ, xem cách nấu từng món. Miễn phí, không quảng cáo.'],
+  ['⚙️','1. Cài đặt nhà mình','Vào <b>Cài đặt</b> chọn số người ăn, ngày nào nấu bữa trưa hay tối, món nhà không ăn và nhà mình ở miền nào. App sẽ gợi ý món hợp khẩu vị.'],
+  ['🎲','2. Quay thực đơn','Bấm <b>Quay ngẫu nhiên cả tuần</b> là có món cho cả tuần. Món nào chưa ưng thì bấm <b>↻</b> để đổi. Bấm vào <b>tên món</b> để xem nguyên liệu và cách nấu.'],
+  ['🛒','3. Đi chợ và tủ lạnh','Mục <b>Đi chợ</b> tự gom nguyên liệu cả tuần. Tích món đã mua là món đó vào <b>Tủ lạnh</b>. Bạn có thể <b>chụp ảnh tủ lạnh</b> để AI liệt kê đồ đang có.'],
+  ['👨‍👩‍👧','4. Dùng chung cả nhà','Bấm <b>nút tài khoản</b> ở góc trên để đăng nhập Google, vợ/chồng dùng chung một thực đơn trên nhiều máy. Thêm app ra <b>màn hình chính</b> để mở nhanh như app thật.']];
+let inStep=0;
+function renderIntro(){const[a,t,x]=INTRO[inStep],last=inStep===INTRO.length-1;
+  q('inart').innerHTML=a==='logo'?'<img src="icon.svg" alt="">':a;q('inart').style.animation='none';void q('inart').offsetWidth;q('inart').style.animation='';
+  q('intitle').textContent=t;q('intext').innerHTML=x;
+  q('indots').innerHTML=INTRO.map((_,i)=>`<i class="${i===inStep?'on':''}"></i>`).join('');
+  q('inskip').hidden=last;
+  q('inact').innerHTML=last?'<button data-in="setup">Thiết lập nhà mình</button><button class="pri" data-in="spin">Quay thực đơn luôn</button>'
+    :(inStep?'<button data-in="back">Quay lại</button>':'')+`<button class="pri" data-in="next">${inStep?'Tiếp':'Xem cách dùng'}</button>`}
+function openIntro(){inStep=0;renderIntro();q('intro').showModal()}
+function endIntro(){ls.set('comnha.intro',1);q('intro').close()}
+q('inskip').onclick=endIntro;
+q('intro').addEventListener('cancel',()=>ls.set('comnha.intro',1));
+q('inact').onclick=e=>{const b=e.target.closest('[data-in]');if(!b)return;const a=b.dataset.in;
+  if(a==='next'){inStep++;renderIntro()}else if(a==='back'){inStep--;renderIntro()}
+  else{endIntro();if(a==='setup')go('buoc-1');else spin()}};
+{let x0=null;q('intro').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});q('intro').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<50)return;if(dx<0&&inStep<INTRO.length-1)inStep++;else if(dx>0&&inStep>0)inStep--;else return;renderIntro()},{passive:true})}
+q('introli').onclick=openIntro;
 /* Mua online: mở trang tìm kiếm của cửa hàng. Có link tiếp thị liên kết (affiliate) thì điền mẫu vào AFF.wrap,
    {url} là địa chỉ cửa hàng đã mã hóa, ví dụ mẫu deep link của AccessTrade/Shopee Affiliate. */
 const AFF={wrap:''};
@@ -1738,6 +1785,7 @@ q('cktm').onclick=e=>{if(e.target.closest('[data-tmx]')){clearInterval(tmr?.iv);
 window.comnha={get S(){return S},get code(){return code},get acct(){return acct},keys:()=>keys(),mealOf,dishes,chayDay,isChay,lunarOf}; // cho bài kiểm tra tự động // cho bài kiểm tra tự động
 {const m=new URLSearchParams(location.search).get('ma');if(m){history.replaceState(null,'',location.pathname+location.hash);if(m!==code)join(m)}}
 syncType();muteLabel();route();showStatus();pull();
+if(FIRST&&!ls.get('comnha.intro',0)&&!new URLSearchParams(location.search).get('ma'))setTimeout(openIntro,400);
 }
 </script>
 <script>if(!window.COMNHA_ZALO&&'serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
