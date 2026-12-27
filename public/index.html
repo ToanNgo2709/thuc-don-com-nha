@@ -221,6 +221,8 @@ body[data-view=hom-nay] .appbar .week{display:none}
 #impcam{justify-self:start}
 .impc[aria-busy=true]{opacity:.7;pointer-events:none}
 .rpsrc{word-break:break-all}
+.shopcost .hbar{margin:8px 0 6px}.hbar.over i{background:var(--man)}
+.shopcost .budb{justify-self:start;margin-top:8px}
 .shopcost b{font-size:16px}.shopcost small{opacity:.85}
 .instc{display:flex;align-items:center;gap:12px;margin:16px 0 0;padding:14px 12px 14px 14px;border-radius:20px;background:var(--md-primary-container,#c2f0a0);color:var(--md-on-primary-container,#0d2000)}
 .instc img{border-radius:12px;flex:none}.instc div{flex:1;min-width:0}.instc b{display:block}.instc small{display:block;opacity:.85;line-height:1.35}
@@ -632,6 +634,9 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   <div class="card"><h3>Nhà mình không ăn</h3><div class="chips" id="cavoid"></div>
     <form id="avf" class="fadd" style="margin-top:10px"><input id="avin" autocomplete="off" maxlength="30" placeholder="Nguyên liệu khác, VD: khổ qua, nấm, sả" aria-label="Nguyên liệu nhà mình không ăn"><button>Thêm</button></form>
     <p class="note" id="cavn"></p></div>
+  <div class="card" id="budcard"><h3>Ngân sách đi chợ mỗi tuần</h3><div class="chips" id="cbud"></div>
+    <form id="budf" class="fadd" style="margin-top:10px"><input id="budin" autocomplete="off" maxlength="15" placeholder="Số khác, VD: 850k hoặc 1,2 triệu" aria-label="Ngân sách đi chợ mỗi tuần"><button>Đặt</button></form>
+    <p class="note" id="cbudn"></p></div>
   <div class="card"><h3>Nhà mình ở miền nào?</h3><div class="chips" id="creg"></div><p class="note" id="cregn"></p></div>
   <div class="card"><h3>Ăn chay theo lịch âm</h3><div class="chips" id="cchay"></div><p class="note" id="cchayn"></p></div>
   <div class="card links"><h3>Dữ liệu</h3>
@@ -660,6 +665,7 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   <div class="spincard hero"><div><b>Lên thực đơn tuần này</b><small>Bấm một nút là có món cho cả tuần. Món nào chưa ưng thì bấm ↻ để đổi.</small></div><button data-spin class="pri spinbtn">Quay ngẫu nhiên cả tuần</button><button class="ghost mute" data-go="tu-lanh" id="fridgehint">Tủ lạnh còn đồ? Nhập vào để ưu tiên</button></div>
   <div class="tools"><span class="prog" id="prog"></span><button id="fill">Gợi ý ô trống</button><button id="clear" class="ghost">Xóa hết</button></div>
   <div class="bar"><i id="pbar"></i></div>
+  <p class="note" id="budn" style="margin:-8px 0 14px" hidden></p>
   <div class="days" id="days"></div>
   <div class="nextc"><button class="pri" data-go="buoc-3">Xem thực đơn ›</button></div>
 </section>
@@ -1161,7 +1167,8 @@ function rule(k,t){if(!cfg().smart)return null;const[dk,s]=k.split('_');if(s!=='
 function choose(pool,r,bonus){if(r){const g=pool.filter(d=>(!r.q||d.q)&&(!r.k||d.k));if(g.length)pool=g}const w=pool.map(d=>(bonus?bonus(d):1)*(d.fav?3:d.dis?.15:1)*(r&&r.q&&!d.q?r.x:1)*(r&&r.k&&!d.k?r.x:1));let x=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){x-=w[i];if(x<0)return pool[i]}return pool[pool.length-1]}
 function setMeal(k,m){const s={};for(const[a,b]of Object.entries(m||{}))if(b)s[a]=b;const cur=S.meals[k];if(JSON.stringify(cur?mealOf(k):{})===JSON.stringify(s))return;put('meals',k,Object.keys(s).length?{s}:null)}
 function weekUsed(skipK,skipS){const u=new Set(),sl=slotList();for(const k of keys()){const m=mealOf(k);for(const s of sl)if(m[s]&&!(k===skipK&&s===skipS))u.add(m[s])}return u}
-function plan(all){
+/* bias > 0: ưu tiên món rẻ; món chưa rõ giá coi như giá trung bình */
+function plan(all,bias=0){
   const ds=dishes(),act=Object.values(ds).filter(d=>!d.hidden),sl=slotList(),ks=keys();
   const prev={},res={};ks.forEach(k=>prev[k]=mealOf(k));
   const used=all?new Set():weekUsed();
@@ -1172,7 +1179,9 @@ function plan(all){
   for(const[k,m]of Object.entries(S.meals)){const dk=k.slice(0,10);if(dk>=ws||!m)continue;const cur=m.s&&typeof m.s==='object'?Object.values(m.s):[m.main,m.side];for(const id of cur)if(id&&(!last[id]||last[id]<dk))last[id]=dk}
   // món vừa ăn tuần trước ít được chọn lại, món lâu chưa ăn được ưu tiên hơn
   const rec=d=>{const l=last[d.id];if(!l)return 1.2;const gap=(new Date(ws+'T12:00')-new Date(l+'T12:00'))/864e5;return gap<=7?.12:gap<=14?.45:1};
-  const bonus=d=>rec(d)*(fr.length?1+40*hits(d).length:1);
+  const cheap={};
+  if(bias)for(const t of new Set(sl.map(stype))){const L=act.filter(d=>fits(d,t)).map(d=>[d.id,dishCost(d)]),C=L.filter(x=>x[1]>0),avg=C.reduce((a,x)=>a+x[1],0)/(C.length||1)||1;for(const[id,c]of L)cheap[id]=Math.exp(-bias*(c>0?c/avg:1))}
+  const bonus=d=>rec(d)*(fr.length?1+40*hits(d).length:1)*(cheap[d.id]??1);
   for(const k of ks){
     const cur=all?{}:{...mealOf(k)},ps=new Set(),veg=!!chayDay(k.slice(0,10));
     for(const s of sl){
@@ -1193,11 +1202,18 @@ function plan(all){
   }
   return{res,prev,n,fu};
 }
+/* có ngân sách: quay thử nhiều lần, càng về sau càng nghiêng về món rẻ; không lần nào vừa thì lấy lần rẻ nhất */
+function planBudget(all){
+  const b=budget();if(!b)return plan(all);
+  let best=null;
+  for(const bias of[0,0,.5,.5,1,1,1.5,1.5,2,2,3,3,4,4,5,5]){const p=plan(all,bias);p.cost=weekCost(p.res).tot;if(!best||p.cost<best.cost)best=p;if(!p.n||p.cost<=b)return p}
+  return best}
+const budMsg=cost=>{const b=budget();return !b||!cost?'':cost<=b?' Đi chợ ~'+money(cost)+', trong ngân sách '+money(b)+'.':' Đi chợ ~'+money(cost)+', vẫn vượt ngân sách '+money(cost-b)+'.'};
 function fill(all){
-  const{res,prev,n}=plan(all);
+  const{res,prev,n,cost}=planBudget(all);
   if(!n){toast(all?'Kho món đang trống, thêm món trước nhé.':'Đã chọn đủ món rồi.');return}
   for(const k in res)setMeal(k,res[k]);
-  undoData=prev;toast('Đã gợi ý '+n+' món.',true);
+  undoData=prev;toast('Đã gợi ý '+n+' món.'+budMsg(cost),true);
 }
 /* Âm thanh tạo bằng Web Audio (không cần file) */
 let actx=null,muted=ls.get('comnha.mute',false);
@@ -1249,7 +1265,7 @@ let spinning=false;
 async function spin(){
   if(spinning)return;
   if(!slotList().length){toast('Chọn số món mỗi bữa ở bước 1 trước nhé.');return go('buoc-1')}
-  const{res,prev,n,fu}=plan(true);
+  const{res,prev,n,fu,cost}=planBudget(true);
   if(!n){toast('Kho món đang trống, thêm món trước nhé.');return}
   if(audio())loud(true);spinning=true;document.body.classList.add('spinning');
   if(view!=='buoc-2'){go('buoc-2');await new Promise(r=>setTimeout(r,60))}
@@ -1270,7 +1286,7 @@ async function spin(){
   }
   spinning=false;document.body.classList.remove('spinning');
   for(const k in res)setMeal(k,res[k]);
-  sfx.done();setTimeout(()=>{if(!spinning)loud(false)},1500);undoData=prev;toast(fu?'Xong! Có '+fu+' món dùng đồ trong tủ lạnh.':'Xong! Thực đơn cả tuần đã có.',true);
+  sfx.done();setTimeout(()=>{if(!spinning)loud(false)},1500);undoData=prev;toast((fu?'Xong! Có '+fu+' món dùng đồ trong tủ lạnh.':'Xong! Thực đơn cả tuần đã có.')+budMsg(cost),true);
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-spin]'))spin()});
 function reroll(k,s){
@@ -1280,7 +1296,9 @@ function reroll(k,s){
   if(!p.length)p=Object.values(ds).filter(d=>!d.hidden&&fits(d,t)&&d.id!==cur[s]&&vf(d));
   if(!p.length)p=Object.values(ds).filter(d=>!d.hidden&&fits(d,t)&&d.id!==cur[s]);
   if(!p.length)return;
-  undoData={[k]:{...cur}};cur[s]=choose(p,rule(k,t)).id;setMeal(k,cur);
+  /* có ngân sách: ít chọn món làm cả tuần vượt mức */
+  const b=budget(),x=mult(k),room=b?b-weekCost().tot+(ds[cur[s]]?dishCost(ds[cur[s]])*x:0):0;
+  undoData={[k]:{...cur}};cur[s]=choose(p,rule(k,t),b?d=>dishCost(d)*x>room?.05:1:null).id;setMeal(k,cur);
 }
 function doUndo(){if(undoCook){const m=S.meals[undoCook];if(m)put('meals',undoCook,{...m,done:false});undoCook=null}if(undoFridge){setFridge(undoFridge);undoFridge=null;hideToast();return}if(!undoData)return;for(const[k,v]of Object.entries(undoData))setMeal(k,v);undoData=null;hideToast()}
 
@@ -1304,6 +1322,9 @@ function renderStep1(){
   const av=c.avoid,custom=av.filter(t=>!AVG[t]);
   q('cavoid').innerHTML=Object.keys(AVG).map(t=>`<button data-av="${esc(t)}" aria-pressed="${av.includes(t)}">${av.includes(t)?'✕ ':''}${esc(cap(t))}</button>`).join('')+custom.map(t=>`<button data-av="${esc(t)}" aria-pressed="true">✕ ${esc(t)}</button>`).join('');
   {const n=av.length?Object.values(dishes()).filter(d=>d.avoid).length:0;q('cavn').textContent=av.length?'Đã bỏ '+n+' món có '+av.join(', ')+' khỏi gợi ý.':'Bấm để bỏ món có nguyên liệu đó khỏi gợi ý.'}
+  {const b=budget(),L=[0,500000,700000,1000000,1500000];if(b&&!L.includes(b))L.push(b);
+   q('cbud').innerHTML=L.map(v=>`<button data-bud="${v}" aria-pressed="${b===v}">${v?money(v):'Không đặt'}</button>`).join('');
+   const t=b?weekCost().tot:0;q('cbudn').textContent=b?'Khi quay, app ưu tiên món rẻ hơn nếu cả tuần vượt mức này.'+(t?' Tuần '+wlabel()+' ước tính ~'+vnd(t)+', '+budState(t,b)+'.':''):'Đặt mức tiền chợ mỗi tuần, app sẽ quay món sao cho vừa túi tiền.'}
   q('creg').innerHTML=REGIONS.map(([k,l])=>`<button data-reg="${k}" aria-pressed="${c.regions.includes(k)}">${c.regions.includes(k)?'✓ ':''}${l}</button>`).join('');
   {const hid=regHidden(c.regions).map(id=>DEF[id].n.toLowerCase()),L=REGIONS.filter(([k])=>c.regions.includes(k)).map(x=>x[1].toLowerCase());
    q('cregn').textContent=!c.regions.length?'Chọn một hoặc nhiều miền để app gợi ý món và gọi tên món quen thuộc với nhà mình.':[hid.length?'Đã ẩn món ít gặp ở '+L.join(' và ')+': '+hid.join(', ')+'.':'',c.region==='nam'?'Gọi tên món theo miền Nam.':'',c.regions.length>1?'Chọn nhiều miền thì chỉ ẩn món mà cả các miền đó đều ít ăn.':''].filter(Boolean).join(' ')||'AI gợi ý món theo khẩu vị '+L.join(' và ')+'.'}
@@ -1316,6 +1337,7 @@ function renderStep2(){
   const ds=dishes(),c=cfg(),sl=slotList(),today=ymd(new Date());
   const[f,t]=progress();
   q('prog').textContent=`Đã chọn ${f}/${t} món`;q('pbar').style.width=(t?f/t*100:0)+'%';
+  {const b=budget(),tot=b&&f?weekCost().tot:0;q('budn').hidden=!tot;q('budn').textContent=tot?'💰 Tiền chợ ~'+vnd(tot)+' / '+vnd(b)+', '+budState(tot,b)+'.':''}
   if(!sl.length){q('days').innerHTML='<div class="empty-state">Chưa có món nào cho mỗi bữa. Quay lại bước 1 để chọn số món.</div>';return}
   q('days').innerHTML=days().map(({d,i})=>{
     const dk=ymd(d),cd=chayDay(dk);
@@ -1411,9 +1433,10 @@ function addFridge(arr){const items=fridge(),known=knownNames();let n=0;for(cons
 /* số suất cho một bữa: số người, gấp đôi nếu nấu dư mang cơm trưa hôm sau */
 const leftover=k=>{const c=cfg(),[dk,m]=k.split('_'),i=(new Date(dk+'T12:00').getDay()+6)%7;return c.extra&&m==='toi'&&!c.meals.includes('trua')&&(i<4||i===6)&&!chayDay(nextDk(dk))};
 const mult=k=>cfg().people*(leftover(k)?2:1);
-function shopItems(){
+/* res: thực đơn đang thử (chưa lưu); bỏ trống thì tính theo thực đơn đã lưu */
+function shopItems(res){
   const ds=dishes(),m={},sl=slotList();
-  for(const k of keys()){if(S.meals[k]?.done)continue;const cur=mealOf(k),x=mult(k);for(const s of sl){const d=ds[cur[s]];if(!d)continue;for(const g of d.g||[]){const p=parseIng(g);if(!p.n)continue;const id=p.n+'|'+p.u,e=m[id]=m[id]||{id,n:p.n,u:p.u,q:0,has:false,ds:new Set(),ts:new Set()};if(p.q!=null){e.q+=p.q*x;e.has=true}e.ds.add(d.n);e.ts.add(d.t)}}}
+  for(const k of keys()){const old=mealOf(k),cur=res?res[k]||{}:old,x=mult(k);if(S.meals[k]?.done&&sl.every(s=>(cur[s]||'')===(old[s]||'')))continue;for(const s of sl){const d=ds[cur[s]];if(!d)continue;for(const g of d.g||[]){const p=parseIng(g);if(!p.n)continue;const id=p.n+'|'+p.u,e=m[id]=m[id]||{id,n:p.n,u:p.u,q:0,has:false,ds:new Set(),ts:new Set()};if(p.q!=null){e.q+=p.q*x;e.has=true}e.ds.add(d.n);e.ts.add(d.t)}}}
   const it=Object.values(m).sort((a,b)=>a.n.localeCompare(b.n,'vi'));
   const fr=fridge().map(f=>({...f,left:f.q}));
   /* đồ vừa tick mua đã tự vào tủ: tính như lúc chưa mua, để món đó vẫn nằm trong danh sách (đã tick) */
@@ -1438,18 +1461,36 @@ const costOf=(n,u,qq)=>{if(qq==null)return null;const p=priceOf(n,u);return p?(b
 const money=x=>x>=1e6?(x/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr':Math.max(1,Math.round(x/1000))+'k';
 const vnd=x=>(Math.round(x/1000)*1000).toLocaleString('vi-VN')+'đ';
 function mealCost(k){const ds=dishes(),cur=mealOf(k),x=mult(k);let t=0;for(const s of slotList()){const d=ds[cur[s]];if(!d)continue;for(const g of d.g||[]){const p=parseIng(g),c=costOf(p.n,p.u,p.q==null?null:p.q*x);if(c)t+=c}}return t}
+const dishCost=d=>(d.g||[]).reduce((t,g)=>{const p=parseIng(g);return t+(costOf(p.n,p.u,p.q)||0)},0);
+/* ---------- ngân sách tuần: S.settings.budget = {w: đồng} ---------- */
+const budget=()=>{const w=S.settings.budget?.w;return typeof w==='number'&&w>0?w:0};
+const setBudget=w=>put('settings','budget',w>0?{w}:null);
+/* "700", "700k", "700.000", "1,2 triệu", "1tr2" → đồng; không hiểu thì 0 */
+function parseMoney(x){const t=lc(x).replace(/\s|đồng|vnđ|vnd|đ$/g,'');let m;
+  if(m=t.match(/^(\d+)(?:triệu|tr)(\d)$/))return(+m[1]+m[2]/10)*1e6;
+  if(m=t.match(/^(\d+(?:[.,]\d{1,2})?)(?:triệu|tr|m)$/))return Math.round(parseFloat(m[1].replace(',','.'))*1e6);
+  if(m=t.match(/^(\d+)(?:k|nghìn|ngàn)$/))return m[1]*1000;
+  if(/^\d+$|^\d{1,3}([.,]\d{3})+$/.test(t)){const v=+t.replace(/[.,]/g,'');return v<10000?v*1000:v}
+  return 0}
+/* Tiền chợ cả tuần = đã mua + còn phải mua. Tiền đã mua lưu trong dấu tích (c), nên nấu xong bữa rồi vẫn còn tính */
+function weekCost(res,it=shopItems(res)){const w=ymd(weekDays()[0])+'_';let got=0,left=0,miss=0;
+  for(const[k,v]of Object.entries(S.shop||{}))if(k.startsWith(w)&&v&&v.c>0)got+=v.c;
+  for(const e of it){if(e.covered)continue;const t=S.shop?.[tickId(e.id)];if(t&&t.c>0)continue;const c=e.has?costOf(e.n,e.u,e.need):null;if(c==null)miss++;else if(t)got+=c;else left+=c}
+  return{got,left,tot:got+left,miss}}
+const budState=(tot,b)=>tot<=b?'còn dư ~'+vnd(b-tot):'vượt ~'+vnd(tot-b);
 function editPrice(n,u){const p=priceOf(n,u),per=bulk(u)?(u==='ml'?'1 lít':'1 kg'):(u?'1 '+u:'1 phần');
   const a=prompt('Giá '+n+' cho '+per+' (đồng). Để trống để dùng giá tham khảo:',p?String(p.v):'');if(a===null)return;
   const v=parseInt(a.replace(/[^0-9]/g,''),10),all={...prices()},k=n+'|'+u;
-  if(a.trim()===''||!(v>0))delete all[k];else all[k]=v;put('settings','prices',{p:all});toast(a.trim()===''?'Đã dùng lại giá tham khảo.':'Đã lưu giá '+n+'.')}
+  if(a.trim()===''||!(v>0))delete all[k];else all[k]=v;put('settings','prices',{p:all});
+  {const id=tickId(k),t=S.shop?.[id],e=t&&shopItems().find(x=>x.id===k),c=e&&e.has?costOf(n,u,e.need):null;if(c)put('shop',id,{...t,c})}
+  toast(a.trim()===''?'Đã dùng lại giá tham khảo.':'Đã lưu giá '+n+'.')}
 function shopNote(){const c=cfg(),lo=keys().some(leftover);return 'Tuần '+wlabel()+' · tính cho '+c.people+' người'+(lo?', đã gồm phần nấu dư mang cơm trưa':'')+'. Lượng ước tính, đã làm tròn lên.'}
 function priceBtn(e){const c=e.has?costOf(e.n,e.u,e.need):null;return `<button type="button" class="prb noprint" data-pr="${esc(e.n)}" data-pu="${esc(e.u)}" title="Sửa giá ${esc(e.n)}">${c?'~'+money(c):'+ giá'}</button>`}
 function renderShop(){
   const it=shopItems();
   q('shopnote').textContent=it.length?shopNote():'';
-  {const buy=it.filter(e=>!e.covered&&e.has);let tot=0,got=0,miss=0;for(const e of buy){const c=costOf(e.n,e.u,e.need);if(c==null){miss++;continue}tot+=c;if(ticked(e.id))got+=c}
-   miss+=it.filter(e=>!e.covered&&!e.has).length;
-   q('shopcost').innerHTML=tot?`<b>💰 Ước tính tiền chợ: ~${vnd(tot)}</b><small>${got?'Đã mua ~'+vnd(got)+' · còn ~'+vnd(tot-got)+'. ':''}Giá tham khảo${miss?', '+miss+' thứ chưa có giá':''}. Bấm vào giá để sửa theo giá nhà mình mua.</small>`:'';q('shopcost').hidden=!tot}
+  {const{got,tot,miss}=weekCost(null,it),b=budget();
+   q('shopcost').innerHTML=tot?`<b>💰 Ước tính tiền chợ: ~${vnd(tot)}</b>${b?`<div class="hbar${tot>b?' over':''}"><i style="width:${Math.min(100,Math.round(tot/b*100))}%"></i></div><small id="shopbud">Ngân sách ${vnd(b)}, ${budState(tot,b)}.</small>`:''}<small>${got?'Đã mua ~'+vnd(got)+' · còn ~'+vnd(tot-got)+'. ':''}Giá tham khảo${miss?', '+miss+' thứ chưa có giá':''}. Bấm vào giá để sửa theo giá nhà mình mua.</small><button type="button" class="budb noprint" data-budget>${b?'Sửa ngân sách':'Đặt ngân sách tuần'}</button>`:'';q('shopcost').hidden=!tot}
   const row=e=>`<label><input type="checkbox" data-sh="${esc(e.id)}"${ticked(e.id)||e.covered?' checked':''}${e.covered?' disabled':''}><span><span class="iname">${esc(e.n)}</span>${e.covered?'<b class="qty">có sẵn</b>':e.has?`<b class="qty">${esc(fmtQ(e.need,e.u))}</b>`:''}<small>${esc([...e.ds].join(', '))}${typeof e.have==='number'&&!e.covered?` · <span class="have">tủ lạnh có ${esc(fmtN(e.have,e.u))}</span>`:''}</small></span>${e.covered?'':priceBtn(e)}${e.covered?'':`<button type="button" class="buyb noprint" data-buy="${esc(e.n)}" aria-label="Mua ${esc(e.n)} online" title="Mua online">🛒</button>`}</label>`;
   const buy=it.filter(e=>!e.covered),got=it.filter(e=>e.covered);
   q('stab').children[1].textContent='Đi chợ'+(buy.length?' ('+buy.length+' thứ)':'');
@@ -1641,8 +1682,11 @@ q('dlist').onclick=e=>{if(e.target.closest('[data-dmore]')){dmore=true;renderDis
 };
 q('shop').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(b){e.preventDefault();openBuy(b.dataset.buy);return}const p=e.target.closest('[data-pr]');if(p){e.preventDefault();editPrice(p.dataset.pr,p.dataset.pu)}});
 q('shop').onchange=e=>{const c=e.target.closest('[data-sh]');if(!c)return;const id=tickId(c.dataset.sh);
-  if(c.checked){const it=shopItems().find(x=>x.id===c.dataset.sh);const f=it&&!it.covered?buyToFridge(it):null;put('shop',id,f?{v:1,f}:{v:1});if(f)toast('Đã cho '+f.n+(f.q!=null?' '+fmtN(f.q,f.u):'')+' vào tủ lạnh.')}
+  if(c.checked){const it=shopItems().find(x=>x.id===c.dataset.sh);const cost=it&&!it.covered&&it.has?costOf(it.n,it.u,it.need):null,f=it&&!it.covered?buyToFridge(it):null;put('shop',id,{v:1,...(f?{f}:{}),...(cost?{c:cost}:{})});if(f)toast('Đã cho '+f.n+(f.q!=null?' '+fmtN(f.q,f.u):'')+' vào tủ lạnh.')}
   else{const old=(S.shop||{})[id];if(old&&old.f)unbuy(old.f);put('shop',id,null)}};
+q('cbud').onclick=e=>{const b=e.target.closest('[data-bud]');if(b)setBudget(+b.dataset.bud)};
+q('budf').onsubmit=e=>{e.preventDefault();const v=parseMoney(q('budin').value);if(v<50000||v>1e8)return toast('Nhập số tiền như 850k hoặc 1,2 triệu nhé.');q('budin').value='';setBudget(v);toast('Đã đặt ngân sách '+vnd(v)+' mỗi tuần.')};
+q('shopcost').onclick=e=>{if(e.target.closest('[data-budget]')){go('buoc-1');setTimeout(()=>q('budcard').scrollIntoView({block:'center'}),80)}};
 q('clrshop').onclick=()=>{const w=ymd(weekDays()[0])+'_';for(const i of Object.keys(S.shop||{}))if(i.startsWith(w))put('shop',i,null)};
 function doPrint(mode){
   if(!progress()[0])return toast('Chưa có món nào để in.');

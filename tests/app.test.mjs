@@ -389,6 +389,49 @@ test("đi chợ: ước tính tiền chợ, sửa giá theo nhà mình", async (
   await close();
 });
 
+test("ngân sách tuần: quay vừa mức đặt, chi tiêu còn nguyên sau khi nấu", async () => {
+  const shared = { dishes: {}, meals: {}, settings: { main: MAIN }, shop: {} };
+  const { page, errors, close } = await open(shared, { server: shared });
+  const cost = async () => { await page.evaluate(() => { location.hash = "di-cho"; }); await page.waitForTimeout(200); return +(await page.textContent("#shopcost b")).replace(/[^0-9]/g, ""); };
+  for (const [txt, want] of [["abc", undefined], ["1tr2", 1200000], ["1,5 triệu", 1500000], ["850.000", 850000], ["700", 700000]]) {
+    await page.fill("#budin", txt);
+    await page.click("#budf button");
+    await page.waitForTimeout(100);
+    assert.equal(shared.settings.budget?.w, want, txt);
+  }
+  // mức quá thấp vẫn ra đủ món và báo vượt; lấy mức cao hơn giá rẻ nhất đó thì phải quay vừa
+  await page.click('#cbud [data-bud="0"]');
+  const free = [];
+  for (let i = 0; i < 3; i++) { await spin(page); free.push(await cost()); }
+  const avg = free.reduce((a, b) => a + b) / free.length, goal = Math.round((avg * 0.75) / 1000) * 1000;
+  await page.evaluate(() => { location.hash = "buoc-1"; });
+  await page.fill("#budin", String(goal));
+  await page.click("#budf button");
+  for (let i = 0; i < 3; i++) {
+    const week = await spin(page);
+    for (const meal of week) assert.equal(meal.filter(Boolean).length, 3);
+    const c = await cost();
+    assert.ok(c <= goal, `${c} phải trong ngân sách ${goal} (không đặt: ${avg})`);
+    assert.match(await page.textContent("#shopbud"), /còn dư/);
+  }
+  // mua hết rồi nấu hết: tiền đã chi không bị tụt
+  const before = await cost();
+  for (;;) { const b = page.locator("#shop input:not(:checked):not(:disabled)").first(); if (!(await b.count())) break; await b.click(); }
+  assert.equal(await cost(), before);
+  await page.evaluate(() => { location.hash = "buoc-3"; });
+  await page.click('#stab [data-st="menu"]').catch(() => {});
+  for (;;) { const b = page.locator('#menu [data-cook][aria-pressed="false"]').first(); if (!(await b.count())) break; await b.click(); }
+  assert.equal(await cost(), before, "nấu xong vẫn tính tiền đã mua");
+  // mức không thể đạt
+  await page.evaluate(() => { location.hash = "buoc-1"; });
+  await page.fill("#budin", "50k");
+  await page.click("#budf button");
+  await cost();
+  assert.match(await page.textContent("#shopbud"), /vượt/);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
 test("kho món: dán link công thức, AI điền sẵn form, món lưu kèm cách nấu gốc", async () => {
   const shared = { dishes: {}, meals: {}, settings: { main: MAIN }, shop: {} };
   const { page, errors, close } = await open(shared, { server: shared, hash: "mon-an" });

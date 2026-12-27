@@ -6,6 +6,7 @@ Web app lên thực đơn bữa cơm gia đình theo tuần: mỗi bữa 1 món 
 - Tối Thứ Hai–Thứ Sáu ưu tiên món nấu nhanh; tối Chủ Nhật–Thứ Năm ưu tiên món để được qua hôm sau (hâm lại làm cơm trưa).
 - Kho món ăn có sẵn ~50 món, thêm/sửa/ẩn/yêu thích được.
 - Danh sách đi chợ gom từ nguyên liệu trong tuần.
+- Ngân sách đi chợ mỗi tuần: quay món ưu tiên vừa mức đã đặt, theo dõi đã mua bao nhiêu.
 - Đồng bộ giữa các máy bằng "mã gia đình", đăng nhập Google để khỏi nhớ mã.
 - AI (Gemini) gợi ý món và soạn cách nấu.
 
