@@ -223,6 +223,7 @@ body[data-view=hom-nay] .appbar .week{display:none}
 body[data-view=hom-nay] .cfpill,body[data-view=hom-nay] .legal br{display:none!important}
 .cfpill{display:inline-block;margin:0 0 10px;padding:10px 22px;border-radius:999px;background:#8d4f1c;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:16px}
 .cfb{padding:4px 16px 20px;display:grid;gap:12px;justify-items:center;text-align:center}
+.cfway{width:100%;max-width:320px;margin:0 auto;display:flex!important}.cfway button{flex:1}.cfway[hidden]{display:none!important}
 .cfamt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .cfamt button{min-width:64px;border-radius:999px}.cfamt button.on{background:var(--md-secondary-container);border-color:transparent;font-weight:600}
 #cfqr{width:260px;height:260px;border-radius:16px;background:#fff;padding:8px;box-shadow:var(--e1,0 1px 3px rgb(0 0 0/.2))}
@@ -712,10 +713,11 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   <div class="dh"><h3><span id="cftitle">☕ Mời mình ly cà phê</span><button id="cfclose" aria-label="Đóng">✕</button></h3></div>
   <div class="cfb">
     <p class="note">Cơm nhà miễn phí và không có quảng cáo. Nếu app giúp ích cho nhà bạn, mời mình ly cà phê nhé. Cảm ơn bạn nhiều!</p>
+    <div class="seg cfway" id="cfway"><button data-way="bank" aria-pressed="true">Ngân hàng</button><button data-way="momo" aria-pressed="false">MoMo</button></div>
     <div class="cfamt" id="cfamt"><button data-amt="20000">20k</button><button data-amt="50000" class="on">50k</button><button data-amt="100000">100k</button><button data-amt="0">Tùy bạn</button></div>
     <img id="cfqr" alt="Mã QR chuyển khoản" width="260" height="260">
-    <p class="note cfhint">Mở app ngân hàng hoặc MoMo, chọn quét mã QR.</p>
-    <div class="cfacc"><div><small id="cfbank"></small><b id="cfno"></b><small id="cfname"></small></div><button id="cfcopy" class="ghost">Sao chép số TK</button></div>
+    <p class="note cfhint" id="cfhint">Mở app ngân hàng hoặc MoMo, chọn quét mã QR.</p>
+    <div class="cfacc" id="cfacc"><div><small id="cfbank"></small><b id="cfno"></b><small id="cfname"></small></div><button id="cfcopy" class="ghost">Sao chép số TK</button></div>
   </div>
 </dialog>
 <dialog id="scan" aria-labelledby="sctitle">
@@ -1592,14 +1594,18 @@ function openBuy(n){q('buytitle').textContent='Mua '+n;
 q('buyclose').onclick=()=>q('buy').close();
 q('buy').onclick=e=>{if(e.target===q('buy'))return q('buy').close();if(e.target.closest('a[data-shop]'))setTimeout(()=>q('buy').close(),300)};
 /* Mời cà phê: QR chuyển khoản VietQR (img.vietqr.io). Điền tài khoản vào DONATE thì nút mới hiện. */
-const DONATE={bank:'TPBank',code:'TPB',acc:'03628110601',name:'NGO VU THANH TOAN',note:'Cafe cho Com nha'};
+const DONATE={bank:'TPBank',code:'TPB',acc:'03628110601',name:'NGO VU THANH TOAN',note:'Cafe cho Com nha',momo:'momo-qr.svg'};
+let cfWay='bank';
 if(DONATE.bank&&DONATE.acc){q('coffeeli').hidden=q('coffeelink').hidden=q('cfcard').hidden=false}
 let cfAmt=50000;
-function coffeeQR(){q('cfqr').src='https://img.vietqr.io/image/'+encodeURIComponent(DONATE.code)+'-'+encodeURIComponent(DONATE.acc)+'-qr_only.png?'+new URLSearchParams({...(cfAmt?{amount:cfAmt}:{}),addInfo:DONATE.note,accountName:DONATE.name});
+function coffeeQR(){q('cfway').hidden=!DONATE.momo;for(const b of q('cfway').children)b.setAttribute('aria-pressed',b.dataset.way===cfWay);
+  const mo=cfWay==='momo';q('cfamt').hidden=q('cfacc').hidden=mo;q('cfhint').textContent=mo?'Mở app MoMo, chọn Quét mã rồi nhập số tiền tùy bạn. Tên người nhận: '+DONATE.name+'.':'Mở app ngân hàng hoặc MoMo, chọn quét mã QR.';
+  if(mo){q('cfqr').src=DONATE.momo;q('cfqr').alt='Mã QR MoMo';return}q('cfqr').alt='Mã QR chuyển khoản';q('cfqr').src='https://img.vietqr.io/image/'+encodeURIComponent(DONATE.code)+'-'+encodeURIComponent(DONATE.acc)+'-qr_only.png?'+new URLSearchParams({...(cfAmt?{amount:cfAmt}:{}),addInfo:DONATE.note,accountName:DONATE.name});
   q('cfamt').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.amt===cfAmt))}
 function openCoffee(){q('cfbank').textContent='Ngân hàng '+DONATE.bank;q('cfno').textContent=DONATE.acc;q('cfname').textContent=DONATE.name;coffeeQR();q('coffee').showModal()}
 q('coffeeli').onclick=openCoffee;
 document.addEventListener('click',e=>{if(e.target.closest('[data-coffee]')){e.preventDefault();openCoffee()}});
+q('cfway').onclick=e=>{const b=e.target.closest('[data-way]');if(b){cfWay=b.dataset.way;coffeeQR()}};
 q('cfamt').onclick=e=>{const b=e.target.closest('[data-amt]');if(!b)return;cfAmt=+b.dataset.amt;coffeeQR()};
 q('cfcopy').onclick=()=>copy(DONATE.acc,'Đã sao chép số tài khoản.');
 q('cfclose').onclick=()=>q('coffee').close();
