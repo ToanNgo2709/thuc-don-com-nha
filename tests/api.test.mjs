@@ -122,3 +122,35 @@ test("ảnh tủ lạnh: gửi ảnh cho AI, làm sạch danh sách, giới hạ
     assert.notEqual((await call("/api/suggest", { body: { code: "abcdefgh12", text: "cá" } })).status, 429);
   } finally { globalThis.fetch = real; }
 });
+
+test("Mini App Zalo: cho phép gọi từ tên miền khác", async () => {
+  const pre = await handle(new Request("https://x.test/api/data?code=abcdefgh12", { method: "OPTIONS" }), env);
+  assert.equal(pre.status, 204);
+  assert.equal(pre.headers.get("access-control-allow-origin"), "*");
+  const r = await handle(new Request("https://x.test/api/data?code=abcdefgh12"), env);
+  assert.equal(r.headers.get("access-control-allow-origin"), "*");
+});
+
+test("đăng nhập Zalo: hỏi Zalo kèm appsecret_proof, gắn vào gia đình", async () => {
+  const { createHmac } = await import("node:crypto");
+  let seen;
+  const zfetch = async (url, init) => {
+    seen = { url, h: init.headers };
+    return init.headers.access_token === "tok-ok"
+      ? new Response(JSON.stringify({ id: "123456789", name: "Mẹ Bin" }))
+      : new Response(JSON.stringify({ error: 452, message: "Invalid access token" }));
+  };
+  const opts = { fetch: zfetch };
+  // chưa cài khóa bí mật
+  assert.equal((await call("/api/auth", { body: { zalo: "tok-ok" }, opts })).status, 503);
+  env.ZALO_APP_SECRET = "bi-mat";
+  const first = await call("/api/auth", { body: { zalo: "tok-ok" }, opts });
+  assert.equal(first.status, 200);
+  assert.equal(first.j.linked, null);
+  assert.match(seen.url, /^https:\/\/graph\.zalo\.me\/v2\.0\/me\?fields=id,name$/);
+  assert.equal(seen.h.appsecret_proof, createHmac("sha256", "bi-mat").update("tok-ok").digest("hex"));
+  const link = await call("/api/auth", { body: { zalo: "tok-ok", action: "link", code: "abcdefgh12" }, opts });
+  assert.equal(link.j.linked, "abcdefgh12");
+  assert.deepEqual(link.j.members, [{ email: "", name: "Mẹ Bin" }]);
+  assert.equal((await call("/api/auth", { body: { zalo: "tok-sai" }, opts })).status, 401);
+});

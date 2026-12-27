@@ -307,6 +307,45 @@ test("chụp tủ lạnh: AI liệt kê đồ, bỏ chọn thứ nhận nhầm r
   await close();
 });
 
+test("Mini App Zalo: gọi máy chủ bằng địa chỉ đầy đủ, chia sẻ và đăng nhập qua Zalo", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 400, height: 800 } });
+  const page = await ctx.newPage();
+  const errors = [], calls = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.route("**/fonts.*/**", (r) => r.abort());
+  await page.route("https://buacomnha.pages.dev/api/**", async (r) => {
+    const u = new URL(r.request().url()), b = r.request().postDataJSON();
+    calls.push([u.pathname, b]);
+    if (u.pathname === "/api/auth") return r.fulfill({ json: b.action === "link" ? { user: { email: "", name: "Mẹ Bin" }, linked: b.code, members: [{ email: "", name: "Mẹ Bin" }, { email: "", name: "Bố Bin" }] } : { user: { email: "", name: "Mẹ Bin" }, linked: null, members: [] } });
+    r.fulfill({ json: { dishes: {}, meals: {}, settings: { main: MAIN }, shop: {} } });
+  });
+  const meals = { [dayKey(0) + "_toi"]: { s: { man0: "m17", side0: "c01", trang0: "t01" } } };
+  await page.addInitScript((d) => {
+    window.COMNHA_ZALO = 1; window.COMNHA_API = "https://buacomnha.pages.dev";
+    window.__shared = []; window.zmpApi = { getAccessToken: async () => "tok-zalo", openShareSheet: async (o) => { window.__shared.push(o); return {}; }, openWebview: async () => {} };
+    if (!localStorage.getItem("comnha.v1")) localStorage.setItem("comnha.v1", JSON.stringify(d));
+    localStorage.setItem("comnha.mute", "true");
+  }, { dishes: {}, meals, settings: { main: MAIN } });
+  await page.goto(base + "#buoc-3");
+  await page.waitForTimeout(400);
+  await page.click("#copyweek");
+  const shared = await page.evaluate(() => window.__shared);
+  assert.equal(shared[0].type, "text");
+  assert.match(shared[0].data.text, /^Thực đơn tuần[\s\S]*Cá kho/);
+  assert.ok(!(await page.isVisible("#shr")), "không mở bảng chọn Zalo/Messenger");
+  await page.click("#syncbtn");
+  assert.equal(await page.locator("#gbtn").count(), 0, "không có nút Google trong Zalo");
+  await page.click("#zbtn");
+  await page.waitForTimeout(600);
+  const auth = calls.filter(([p]) => p === "/api/auth").map(([, b]) => b);
+  assert.equal(auth[0].zalo, "tok-zalo");
+  assert.equal(auth[1].action, "link");
+  assert.ok(calls.some(([p]) => p === "/api/data"), "đồng bộ đi tới buacomnha.pages.dev");
+  assert.match(await page.textContent("#sbody"), /Mẹ Bin[\s\S]*Cùng gia đình: Bố Bin/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 const FAKE_GSI = "window.google={accounts:{id:{initialize(o){window.__gsi=o},renderButton(el){const b=document.createElement('button');b.id='fakeg';b.textContent='Đăng nhập bằng Google';b.onclick=()=>window.__gsi.callback({credential:'h.p.s'});el.append(b)},disableAutoSelect(){}}}};";
 async function withAuth(page, linked) {
   const calls = [];

@@ -1,1 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#4e8a1c"/><path d="M12 32h40a20 20 0 0 1-40 0z" fill="#fff"/><path d="M20 30c0-6 5-10 12-10s12 4 12 10" fill="#fff" opacity=".85"/><path d="M40 8l-8 18M46 10l-10 16" stroke="#f2b200" stroke-width="3" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fae2f"/><stop offset="1" stop-color="#3d7414"/></linearGradient>
+    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6ecdc"/></linearGradient>
+    <linearGradient id="stick" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7c948"/><stop offset="1" stop-color="#d9930d"/></linearGradient>
+    <radialGradient id="rice" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f1f3ea"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- hơi nóng -->
+  <g fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity=".55">
+    <path d="M196 150c-18-22 18-36 0-62"/><path d="M256 136c-18-22 18-36 0-62"/><path d="M316 150c-18-22 18-36 0-62"/>
+  </g>
+  <!-- đũa -->
+  <g stroke-linecap="round">
+    <path d="M318 262 418 96" stroke="url(#stick)" stroke-width="18"/>
+    <path d="M342 268 452 120" stroke="url(#stick)" stroke-width="18"/>
+  </g>
+  <!-- cơm -->
+  <path d="M120 268c6-60 66-96 136-96s130 36 136 96z" fill="url(#rice)"/>
+  <g fill="#dfe5d2">
+    <ellipse cx="200" cy="222" rx="9" ry="5" transform="rotate(-25 200 222)"/><ellipse cx="236" cy="200" rx="9" ry="5" transform="rotate(15 236 200)"/>
+    <ellipse cx="280" cy="208" rx="9" ry="5" transform="rotate(-10 280 208)"/><ellipse cx="318" cy="232" rx="9" ry="5" transform="rotate(30 318 232)"/>
+    <ellipse cx="258" cy="240" rx="9" ry="5" transform="rotate(-35 258 240)"/><ellipse cx="170" cy="250" rx="9" ry="5" transform="rotate(10 170 250)"/>
+  </g>
+  <!-- lá rau -->
+  <path d="M232 186c-6-30 18-52 50-50-2 30-22 50-50 50z" fill="#8bd14a"/><path d="M234 184 274 144" stroke="#4e8a1c" stroke-width="5" stroke-linecap="round"/>
+  <!-- bát -->
+  <path d="M96 262h320c0 92-72 152-160 152S96 354 96 262z" fill="url(#bowl)"/>
+  <rect x="88" y="252" width="336" height="26" rx="13" fill="#ffffff"/>
+  <path d="M136 322h240" stroke="#e85d3a" stroke-width="12" stroke-linecap="round" opacity=".9"/>
+  <path d="M206 414h100l-10 28h-80z" fill="#e6ecdc"/>
+</svg>

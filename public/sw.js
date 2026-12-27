@@ -1,6 +1,6 @@
 // Cho app mở được khi mất mạng: lấy bản mới từ mạng, mất mạng thì dùng bản đã lưu.
 // Dữ liệu (món, thực đơn) nằm trong localStorage nên vẫn xem được; đồng bộ chạy lại khi có mạng.
-const CACHE = "comnha-v2";
+const CACHE = "comnha-v3";
 const CORE = ["./", "index.html", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png", "manifest.webmanifest", "bg-mam-com.jpg", "bg-pattern.svg"];
 
 self.addEventListener("install", (e) => {

@@ -961,6 +961,9 @@ function clean(v){v=v||{};const o={};if('n'in v)o.n=str(v.n);if(['man','canh','x
 function dishes(){const c0=cfg(),reg=c0.region,hide=regHidden(c0.regions),o={};for(const id in DEF)o[id]={...DEF[id],n:regionName(DEF[id].n,reg),hidden:hide.includes(id)};for(const[id,v]of Object.entries(S.dishes)){const b={...(o[id]||{}),...clean(v),id};const df=DEF[id];if(df){if(b.n===df.n||b.n===regionName(df.n,'nam'))b.n=regionName(df.n,reg);if(hide.includes(id))b.hidden=true}if(b.n&&b.t)o[id]=b}const av=cfg().avoid;if(av.length)for(const d of Object.values(o)){const a=avoidOf(d,av);if(a){d.hidden=true;d.avoid=a}}return o}
 
 /* ---------- lưu trữ: máy này + đồng bộ qua /api/data ---------- */
+/* Trong Mini App Zalo: gọi máy chủ bằng địa chỉ đầy đủ, dùng đăng nhập và chia sẻ của Zalo */
+const ZALO=!!window.COMNHA_ZALO,API=window.COMNHA_API||'',WEB='https://buacomnha.pages.dev/';
+const zmp=()=>window.zmpApi;
 const LS='comnha.v1',LQ='comnha.queue',LC='comnha.code';
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let code=ls.get(LC,''),queue=ls.get(LQ,[]),busy=false,lastSync=null,syncErr='';
@@ -969,7 +972,7 @@ function applyOp({c,i,d}){S[c]=S[c]||{};if(d===null)delete S[c][i];else S[c][i]=
 function saveLocal(){ls.set(LS,S)}
 function put(c,i,d){const o={c,i,d};applyOp(o);saveLocal();if(code){queue.push(o);ls.set(LQ,queue);flush()}render()}
 function adopt(j){S.dishes=j.dishes||{};S.meals=j.meals||{};S.settings=j.settings||{};S.shop=j.shop||{};for(const o of queue)applyOp(o);saveLocal();render()}
-async function api(method,body){const r=await fetch('/api/data?code='+encodeURIComponent(code),{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Lỗi '+r.status));return j}
+async function api(method,body){const r=await fetch(API+'/api/data?code='+encodeURIComponent(code),{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Lỗi '+r.status));return j}
 async function flush(){
   if(busy||!code||!queue.length)return;busy=true;const ops=queue.slice(),c=code;
   try{const j=await api('POST',{ops});if(c===code){queue=queue.slice(ops.length);ls.set(LQ,queue);adopt(j);lastSync=new Date();syncErr=''}}
@@ -992,31 +995,33 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'
 addEventListener('online',flush);
 
 function newCode(){const a='abcdefghjkmnpqrstuvwxyz23456789';const r=crypto.getRandomValues(new Uint8Array(10));return[...r].map(x=>a[x%a.length]).join('')}
-function inviteLink(){return location.origin+location.pathname+'?ma='+code}
+function inviteLink(){return(ZALO?WEB:location.origin+location.pathname)+'?ma='+code}
 function startNew(){code=newCode();ls.set(LC,code);queue=[...Object.entries(S.dishes).map(([i,d])=>({c:'dishes',i,d})),...Object.entries(S.meals).map(([i,d])=>({c:'meals',i,d})),...Object.entries(S.settings).map(([i,d])=>({c:'settings',i,d})),...Object.entries(S.shop).map(([i,d])=>({c:'shop',i,d}))];ls.set(LQ,queue);lastSync=null;showStatus();flush()}
 function join(c){c=String(c).trim().toLowerCase();if(!/^[a-z0-9]{8,32}$/.test(c)){toast('Mã không đúng, kiểm tra lại nhé.');return false}code=c;ls.set(LC,code);queue=[];ls.set(LQ,queue);lastSync=null;showStatus();pull();return true}
 function leave(){code='';ls.del(LC);queue=[];ls.del(LQ);lastSync=null;syncErr='';showStatus()}
 /* ---------- đăng nhập Google: nhớ tài khoản thuộc gia đình nào ---------- */
 const GCID='514007534802-atqffhcr9i23hmn426vm87ipdq3uf7ve.apps.googleusercontent.com',LA='comnha.acct';
 let acct=ls.get(LA,null),gsi=null;
-const authApi=b=>fetch('/api/auth',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json()).catch(()=>({error:'Mất mạng, thử lại sau nhé.'}));
+const authApi=b=>fetch(API+'/api/auth',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json()).catch(()=>({error:'Mất mạng, thử lại sau nhé.'}));
 function loadGsi(){return gsi||(gsi=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;
-  sc.onload=()=>{try{window.google.accounts.id.initialize({client_id:GCID,callback:onGoogle,auto_select:false,cancel_on_tap_outside:true});ok()}catch(e){no(e)}};sc.onerror=()=>{gsi=null;no()};document.head.append(sc)}))}
-function mountGoogle(){const el=q('gbtn');if(!el)return;loadGsi().then(()=>{if(!el.isConnected)return;el.innerHTML='';window.google.accounts.id.renderButton(el,{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',locale:'vi',width:Math.min(320,el.offsetWidth||320)})})
+  sc.onload=()=>{try{window.google.accounts.id.initialize({client_id:GCID,callback:r=>onLogin({credential:r.credential}),auto_select:false,cancel_on_tap_outside:true});ok()}catch(e){no(e)}};sc.onerror=()=>{gsi=null;no()};document.head.append(sc)}))}
+function mountGoogle(){const z=q('zbtn');if(z){z.onclick=async()=>{z.disabled=true;try{const t=await zmp().getAccessToken();await onLogin({zalo:t})}catch(e){toast('Chưa đăng nhập được Zalo, thử lại nhé.')}finally{z.disabled=false}}}
+  const el=q('gbtn');if(!el)return;loadGsi().then(()=>{if(!el.isConnected)return;el.innerHTML='';window.google.accounts.id.renderButton(el,{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',locale:'vi',width:Math.min(320,el.offsetWidth||320)})})
   .catch(()=>{if(el.isConnected)el.innerHTML='<p class="note">Chưa tải được nút Google, kiểm tra mạng rồi mở lại nhé.</p>'})}
-async function onGoogle(r){const cred=r.credential;let j=await authApi({credential:cred});if(j.error)return toast(j.error);
+async function onLogin(cred){let j=await authApi(cred);if(j.error)return toast(j.error);
   let msg='Đã đăng nhập.';
   if(j.linked&&j.linked!==code){
-    if(code&&!confirm('Tài khoản '+j.user.email+' đang gắn với một gia đình khác với máy này.\n\nOK: chuyển máy này sang gia đình của tài khoản.\nHủy: gắn tài khoản vào gia đình đang dùng trên máy này.')){j=await authApi({credential:cred,action:'link',code});msg='Đã gắn tài khoản vào gia đình trên máy này.'}
+    if(code&&!confirm('Tài khoản '+(j.user.email||j.user.name)+' đang gắn với một gia đình khác với máy này.\n\nOK: chuyển máy này sang gia đình của tài khoản.\nHủy: gắn tài khoản vào gia đình đang dùng trên máy này.')){j=await authApi({...cred,action:'link',code});msg='Đã gắn tài khoản vào gia đình trên máy này.'}
     else{join(j.linked);msg='Đã đăng nhập, đang mở dữ liệu của gia đình.'}}
-  else if(!j.linked){if(!code)startNew();j=await authApi({credential:cred,action:'link',code});msg='Đã đăng nhập. Lần sau trên máy khác chỉ cần đăng nhập là có dữ liệu.'}
+  else if(!j.linked){if(!code)startNew();j=await authApi({...cred,action:'link',code});msg='Đã đăng nhập. Lần sau trên máy khác chỉ cần đăng nhập là có dữ liệu.'}
   if(j.error)return toast(j.error);
   acct={...j.user,code:j.linked,members:j.members||[]};ls.set(LA,acct);renderSync();showAcct();renderFoot();toast(msg)}
 function logout(){try{window.google?.accounts.id.disableAutoSelect()}catch(e){}acct=null;ls.del(LA);renderSync();showAcct();renderFoot();toast(code?'Đã đăng xuất. Máy này vẫn đồng bộ bằng mã gia đình.':'Đã đăng xuất.')}
 function acctHtml(){
-  if(!acct)return `<div class="acct"><p><b>Đăng nhập bằng Google</b> để mở lại dữ liệu trên máy khác mà không cần nhớ mã.${code?'':' Chưa có gia đình thì app tự tạo.'}</p><div id="gbtn" class="gbtn"></div></div>`;
-  const mem=(acct.members||[]).filter(m=>m.email!==acct.email),same=acct.code===code;
-  return `<div class="acct"><div class="acrow"><span class="av">${esc((acct.name||acct.email).charAt(0).toUpperCase())}</span><div><b>${esc(acct.name||acct.email)}</b><small>${esc(acct.email)}</small></div><button id="slogout" class="ghost">Đăng xuất</button></div>`+
+  if(!acct)return ZALO?`<div class="acct"><p><b>Đăng nhập bằng Zalo</b> để mở lại dữ liệu trên máy khác mà không cần nhớ mã.${code?'':' Chưa có gia đình thì app tự tạo.'}</p><button id="zbtn" class="pri">Đăng nhập bằng Zalo</button></div>`
+    :`<div class="acct"><p><b>Đăng nhập bằng Google</b> để mở lại dữ liệu trên máy khác mà không cần nhớ mã.${code?'':' Chưa có gia đình thì app tự tạo.'}</p><div id="gbtn" class="gbtn"></div></div>`;
+  const mem=(acct.members||[]).filter(m=>!(m.email===acct.email&&m.name===acct.name)),same=acct.code===code;
+  return `<div class="acct"><div class="acrow"><span class="av">${esc((acct.name||acct.email).charAt(0).toUpperCase())}</span><div><b>${esc(acct.name||acct.email)}</b><small>${esc(acct.email||'Tài khoản Zalo')}</small></div><button id="slogout" class="ghost">Đăng xuất</button></div>`+
     (same?(mem.length?`<p class="note">Cùng gia đình: ${mem.map(m=>esc(m.name||m.email)).join(', ')}.</p>`:'<p class="note">Vợ/chồng mở link mời rồi đăng nhập là vào chung gia đình.</p>')
     :acct.code&&!code?`<button class="pri" id="sback">Mở lại dữ liệu gia đình của tài khoản</button>`
     :`<p class="note">Tài khoản đang gắn với gia đình khác máy này. Đăng nhập lại để chọn gia đình nào.</p><div id="gbtn" class="gbtn"></div>`)+'</div>'}
@@ -1247,7 +1252,7 @@ let undoFridge=null,undoCook=null;
 const aiBusy=new Set();
 async function aiSuggest(mode,text){
   if(!code)throw new Error('Cần bật Đồng bộ (nút Đồng bộ ở trên) để dùng AI.');
-  const r=await fetch('/api/suggest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,mode,text,regions:cfg().regions})});
+  const r=await fetch(API+'/api/suggest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,mode,text,regions:cfg().regions})});
   const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||('Lỗi '+r.status));return j.dishes||[]}
 const google=t=>window.open('https://www.google.com/search?q='+encodeURIComponent(t),'_blank','noopener');
 const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
@@ -1323,7 +1328,7 @@ function hideToast(){q('toast').hidden=true}
 // Gửi: Zalo/Messenger không cho web điền sẵn chữ, nên chép sẵn rồi mở app để dán.
 const touch=matchMedia('(pointer:coarse)').matches;let shTxt='',shMsg='';
 if(touch){for(const[k,u]of[['zalo','zalo://'],['msg','fb-messenger://']]){const a=document.querySelector(`#shr [data-sh=${k}]`);a.href=u;a.removeAttribute('target')}}
-function share(text,msg){shTxt=text;shMsg=msg;q('shpre').textContent=text;q('shother').hidden=!navigator.share;q('shr').showModal()}
+function share(text,msg){if(ZALO&&zmp()){zmp().openShareSheet({type:'text',data:{text}}).catch(()=>{copyNow(text);toast('Đã chép nội dung, dán vào chat nhé.')});return}shTxt=text;shMsg=msg;q('shpre').textContent=text;q('shother').hidden=!navigator.share;q('shr').showModal()}
 function copyNow(t){let ok=false;const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0';q('shr').append(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove();
   navigator.clipboard?.writeText(t).catch(()=>{});return ok||!!navigator.clipboard}
 q('shclose').onclick=()=>q('shr').close();
@@ -1445,7 +1450,7 @@ async function scanFridge(files){
   files=[...files].filter(f=>/^image\//.test(f.type)||/\.(heic|heif|jpe?g|png|webp)$/i.test(f.name)).slice(0,3);if(!files.length)return;
   b.setAttribute('aria-busy','true');b.querySelector('span').textContent='AI đang xem ảnh…';
   try{const urls=await Promise.all(files.map(f=>shrink(f)));
-    const r=await fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,images:urls.map(u=>u.split(',')[1]),regions:cfg().regions})});
+    const r=await fetch(API+'/api/scan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,images:urls.map(u=>u.split(',')[1]),regions:cfg().regions})});
     const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||('Lỗi '+r.status));
     showScan(urls,j.items||[])}
   catch(e){toast(e.message||'AI chưa xem được ảnh, thử lại nhé')}
@@ -1497,7 +1502,7 @@ const RK='comnha.recipes',rcache=ls.get(RK,{}),rload={};
 let popFor=null,popTimer=null,popHide=null,popEl=null;
 const rkey=d=>norm(d.n)+(cfg().region==='nam'?'~nam':'');
 async function loadRecipe(d){const k=rkey(d);if(rcache[k]||rload[k])return;
-  rload[k]=fetch('/api/recipe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,n:d.n,g:(d.g||[]).map(g=>parseIng(g).n),regions:cfg().regions})}).then(r=>r.json()).catch(()=>({error:'Mất mạng, thử lại sau.'}));
+  rload[k]=fetch(API+'/api/recipe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,n:d.n,g:(d.g||[]).map(g=>parseIng(g).n),regions:cfg().regions})}).then(r=>r.json()).catch(()=>({error:'Mất mạng, thử lại sau.'}));
   const j=await rload[k];delete rload[k];
   if(j.recipe){rcache[k]=j.recipe;ls.set(RK,rcache)}else rcache['!'+k]=j.error||'Chưa lấy được cách nấu.';
   if(popFor===d.id){fillPop(d);placePop()}}
@@ -1568,6 +1573,6 @@ window.comnha={get S(){return S},get code(){return code},get acct(){return acct}
 syncType();muteLabel();route();showStatus();pull();
 }
 </script>
-<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>if(!window.COMNHA_ZALO&&'serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

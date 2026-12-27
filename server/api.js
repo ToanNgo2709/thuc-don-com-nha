@@ -8,10 +8,13 @@
 import { verifyIdToken } from "./google.js";
 import { askGemini, regionText } from "./gemini.js";
 
+// Mini App Zalo chạy ở tên miền của Zalo nên cần cho phép gọi từ nơi khác (không dùng cookie;
+// dữ liệu chỉ mở được khi biết mã gia đình).
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "86400" };
 export const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...CORS },
   });
 const okCode = (c) => typeof c === "string" && /^[a-z0-9]{8,32}$/.test(c);
 const readJson = (req) => req.json().catch(() => null);
@@ -180,14 +183,32 @@ Trả lời CHỈ bằng JSON: {"time":"khoảng 25 phút","steps":["bước 1",
 /* ---------- đăng nhập Google ---------- */
 const members = async (env, code) =>
   (await env.DB.prepare("SELECT email, name FROM users WHERE code = ? ORDER BY at").bind(code).all()).results.map(({ email, name }) => ({ email, name }));
+/* Đăng nhập trong Mini App Zalo: app gửi access token của Zalo, máy chủ hỏi Zalo đó là ai.
+   Zalo bắt ký kèm appsecret_proof = HMAC-SHA256(access token, khóa bí mật của app). */
+async function verifyZalo(env, token, opts) {
+  if (typeof token !== "string" || !token || token.length > 2000) throw new Error("thiếu token");
+  const secret = env.ZALO_APP_SECRET;
+  if (!secret) throw Object.assign(new Error("chưa cài ZALO_APP_SECRET"), { setup: true });
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const proof = [...new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(token)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const r = await (opts?.fetch || fetch)("https://graph.zalo.me/v2.0/me?fields=id,name", {
+    headers: { access_token: token, appsecret_proof: proof },
+    signal: AbortSignal.timeout(10000),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error || !/^\d{1,32}$/.test(String(j.id || ""))) throw new Error("Zalo từ chối: " + (j.message || j.error || r.status));
+  return { sub: "zalo:" + j.id, email: "", name: String(j.name || "").slice(0, 80) };
+}
+
 async function auth(req, env, opts) {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   const body = await readJson(req);
   if (!body) return json({ error: "Dữ liệu gửi lên không đọc được" }, 400);
   let user;
   try {
-    user = await verifyIdToken(body.credential, opts);
+    user = body.zalo ? await verifyZalo(env, body.zalo, opts) : await verifyIdToken(body.credential, opts);
   } catch (e) {
+    if (e.setup) return json({ error: "Máy chủ chưa cài khóa ZALO_APP_SECRET để đăng nhập bằng Zalo" }, 503);
     console.log("auth: token không hợp lệ:", e.message);
     return json({ error: "Đăng nhập không hợp lệ, thử lại nhé." }, 401);
   }
@@ -209,6 +230,7 @@ const ROUTES = { "/api/data": data, "/api/suggest": suggest, "/api/recipe": reci
 // opts chỉ dùng khi chạy test (khóa giả để ký token đăng nhập).
 export async function handle(req, env, opts) {
   const fn = ROUTES[new URL(req.url).pathname.replace(/\/$/, "")];
+  if (req.method === "OPTIONS") return new Response(null, { status: fn ? 204 : 404, headers: CORS });
   if (!fn) return json({ error: "Không có đường dẫn này" }, 404);
   try {
     return await fn(req, env, opts);

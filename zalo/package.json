@@ -1,0 +1,21 @@
+{
+  "name": "buacomnha-zalo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Bữa cơm nhà - bản Mini App Zalo, đóng gói từ ../public",
+  "scripts": {
+    "prepare-src": "node build.mjs",
+    "build": "node build.mjs && vite build",
+    "start": "node build.mjs && zmp start",
+    "login": "zmp login",
+    "deploy": "node build.mjs && zmp deploy"
+  },
+  "dependencies": {
+    "zmp-sdk": "^2.55.2"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0",
+    "zmp-cli": "^4.0.8",
+    "zmp-vite-plugin": "^1.1.6"
+  }
+}
