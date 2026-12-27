@@ -2,6 +2,7 @@
 //   /api/data     đồng bộ thực đơn giữa các máy trong một gia đình (theo mã gia đình)
 //   /api/suggest  AI gợi ý món / điền nguyên liệu
 //   /api/recipe   AI soạn cách nấu, lưu lại dùng chung
+//   /api/scan     AI xem ảnh tủ lạnh, liệt kê đồ đang có
 //   /api/auth     đăng nhập Google: nhớ tài khoản nào thuộc gia đình nào
 // env.DB là D1 (bảng trong schema.sql), env.GEMINI_API_KEY là biến bí mật.
 import { verifyIdToken } from "./google.js";
@@ -65,6 +66,38 @@ async function gate(env, code, kind, limit) {
   const row = await env.DB.prepare("INSERT INTO quota (k, n) VALUES (?, 1) ON CONFLICT (k) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n").bind(key, limit).first();
   if (!row) return json({ error: `Hôm nay đã dùng hết ${limit} lượt, mai thử lại nhé` }, 429);
   return null;
+}
+
+/* ---------- AI xem ảnh tủ lạnh ---------- */
+const MAX_IMG = 1_500_000; // mỗi ảnh (base64), app đã thu nhỏ trước khi gửi
+const SCAN = `Đây là ảnh tủ lạnh (hoặc đồ ăn) của một gia đình Việt. Liệt kê các NGUYÊN LIỆU NẤU ĂN nhìn thấy được.
+Trả lời CHỈ bằng JSON dạng {"items":["thịt ba chỉ 300g","trứng gà 6 quả","cà chua 4 quả"]}.
+Quy ước:
+- Tên tiếng Việt viết thường, quen thuộc khi đi chợ (thịt ba chỉ, cánh gà, cá basa, rau muống, cải thìa, đậu hũ...).
+- Ước lượng số lượng nếu thấy rõ: thịt cá rau ghi gram (g), trứng và trái ghi "quả", đồ đóng gói ghi "gói" hoặc "hộp". Không chắc thì chỉ ghi tên.
+- Gộp những thứ giống nhau thành một dòng.
+- Bỏ qua gia vị, nước chấm, nước uống, bia, sữa, đồ dùng, hộp rỗng, thứ không nhận ra.
+- Không bịa: chỉ ghi thứ thật sự thấy trong ảnh. Không thấy gì thì trả {"items":[]}.`;
+async function scan(req, env) {
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  const body = await readJson(req);
+  if (!body) return json({ error: "Dữ liệu gửi lên không đọc được" }, 400);
+  const imgs = Array.isArray(body.images) ? body.images : [];
+  if (!imgs.length || imgs.length > 3) return json({ error: "Gửi 1 đến 3 ảnh" }, 400);
+  const ok = imgs.every((x) => typeof x === "string" && x.length <= MAX_IMG && /^[A-Za-z0-9+/]+={0,2}$/.test(x));
+  if (!ok) return json({ error: "Ảnh không hợp lệ hoặc quá lớn" }, 400);
+  const denied = await gate(env, String(body.code || ""), "scan", 20);
+  if (denied) return denied;
+  const parts = [{ text: `${SCAN}\n${regionText(body)}` }, ...imgs.map((data) => ({ inline_data: { mime_type: "image/jpeg", data } }))];
+  const r = await askGemini(env, parts, (d) => Array.isArray(d?.items));
+  if (r.error) return json(r);
+  const seen = new Set();
+  const items = r.data.items
+    .filter((x) => typeof x === "string")
+    .map((x) => x.replace(/[\r\n"`<>{}]/g, " ").replace(/\s+/g, " ").trim().toLowerCase().slice(0, 40))
+    .filter((x) => x && !seen.has(x) && seen.add(x))
+    .slice(0, 30);
+  return json({ items });
 }
 
 /* ---------- AI gợi ý món ---------- */
@@ -172,7 +205,7 @@ async function auth(req, env, opts) {
   return json({ user: who, linked: cur?.code || null, members: cur?.code ? await members(env, cur.code) : [] });
 }
 
-const ROUTES = { "/api/data": data, "/api/suggest": suggest, "/api/recipe": recipe, "/api/auth": auth };
+const ROUTES = { "/api/data": data, "/api/suggest": suggest, "/api/recipe": recipe, "/api/scan": scan, "/api/auth": auth };
 // opts chỉ dùng khi chạy test (khóa giả để ký token đăng nhập).
 export async function handle(req, env, opts) {
   const fn = ROUTES[new URL(req.url).pathname.replace(/\/$/, "")];

@@ -16,15 +16,17 @@ export function regionText(body) {
   return "";
 }
 
+// prompt là chữ, hoặc mảng phần (chữ + ảnh) theo định dạng của Gemini.
 async function ask(env, model, prompt, thinking = true) {
+  const parts = typeof prompt === "string" ? [{ text: prompt }] : prompt;
   const generationConfig = { responseMimeType: "application/json", temperature: 0.4 };
   // Món ăn không cần suy nghĩ lâu: đặt mức suy nghĩ thấp cho nhanh (model nào không hỗ trợ thì bỏ).
   if (thinking) generationConfig.thinkingConfig = { thinkingLevel: "low" };
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-    signal: AbortSignal.timeout(15000),
-    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig }),
+    signal: AbortSignal.timeout(typeof prompt === "string" ? 15000 : 25000),
+    body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig }),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok && thinking && r.status === 400 && /thinking/i.test(j?.error?.message || "")) return ask(env, model, prompt, false);

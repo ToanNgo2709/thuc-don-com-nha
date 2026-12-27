@@ -281,6 +281,32 @@ test("thả tim ở thực đơn, chế độ đang nấu có hẹn giờ", asyn
 });
 
 // Nút Google giả: bấm vào là gọi callback như Google thật.
+test("chụp tủ lạnh: AI liệt kê đồ, bỏ chọn thứ nhận nhầm rồi thêm vào tủ", async () => {
+  const shared = { dishes: {}, meals: {}, settings: { main: MAIN, fridge: { items: [{ n: "cà chua", q: 2, u: "quả" }] } }, shop: {} };
+  const { page, errors, close } = await open(shared, { server: shared, hash: "tu-lanh" });
+  let sent;
+  await page.route("**/api/scan", (r) => { sent = r.request().postDataJSON(); r.fulfill({ json: { items: ["thịt ba chỉ 300g", "trứng gà 6 quả", "cà chua 4 quả", "bia"] } }); });
+  const jpg = await page.evaluate(() => { const c = document.createElement("canvas"); c.width = 3000; c.height = 2000; c.getContext("2d").fillRect(0, 0, 3000, 2000); return c.toDataURL("image/jpeg").split(",")[1]; });
+  await page.setInputFiles("#fcamin", { name: "tu.jpg", mimeType: "image/jpeg", buffer: Buffer.from(jpg, "base64") });
+  await page.waitForSelector("#scan[open]");
+  // ảnh đã thu nhỏ trước khi gửi
+  const dim = await page.evaluate((b) => new Promise((ok) => { const i = new Image(); i.onload = () => ok([i.width, i.height]); i.src = "data:image/jpeg;base64," + b; }), sent.images[0]);
+  assert.deepEqual(dim, [1280, 853]);
+  assert.equal(sent.code, "testfamily1");
+  const rows = page.locator("#sclist label");
+  assert.equal(await rows.count(), 4);
+  assert.equal(await rows.nth(2).locator("input[type=checkbox]").isChecked(), false, "cà chua đã có trong tủ: không chọn sẵn");
+  await rows.nth(3).locator("input[type=checkbox]").uncheck();
+  await rows.nth(1).locator("input[type=text]").fill("trứng gà 10 quả");
+  assert.equal(await page.textContent("#scok"), "Thêm 2 thứ vào tủ");
+  await page.click("#scok");
+  await page.waitForTimeout(500);
+  const names = shared.settings.fridge.items.map((f) => [f.n, f.q, f.u]);
+  assert.deepEqual(names, [["cà chua", 2, "quả"], ["thịt ba chỉ", 300, "g"], ["trứng gà", 10, "quả"]]);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
 const FAKE_GSI = "window.google={accounts:{id:{initialize(o){window.__gsi=o},renderButton(el){const b=document.createElement('button');b.id='fakeg';b.textContent='Đăng nhập bằng Google';b.onclick=()=>window.__gsi.callback({credential:'h.p.s'});el.append(b)},disableAutoSelect(){}}}};";
 async function withAuth(page, linked) {
   const calls = [];

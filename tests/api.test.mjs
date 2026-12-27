@@ -102,3 +102,23 @@ test("đăng nhập: gắn tài khoản vào gia đình, máy khác đăng nhậ
   assert.deepEqual((await call("/api/auth", { body: { credential: bo }, opts })).j.members.map((m) => m.email), ["bo@gmail.com"]);
   assert.equal((await call("/api/auth", { body: { credential: "x.y.z" }, opts })).status, 401);
 });
+
+test("ảnh tủ lạnh: gửi ảnh cho AI, làm sạch danh sách, giới hạn lượt riêng", async () => {
+  env.GEMINI_API_KEY = "khoa-gia";
+  const real = globalThis.fetch;
+  let sent;
+  globalThis.fetch = async (_u, init) => { sent = JSON.parse(init.body); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"items":["Thịt Ba Chỉ 300g","trứng gà 6 quả","trứng gà 6 quả","<b>cà</b>",5]}' }] } }] })); };
+  try {
+    await call("/api/data?code=abcdefgh12", { body: { ops: [{ c: "settings", i: "main", d: {} }] } });
+    assert.equal((await call("/api/scan", { body: { code: "abcdefgh12", images: [] } })).status, 400);
+    assert.equal((await call("/api/scan", { body: { code: "abcdefgh12", images: ["không phải base64!"] } })).status, 400);
+    const ok = await call("/api/scan", { body: { code: "abcdefgh12", images: ["QUJD"] } });
+    assert.deepEqual(ok.j.items, ["thịt ba chỉ 300g", "trứng gà 6 quả", " b cà /b"].map((x) => x.trim()));
+    assert.equal(sent.contents[0].parts[1].inline_data.data, "QUJD");
+    for (let n = 1; n < 20; n++) await call("/api/scan", { body: { code: "abcdefgh12", images: ["QUJD"] } });
+    assert.equal((await call("/api/scan", { body: { code: "abcdefgh12", images: ["QUJD"] } })).status, 429);
+    // lượt gợi ý món vẫn còn
+    globalThis.fetch = async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"dishes":[]}' }] } }] }));
+    assert.notEqual((await call("/api/suggest", { body: { code: "abcdefgh12", text: "cá" } })).status, 429);
+  } finally { globalThis.fetch = real; }
+});
