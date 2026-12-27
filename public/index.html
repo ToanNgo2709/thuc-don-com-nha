@@ -211,6 +211,17 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 body[data-view=hom-nay] .appbar .week{display:none}
 .buyb{flex:none;margin-left:auto;border:0;background:none;font-size:20px;min-width:44px;min-height:40px;padding:0;border-radius:50%}
 .buyb:hover{background:var(--md-secondary-container)}
+.cfcard{display:flex;align-items:center;gap:14px;margin:24px 0 8px;padding:18px;border-radius:24px;background:linear-gradient(135deg,#fff3e0,#ffe0b2);border:1px solid #ffcc80;color:#4e2a00}
+.cfcard .cfcup{font-size:44px;line-height:1;flex:none;animation:cfsteam 2.4s ease-in-out infinite}
+.cfcard div{flex:1;min-width:0}.cfcard b{display:block;font-size:18px}.cfcard small{display:block;opacity:.85;line-height:1.4;margin-top:2px}
+.cfbtn{flex:none;background:#8d4f1c;color:#fff;border:0;font-weight:700;font-size:16px;padding:12px 22px;min-height:48px;border-radius:999px;box-shadow:0 2px 6px rgb(141 79 28/.35)}
+.cfbtn:hover{background:#7a4316}
+@keyframes cfsteam{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.cfcard .cfcup{animation:none}}
+@media(max-width:600px){.cfcard{flex-wrap:wrap}.cfbtn{width:100%;font-size:17px}}
+#coffeeli{background:linear-gradient(135deg,#fff3e0,#ffe0b2);border-radius:16px;margin:6px 0;color:#4e2a00}#coffeeli b{font-size:17px}#coffeeli span{color:#8d4f1c;font-weight:700}
+body[data-view=hom-nay] .cfpill,body[data-view=hom-nay] .legal br{display:none!important}
+.cfpill{display:inline-block;margin:0 0 10px;padding:10px 22px;border-radius:999px;background:#8d4f1c;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:16px}
 .cfb{padding:4px 16px 20px;display:grid;gap:12px;justify-items:center;text-align:center}
 .cfamt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .cfamt button{min-width:64px;border-radius:999px}.cfamt button.on{background:var(--md-secondary-container);border-color:transparent;font-weight:600}
@@ -609,6 +620,7 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   <div id="hmeals" class="hmeals"></div>
   <div class="hrow"><h3>Khám phá món</h3><button class="ghost" data-go="mon-an">Xem tất cả ›</button></div>
   <div id="hcats" class="hcats"></div>
+  <div class="cfcard" id="cfcard" hidden><span class="cfcup">☕</span><div><b>Thích Cơm nhà?</b><small>App miễn phí, không quảng cáo. Mời mình ly cà phê để app luôn như vậy nhé!</small></div><button class="cfbtn" data-coffee>Mời cà phê</button></div>
 </section>
 <section id="v-buoc-2" hidden>
   <div class="spincard hero"><div><b>Lên thực đơn tuần này</b><small>Bấm một nút là có món cho cả tuần. Món nào chưa ưng thì bấm ↻ để đổi.</small></div><button data-spin class="pri spinbtn">Quay ngẫu nhiên cả tuần</button><button class="ghost mute" data-go="tu-lanh" id="fridgehint">Tủ lạnh còn đồ? Nhập vào để ưu tiên</button></div>
@@ -671,7 +683,7 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   <div class="chips" id="lprot"></div>
   <div class="list two" id="dlist"></div>
 </section>
-<p class="legal noprint"><a href="#" id="coffeelink" hidden>☕ Mời mình ly cà phê</a><span id="coffeesep" hidden> · </span><a href="privacy.html">Chính sách bảo mật</a></p>
+<p class="legal noprint"><a href="#" id="coffeelink" class="cfpill" data-coffee hidden>☕ Mời mình ly cà phê</a><br><a href="privacy.html">Chính sách bảo mật</a></p>
 </main>
 
 
@@ -1581,13 +1593,13 @@ q('buyclose').onclick=()=>q('buy').close();
 q('buy').onclick=e=>{if(e.target===q('buy'))return q('buy').close();if(e.target.closest('a[data-shop]'))setTimeout(()=>q('buy').close(),300)};
 /* Mời cà phê: QR chuyển khoản VietQR (img.vietqr.io). Điền tài khoản vào DONATE thì nút mới hiện. */
 const DONATE={bank:'TPBank',code:'TPB',acc:'03628110601',name:'NGO VU THANH TOAN',note:'Cafe cho Com nha'};
-if(DONATE.bank&&DONATE.acc){q('coffeeli').hidden=q('coffeelink').hidden=q('coffeesep').hidden=false}
+if(DONATE.bank&&DONATE.acc){q('coffeeli').hidden=q('coffeelink').hidden=q('cfcard').hidden=false}
 let cfAmt=50000;
 function coffeeQR(){q('cfqr').src='https://img.vietqr.io/image/'+encodeURIComponent(DONATE.code)+'-'+encodeURIComponent(DONATE.acc)+'-qr_only.png?'+new URLSearchParams({...(cfAmt?{amount:cfAmt}:{}),addInfo:DONATE.note,accountName:DONATE.name});
   q('cfamt').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.amt===cfAmt))}
 function openCoffee(){q('cfbank').textContent='Ngân hàng '+DONATE.bank;q('cfno').textContent=DONATE.acc;q('cfname').textContent=DONATE.name;coffeeQR();q('coffee').showModal()}
 q('coffeeli').onclick=openCoffee;
-q('coffeelink').onclick=e=>{e.preventDefault();openCoffee()};
+document.addEventListener('click',e=>{if(e.target.closest('[data-coffee]')){e.preventDefault();openCoffee()}});
 q('cfamt').onclick=e=>{const b=e.target.closest('[data-amt]');if(!b)return;cfAmt=+b.dataset.amt;coffeeQR()};
 q('cfcopy').onclick=()=>copy(DONATE.acc,'Đã sao chép số tài khoản.');
 q('cfclose').onclick=()=>q('coffee').close();
