@@ -432,6 +432,85 @@ test("ngân sách tuần: quay vừa mức đặt, chi tiêu còn nguyên sau kh
   await close();
 });
 
+// tuần sau: bữa nào cũng chưa tới, bài kiểm tra chạy ngày nào cũng như nhau
+const nextWeekMeals = () => Object.fromEntries(["m17", "m01", "m02", "m06", "m08", "m10", "m14"].map((id, i) => [dayKey(i, 1) + "_toi", { s: { man0: id, side0: "c0" + (i + 1), trang0: "t0" + (i + 1) } }]));
+const digits = async (page, sel) => +(await page.textContent(sel)).replace(/[^0-9]/g, "");
+
+test("ghi tiền chợ thật: nhiều lần đi chợ, thay phần ước tính, xóa được", async () => {
+  const shared = { dishes: {}, meals: nextWeekMeals(), settings: { main: MAIN, budget: { w: 3000000 } }, shop: {} };
+  const { page, errors, close } = await open(shared, { server: shared, hash: "di-cho" });
+  await page.click("#next");
+  const est = await digits(page, "#shopcost b");
+  const near = (a, b, msg) => assert.ok(Math.abs(a - b) <= 2000, `${msg}: ${a} / ${b}`);
+  // lần 1: tích một thứ có giá rồi ghi tiền thật
+  const row = page.locator("#shop label", { has: page.locator("[data-pr]", { hasText: "~" }) }).first();
+  await row.locator("input").click();
+  await page.waitForTimeout(200);
+  const c1 = Object.values(shared.shop)[0].c;
+  await page.click("#shopcost [data-pay]");
+  assert.equal(await page.isChecked("#payall"), false, "đã tích sẵn thì không tự tích phần còn lại");
+  await page.fill("#payin", "abc");
+  await page.click("#payf button");
+  assert.match(await page.textContent("#payn"), /Chưa hiểu/);
+  await page.fill("#payin", "200k");
+  await page.click("#payf button");
+  near(await digits(page, "#shopcost b"), est - c1 + 200000, "tiền thật thay ước tính");
+  // lần 2: mua hết phần còn lại
+  await page.click("#shopcost [data-pay]");
+  await page.check("#payall");
+  await page.fill("#payin", "500");
+  await page.click("#payf button");
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator("#shop input:not(:checked)").count(), 0, "đã tích hết");
+  assert.equal(await digits(page, "#shopcost b"), 700000);
+  assert.ok(!(await page.textContent("#shopcost b")).includes("~"), "mua hết và ghi hết thì là số thật");
+  const ps = Object.entries(shared.settings).filter(([k]) => k.startsWith("pay_" + dayKey(0, 1)));
+  assert.equal(ps.length, 2);
+  near(ps.reduce((t, [, p]) => t + p.e, 0), est, "tổng ước tính hai lần");
+  // tuần khác không bị tính
+  await page.click("#prev");
+  assert.equal(await page.isVisible("#shopcost"), false);
+  await page.click("#next");
+  // xóa lần 2
+  await page.click("#shopcost [data-pay]");
+  page.once("dialog", (d) => d.accept());
+  await page.locator("#paylist [data-pdel]").nth(1).click();
+  await page.click("#payclose");
+  near(await digits(page, "#shopcost b"), est - c1 + 200000, "xóa thì quay về ước tính");
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test("gợi ý đổi món khi vượt ngân sách: bớt đúng số tiền đã báo, hoàn tác được", async () => {
+  const shared = { dishes: {}, meals: nextWeekMeals(), settings: { main: MAIN, budget: { w: 100000 } }, shop: {} };
+  const cooked = dayKey(0, 1) + "_toi";
+  shared.meals[cooked].done = true;
+  const { page, errors, close } = await open(shared, { server: shared, hash: "di-cho" });
+  await page.click("#next");
+  const t0 = await digits(page, "#shopcost b"), m0 = JSON.stringify(shared.meals);
+  await page.click("#shopcost [data-swap]");
+  const n = await page.locator("#swlist [data-sw]").count();
+  assert.ok(n >= 1 && n <= 4, `${n} gợi ý`);
+  const save = +(await page.locator("#swlist .payr small:last-child").first().textContent()).replace(/[^0-9]/g, "");
+  await page.locator("#swlist [data-sw]").first().click();
+  await page.waitForTimeout(200);
+  const t1 = await digits(page, "#shopcost b");
+  assert.ok(Math.abs(t0 - t1 - save) <= 2000, `báo bớt ${save}, thật ${t0 - t1}`);
+  await page.click("[data-swundo]");
+  await page.waitForTimeout(200);
+  assert.equal(await digits(page, "#shopcost b"), t0);
+  assert.equal(JSON.stringify(Object.entries(shared.meals).sort()), JSON.stringify(Object.entries(JSON.parse(m0)).sort()));
+  // đổi tới khi hết gợi ý: bữa đã nấu giữ nguyên, không trùng món
+  for (let i = 0; i < 25 && (await page.locator("#swlist [data-sw]").count()); i++) await page.locator("#swlist [data-sw]").first().click();
+  await page.waitForTimeout(300);
+  assert.equal(shared.meals[cooked].s.man0, "m17");
+  const ids = Object.values(shared.meals).flatMap((m) => Object.values(m.s));
+  assert.equal(new Set(ids).size, ids.length, "không trùng món");
+  assert.ok((await digits(page, "#shopcost b")) < t0);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
 test("kho món: dán link công thức, AI điền sẵn form, món lưu kèm cách nấu gốc", async () => {
   const shared = { dishes: {}, meals: {}, settings: { main: MAIN }, shop: {} };
   const { page, errors, close } = await open(shared, { server: shared, hash: "mon-an" });

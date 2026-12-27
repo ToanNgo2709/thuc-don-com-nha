@@ -222,7 +222,12 @@ body[data-view=hom-nay] .appbar .week{display:none}
 .impc[aria-busy=true]{opacity:.7;pointer-events:none}
 .rpsrc{word-break:break-all}
 .shopcost .hbar{margin:8px 0 6px}.hbar.over i{background:var(--man)}
-.shopcost .budb{justify-self:start;margin-top:8px}
+.shopcost .grp{margin-top:8px}
+#budn button{margin-left:6px;min-height:36px}
+.payb{padding:4px 20px 20px;display:grid;gap:12px}.payb p{margin:0}.payb form{display:grid;gap:12px}.payb .improw button{flex:none}
+.payb label.ck{display:flex;gap:10px;align-items:center;min-height:40px}.payb label.ck input{width:20px;height:20px;flex:none}
+.payr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--md-outline-variant)}.payr>div{flex:1;min-width:0}.payr small{display:block;color:var(--md-on-surface-variant)}.payr button{flex:none}
+@media(max-width:600px){dialog#pay,dialog#swap{border-radius:28px 28px 0 0;margin:auto auto 0;width:100%;max-width:100%}}
 .shopcost b{font-size:16px}.shopcost small{opacity:.85}
 .instc{display:flex;align-items:center;gap:12px;margin:16px 0 0;padding:14px 12px 14px 14px;border-radius:20px;background:var(--md-primary-container,#c2f0a0);color:var(--md-on-primary-container,#0d2000)}
 .instc img{border-radius:12px;flex:none}.instc div{flex:1;min-width:0}.instc b{display:block}.instc small{display:block;opacity:.85;line-height:1.35}
@@ -762,6 +767,19 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
 <dialog id="inst" aria-labelledby="insttitle">
   <div class="dh"><h3><span id="insttitle">Cài Cơm nhà lên màn hình chính</span><button id="instclose" aria-label="Đóng">✕</button></h3></div>
   <div class="instb" id="instb"></div>
+</dialog>
+<dialog id="pay" aria-labelledby="paytitle">
+  <div class="dh"><h3><span id="paytitle">Ghi tiền đi chợ</span><button id="payclose" aria-label="Đóng">✕</button></h3></div>
+  <div class="payb">
+    <p class="note" id="payn"></p>
+    <form id="payf"><div class="improw"><input id="payin" autocomplete="off" maxlength="15" placeholder="VD: 640k hoặc 1,2 triệu" aria-label="Số tiền đã trả"><button class="pri">Lưu</button></div>
+      <label class="ck" id="payallw"><input type="checkbox" id="payall"><span id="payalll"></span></label></form>
+    <div id="paylist"></div>
+  </div>
+</dialog>
+<dialog id="swap" aria-labelledby="swtitle">
+  <div class="dh"><h3><span id="swtitle">Đổi món cho vừa ngân sách</span><button id="swclose" aria-label="Đóng">✕</button></h3></div>
+  <div class="payb"><p class="note" id="swn"></p><div id="swlist"></div></div>
 </dialog>
 <dialog id="buy" aria-labelledby="buytitle">
   <div class="dh"><h3><span id="buytitle">Mua online</span><button id="buyclose" aria-label="Đóng">✕</button></h3></div>
@@ -1337,7 +1355,7 @@ function renderStep2(){
   const ds=dishes(),c=cfg(),sl=slotList(),today=ymd(new Date());
   const[f,t]=progress();
   q('prog').textContent=`Đã chọn ${f}/${t} món`;q('pbar').style.width=(t?f/t*100:0)+'%';
-  {const b=budget(),tot=b&&f?weekCost().tot:0;q('budn').hidden=!tot;q('budn').textContent=tot?'💰 Tiền chợ ~'+vnd(tot)+' / '+vnd(b)+', '+budState(tot,b)+'.':''}
+  {const b=budget(),tot=b&&f?weekCost().tot:0;q('budn').hidden=!tot;q('budn').innerHTML=tot?'💰 Tiền chợ ~'+vnd(tot)+' / '+vnd(b)+', '+budState(tot,b)+'.'+(tot>b?'<button type="button" data-swap>Gợi ý đổi món</button>':''):''}
   if(!sl.length){q('days').innerHTML='<div class="empty-state">Chưa có món nào cho mỗi bữa. Quay lại bước 1 để chọn số món.</div>';return}
   q('days').innerHTML=days().map(({d,i})=>{
     const dk=ymd(d),cd=chayDay(dk);
@@ -1476,7 +1494,42 @@ function parseMoney(x){const t=lc(x).replace(/\s|đồng|vnđ|vnd|đ$/g,'');let 
 function weekCost(res,it=shopItems(res)){const w=ymd(weekDays()[0])+'_';let got=0,left=0,miss=0;
   for(const[k,v]of Object.entries(S.shop||{}))if(k.startsWith(w)&&v&&v.c>0)got+=v.c;
   for(const e of it){if(e.covered)continue;const t=S.shop?.[tickId(e.id)];if(t&&t.c>0)continue;const c=e.has?costOf(e.n,e.u,e.need):null;if(c==null)miss++;else if(t)got+=c;else left+=c}
-  return{got,left,tot:got+left,miss}}
+  /* đã ghi tiền thật: thay phần ước tính của những thứ mua trong các lần đó; đồ tích sau lần ghi cuối vẫn tính theo ước tính */
+  const ps=pays(),paid=ps.reduce((t,p)=>t+p.v,0),est=ps.reduce((t,p)=>t+p.e,0),fresh=ps.length?Math.max(0,got-est):got;
+  return{got,left,miss,paid,est,fresh,tot:paid+fresh+left}}
+/* Mỗi lần đi chợ một mục riêng để hai máy cùng ghi không đè nhau: S.settings['pay_<thứ Hai>_<id>'] = {v: tiền trả, e: ước tính lúc đó, d: ngày} */
+function pays(){const w='pay_'+ymd(weekDays()[0])+'_';return Object.entries(S.settings).filter(([k,p])=>k.startsWith(w)&&p&&p.v>0).map(([id,p])=>({id,v:+p.v,e:p.e>0?+p.e:0,d:str(p.d)})).sort((a,b)=>a.id<b.id?-1:1)}
+const toBuy=()=>shopItems().filter(e=>!e.covered&&!ticked(e.id));
+function renderPay(){
+  const ps=pays(),w=weekCost(),n=toBuy().length;
+  q('payn').textContent='Tuần '+wlabel()+'. Gõ tổng tiền của lần đi chợ này, không cần sửa giá từng món.'+(w.fresh>0?' Những thứ vừa tích ước tính ~'+vnd(w.fresh)+'.':'');
+  q('payallw').hidden=!n;q('payalll').textContent='Đã mua hết '+n+' thứ còn lại, tích giúp mình và cho vào tủ lạnh';
+  q('paylist').innerHTML=ps.map(p=>`<div class="payr"><div><b>${vnd(p.v)}</b><small>${p.d?DN[(new Date(p.d+'T12:00').getDay()+6)%7]+' '+dm(new Date(p.d+'T12:00')):''}${p.e?' · ước tính ~'+vnd(p.e):''}</small></div><button type="button" class="ghost" data-pdel="${esc(p.id)}" aria-label="Xóa lần ghi ${vnd(p.v)}">Xóa</button></div>`).join('')}
+function openPay(){q('payin').value='';renderPay();
+  /* chưa tích gì mới mà đã ghi tiền: thường là mua hết rồi mới mở app */
+  q('payall').checked=!(weekCost().fresh>0)&&toBuy().length>0&&!pays().length;q('pay').showModal();q('payin').focus()}
+function tickBuy(id){const it=shopItems().find(x=>x.id===id),ok=it&&!it.covered,cost=ok&&it.has?costOf(it.n,it.u,it.need):null,f=ok?buyToFridge(it):null;put('shop',tickId(id),{v:1,...(f?{f}:{}),...(cost?{c:cost}:{})});return f}
+/* ---------- vượt ngân sách: tìm món rẻ hơn cùng loại, tính lại cả danh sách đi chợ để ra số tiền bớt được thật ---------- */
+function swaps(){
+  const b=budget(),now=weekCost().tot;if(!b||now<=b)return[];
+  const ds=dishes(),sl=slotList(),ks=keys(),used=weekUsed(),td=ymd(new Date()),base={};ks.forEach(k=>base[k]=mealOf(k));
+  const known=d=>(d.g||[]).length&&d.g.every(g=>{const p=parseIng(g);return costOf(p.n,p.u,p.q)!=null});
+  const pool=Object.values(ds).filter(d=>!d.hidden&&!d.dis&&!used.has(d.id)&&known(d)).map(d=>({d,c:dishCost(d)})).sort((x,y)=>x.c-y.c);
+  const slots=ks.filter(k=>k.slice(0,10)>=td&&!S.meals[k]?.done).flatMap(k=>sl.filter(s=>ds[base[k][s]]).map(s=>({k,s,d:ds[base[k][s]]}))).map(o=>({...o,c:dishCost(o.d)*mult(o.k)})).sort((x,y)=>y.c-x.c).slice(0,10);
+  const out=[],taken=new Set();
+  for(const o of slots){const t=stype(o.s),veg=!!chayDay(o.k.slice(0,10)),r=rule(o.k,t),i=ks.indexOf(o.k);
+    const near=t==='man'?[ks[i-1],ks[i+1]].map(k=>k&&ds[base[k].man0]?.p).filter(Boolean):[];
+    let L=pool.filter(({d,c})=>!taken.has(d.id)&&fits(d,t)&&c*mult(o.k)<o.c&&(!veg||isChay(d))&&(!r||!r.q||d.q||!o.d.q)&&(!r||!r.k||d.k||!o.d.k));
+    const far=L.filter(({d})=>!near.includes(d.p));if(far.length)L=far;
+    const ev=L.slice(0,5).map(({d})=>({...o,to:d,save:now-weekCost({...base,[o.k]:{...base[o.k],[o.s]:d.id}}).tot})).filter(x=>x.save>=5000);
+    if(!ev.length)continue;const top=Math.max(...ev.map(x=>x.save)),good=ev.filter(x=>x.save>=top*.7),p=good.find(x=>x.to.fav)||good.find(x=>x.save===top);
+    taken.add(p.to.id);out.push(p)}
+  return out.sort((x,y)=>y.save-x.save).slice(0,4)}
+let swL=[],swDone='';
+function renderSwap(){const b=budget(),{tot}=weekCost(),over=b&&tot>b;swL=swaps();
+  q('swn').textContent=!b?'Chưa đặt ngân sách tuần.':'Tiền chợ cả tuần ~'+vnd(tot)+', ngân sách '+vnd(b)+': '+budState(tot,b)+'.'+(over?swL.length?' Số tiền bớt là ước tính cho cả danh sách đi chợ.':' Không còn món nào đổi mà bớt được tiền: các bữa còn lại đã rẻ, hoặc đồ đã mua rồi.':' Vừa ngân sách rồi! 🎉');
+  q('swlist').innerHTML=(swDone?`<div class="payr"><div><small>${esc(swDone)}</small></div><button type="button" class="ghost" data-swundo>Hoàn tác</button></div>`:'')+swL.map((x,i)=>{const[dk,m]=x.k.split('_'),d=new Date(dk+'T12:00');return `<div class="payr"><div><small>${SL[m]} ${DN[(d.getDay()+6)%7]} ${dm(d)}</small>${esc(x.d.n)} → <b>${esc(x.to.n)}</b><small>Bớt ~${vnd(x.save)}</small></div><button type="button" class="pri" data-sw="${i}">Đổi</button></div>`}).join('')}
+function openSwap(){swDone='';renderSwap();q('swap').showModal()}
 const budState=(tot,b)=>tot<=b?'còn dư ~'+vnd(b-tot):'vượt ~'+vnd(tot-b);
 function editPrice(n,u){const p=priceOf(n,u),per=bulk(u)?(u==='ml'?'1 lít':'1 kg'):(u?'1 '+u:'1 phần');
   const a=prompt('Giá '+n+' cho '+per+' (đồng). Để trống để dùng giá tham khảo:',p?String(p.v):'');if(a===null)return;
@@ -1489,8 +1542,8 @@ function priceBtn(e){const c=e.has?costOf(e.n,e.u,e.need):null;return `<button t
 function renderShop(){
   const it=shopItems();
   q('shopnote').textContent=it.length?shopNote():'';
-  {const{got,tot,miss}=weekCost(null,it),b=budget();
-   q('shopcost').innerHTML=tot?`<b>💰 Ước tính tiền chợ: ~${vnd(tot)}</b>${b?`<div class="hbar${tot>b?' over':''}"><i style="width:${Math.min(100,Math.round(tot/b*100))}%"></i></div><small id="shopbud">Ngân sách ${vnd(b)}, ${budState(tot,b)}.</small>`:''}<small>${got?'Đã mua ~'+vnd(got)+' · còn ~'+vnd(tot-got)+'. ':''}Giá tham khảo${miss?', '+miss+' thứ chưa có giá':''}. Bấm vào giá để sửa theo giá nhà mình mua.</small><button type="button" class="budb noprint" data-budget>${b?'Sửa ngân sách':'Đặt ngân sách tuần'}</button>`:'';q('shopcost').hidden=!tot}
+  {const{got,tot,miss,paid,est,fresh,left}=weekCost(null,it),b=budget();
+   q('shopcost').innerHTML=tot?`<b>💰 ${paid?'Tiền chợ cả tuần':'Ước tính tiền chợ'}: ${fresh||left||!paid?'~':''}${vnd(tot)}</b>${b?`<div class="hbar${tot>b?' over':''}"><i style="width:${Math.min(100,Math.round(tot/b*100))}%"></i></div><small id="shopbud">Ngân sách ${vnd(b)}, ${budState(tot,b)}.</small>`:''}${paid?`<small id="shoppaid">Đã trả ${vnd(paid)}${est?Math.abs(paid-est)<1000?', đúng như ước tính':', '+(paid>est?'cao':'thấp')+' hơn ước tính ~'+vnd(Math.abs(paid-est)):''}${fresh?' · vừa mua thêm ~'+vnd(fresh):''}${left?' · còn phải mua ~'+vnd(left):''}.</small>`:''}<small>${got&&!paid?'Đã mua ~'+vnd(got)+' · còn ~'+vnd(tot-got)+'. ':''}Giá tham khảo${miss?', '+miss+' thứ chưa có giá':''}. Bấm vào giá để sửa theo giá nhà mình mua.</small><div class="grp noprint">${b&&tot>b?'<button type="button" class="pri" data-swap>Gợi ý đổi món</button>':''}<button type="button" data-pay>${paid?'Ghi thêm / sửa tiền':'Ghi tiền đã trả'}</button><button type="button" data-budget>${b?'Sửa ngân sách':'Đặt ngân sách tuần'}</button></div>`:'';q('shopcost').hidden=!tot}
   const row=e=>`<label><input type="checkbox" data-sh="${esc(e.id)}"${ticked(e.id)||e.covered?' checked':''}${e.covered?' disabled':''}><span><span class="iname">${esc(e.n)}</span>${e.covered?'<b class="qty">có sẵn</b>':e.has?`<b class="qty">${esc(fmtQ(e.need,e.u))}</b>`:''}<small>${esc([...e.ds].join(', '))}${typeof e.have==='number'&&!e.covered?` · <span class="have">tủ lạnh có ${esc(fmtN(e.have,e.u))}</span>`:''}</small></span>${e.covered?'':priceBtn(e)}${e.covered?'':`<button type="button" class="buyb noprint" data-buy="${esc(e.n)}" aria-label="Mua ${esc(e.n)} online" title="Mua online">🛒</button>`}</label>`;
   const buy=it.filter(e=>!e.covered),got=it.filter(e=>e.covered);
   q('stab').children[1].textContent='Đi chợ'+(buy.length?' ('+buy.length+' thứ)':'');
@@ -1682,8 +1735,20 @@ q('dlist').onclick=e=>{if(e.target.closest('[data-dmore]')){dmore=true;renderDis
 };
 q('shop').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(b){e.preventDefault();openBuy(b.dataset.buy);return}const p=e.target.closest('[data-pr]');if(p){e.preventDefault();editPrice(p.dataset.pr,p.dataset.pu)}});
 q('shop').onchange=e=>{const c=e.target.closest('[data-sh]');if(!c)return;const id=tickId(c.dataset.sh);
-  if(c.checked){const it=shopItems().find(x=>x.id===c.dataset.sh);const cost=it&&!it.covered&&it.has?costOf(it.n,it.u,it.need):null,f=it&&!it.covered?buyToFridge(it):null;put('shop',id,{v:1,...(f?{f}:{}),...(cost?{c:cost}:{})});if(f)toast('Đã cho '+f.n+(f.q!=null?' '+fmtN(f.q,f.u):'')+' vào tủ lạnh.')}
+  if(c.checked){const f=tickBuy(c.dataset.sh);if(f)toast('Đã cho '+f.n+(f.q!=null?' '+fmtN(f.q,f.u):'')+' vào tủ lạnh.')}
   else{const old=(S.shop||{})[id];if(old&&old.f)unbuy(old.f);put('shop',id,null)}};
+document.addEventListener('click',e=>{if(e.target.closest('[data-pay]'))openPay();else if(e.target.closest('[data-swap]'))openSwap()});
+q('payclose').onclick=()=>q('pay').close();q('swclose').onclick=()=>q('swap').close();
+q('payf').onsubmit=e=>{e.preventDefault();const v=parseMoney(q('payin').value);if(v<1000||v>1e8){q('payn').textContent='Chưa hiểu số tiền, nhập như 640k hoặc 1,2 triệu nhé.';return q('payin').focus()}
+  if(q('payall').checked)for(const x of toBuy())if(!ticked(x.id))tickBuy(x.id);
+  const e0=Math.round(weekCost().fresh);
+  put('settings','pay_'+ymd(weekDays()[0])+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),{v,e:e0,d:ymd(new Date())});
+  q('pay').close();toast('Đã ghi '+vnd(v)+(e0?', ước tính là ~'+vnd(e0):'')+'.')};
+q('paylist').onclick=e=>{const b=e.target.closest('[data-pdel]');if(b&&confirm('Xóa lần ghi tiền này?')){put('settings',b.dataset.pdel,null);renderPay()}};
+q('swlist').onclick=e=>{if(e.target.closest('[data-swundo]')){doUndo();swDone='';return renderSwap()}
+  const b=e.target.closest('[data-sw]'),x=b&&swL[+b.dataset.sw];if(!x)return;const cur=mealOf(x.k);
+  if(cur[x.s]===x.d.id&&!S.meals[x.k]?.done){undoFridge=null;undoCook=null;undoData={[x.k]:{...cur}};cur[x.s]=x.to.id;setMeal(x.k,cur);swDone='Đã đổi '+x.d.n+' → '+x.to.n}
+  renderSwap()};
 q('cbud').onclick=e=>{const b=e.target.closest('[data-bud]');if(b)setBudget(+b.dataset.bud)};
 q('budf').onsubmit=e=>{e.preventDefault();const v=parseMoney(q('budin').value);if(v<50000||v>1e8)return toast('Nhập số tiền như 850k hoặc 1,2 triệu nhé.');q('budin').value='';setBudget(v);toast('Đã đặt ngân sách '+vnd(v)+' mỗi tuần.')};
 q('shopcost').onclick=e=>{if(e.target.closest('[data-budget]')){go('buoc-1');setTimeout(()=>q('budcard').scrollIntoView({block:'center'}),80)}};
