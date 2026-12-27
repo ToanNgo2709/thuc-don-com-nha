@@ -187,6 +187,13 @@ details.addw[open]>summary{margin-bottom:12px}
 /* hộp thoại */
 dialog{border:0;border-radius:20px;padding:0;background:var(--bg);color:var(--ink);width:min(520px,94vw);max-height:86vh}
 dialog::backdrop{background:rgb(0 0 0/.45)}
+.cfb{padding:4px 16px 20px;display:grid;gap:12px;justify-items:center;text-align:center}
+.cfamt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.cfamt button{min-width:64px;border-radius:999px}.cfamt button.on{background:var(--md-secondary-container);border-color:transparent;font-weight:600}
+#cfqr{width:260px;height:260px;border-radius:16px;background:#fff;padding:8px;box-shadow:var(--e1,0 1px 3px rgb(0 0 0/.2))}
+.cfhint{margin:0}.cfacc{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 16px;border-radius:16px;background:var(--md-surface-container,#f0f2ec);text-align:left}
+.cfacc div{display:grid}.cfacc b{font-size:18px;letter-spacing:.5px}
+@media(max-width:600px){dialog#coffee{border-radius:28px 28px 0 0;margin:auto auto 0;width:100%;max-width:100%}}
 .camc{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:14px 16px;margin:0 0 14px;border-radius:20px;background:var(--md-primary-container,#cdeda3);color:var(--md-on-primary-container,#102000)}
 .camt{display:grid;gap:2px}.camt small{opacity:.8;font-size:13px;line-height:1.4}
 .camb{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;flex:none}
@@ -563,6 +570,7 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   <div class="card"><h3>Ăn chay theo lịch âm</h3><div class="chips" id="cchay"></div><p class="note" id="cchayn"></p></div>
   <div class="card links"><h3>Dữ liệu</h3>
     <button class="li" data-go="mon-an"><b>Kho món</b><small id="khon">Thêm, sửa, ẩn món</small><span>›</span></button>
+    <button class="li" id="coffeeli" hidden><b>☕ Mời mình ly cà phê</b><small>Ủng hộ để app luôn miễn phí</small><span>›</span></button>
     <button class="li" id="syncli"><b>Đồng bộ và tài khoản</b><small id="syncn"></small><span>›</span></button>
     <button class="li" data-mute></button>
   </div>
@@ -630,7 +638,7 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   <div class="chips" id="lprot"></div>
   <div class="list two" id="dlist"></div>
 </section>
-<p class="legal noprint"><a href="privacy.html">Chính sách bảo mật</a></p>
+<p class="legal noprint"><a href="#" id="coffeelink" hidden>☕ Mời mình ly cà phê</a><span id="coffeesep" hidden> · </span><a href="privacy.html">Chính sách bảo mật</a></p>
 </main>
 
 
@@ -650,6 +658,16 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   <div class="db" style="border-top:1px solid var(--line)"><p><b>Sao lưu</b></p><p class="note">Tải toàn bộ món, thực đơn, tủ lạnh về máy thành một file. Khôi phục sẽ thay dữ liệu hiện tại bằng dữ liệu trong file.</p><div class="grp"><button id="bexp">Tải bản sao lưu</button><button id="bimp">Khôi phục từ file</button><input type="file" id="bfile" accept="application/json,.json" hidden></div></div>
 </dialog>
 
+<dialog id="coffee" aria-labelledby="cftitle">
+  <div class="dh"><h3><span id="cftitle">☕ Mời mình ly cà phê</span><button id="cfclose" aria-label="Đóng">✕</button></h3></div>
+  <div class="cfb">
+    <p class="note">Cơm nhà miễn phí và không có quảng cáo. Nếu app giúp ích cho nhà bạn, mời mình ly cà phê nhé. Cảm ơn bạn nhiều!</p>
+    <div class="cfamt" id="cfamt"><button data-amt="20000">20k</button><button data-amt="50000" class="on">50k</button><button data-amt="100000">100k</button><button data-amt="0">Tùy bạn</button></div>
+    <img id="cfqr" alt="Mã QR chuyển khoản" width="260" height="260">
+    <p class="note cfhint">Mở app ngân hàng hoặc MoMo, chọn quét mã QR.</p>
+    <div class="cfacc"><div><small id="cfbank"></small><b id="cfno"></b><small id="cfname"></small></div><button id="cfcopy" class="ghost">Sao chép số TK</button></div>
+  </div>
+</dialog>
 <dialog id="scan" aria-labelledby="sctitle">
   <div class="dh"><h3><span id="sctitle">Trong tủ lạnh có</span><button id="scclose" aria-label="Đóng">✕</button></h3></div>
   <div class="scb"><div class="scimg" id="scimg"></div><p class="note" id="scnote"></p><div id="sclist"></div>
@@ -1471,6 +1489,19 @@ q('printmenu').onclick=()=>doPrint('print-menu');
 q('printshop').onclick=()=>doPrint('print-shop');
 q('syncli').onclick=()=>q('syncbtn').click();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+/* Mời cà phê: QR chuyển khoản VietQR (img.vietqr.io). Điền tài khoản vào DONATE thì nút mới hiện. */
+const DONATE={bank:'',acc:'',name:'',note:'Cafe cho Com nha'};
+if(DONATE.bank&&DONATE.acc){q('coffeeli').hidden=q('coffeelink').hidden=q('coffeesep').hidden=false}
+let cfAmt=50000;
+function coffeeQR(){q('cfqr').src='https://img.vietqr.io/image/'+encodeURIComponent(DONATE.bank)+'-'+encodeURIComponent(DONATE.acc)+'-qr_only.png?'+new URLSearchParams({...(cfAmt?{amount:cfAmt}:{}),addInfo:DONATE.note,accountName:DONATE.name});
+  q('cfamt').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.amt===cfAmt))}
+function openCoffee(){q('cfbank').textContent='Ngân hàng '+DONATE.bank;q('cfno').textContent=DONATE.acc;q('cfname').textContent=DONATE.name;coffeeQR();q('coffee').showModal()}
+q('coffeeli').onclick=openCoffee;
+q('coffeelink').onclick=e=>{e.preventDefault();openCoffee()};
+q('cfamt').onclick=e=>{const b=e.target.closest('[data-amt]');if(!b)return;cfAmt=+b.dataset.amt;coffeeQR()};
+q('cfcopy').onclick=()=>copy(DONATE.acc,'Đã sao chép số tài khoản.');
+q('cfclose').onclick=()=>q('coffee').close();
+q('coffee').onclick=e=>{if(e.target===q('coffee'))q('coffee').close()};
 /* chụp tủ lạnh: thu nhỏ ảnh trên máy rồi gửi AI */
 function shrink(file,max=1280){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.75))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Không đọc được ảnh này'))};im.src=u})}
 async function scanFridge(files){
