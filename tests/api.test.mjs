@@ -154,3 +154,27 @@ test("đăng nhập Zalo: hỏi Zalo kèm appsecret_proof, gắn vào gia đình
   assert.deepEqual(link.j.members, [{ email: "", name: "Mẹ Bin" }]);
   assert.equal((await call("/api/auth", { body: { zalo: "tok-sai" }, opts })).status, 401);
 });
+
+test("thêm món từ link: đọc dữ liệu Recipe của trang, AI quy đổi về 1 người, kèm cách nấu", async () => {
+  env.GEMINI_API_KEY = "khoa-gia";
+  const real = globalThis.fetch;
+  const page = `<html><head><title>Cá kho tộ ngon</title><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage"},{"@type":"Recipe","name":"Cá kho tộ","recipeYield":"4 người","recipeIngredient":["600g cá basa","2 muỗng nước màu"],"recipeInstructions":[{"@type":"HowToStep","text":"Ướp cá 15 phút"},{"@type":"HowToStep","text":"Kho lửa nhỏ 25 phút"}]}]}</script></head><body>quảng cáo</body></html>`;
+  let prompt;
+  globalThis.fetch = async (u, init) => {
+    if (String(u).startsWith("https://bep.test/")) return new Response(page, { headers: { "content-type": "text/html" } });
+    prompt = JSON.parse(init.body).contents[0].parts[0].text;
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"dishes":[{"n":"cá kho tộ","t":"man","p":"ca","g":["cá basa 150g"],"q":false,"k":true}],"time":"40 phút","steps":["Ướp cá","Kho lửa nhỏ"],"tip":""}' }] } }] }));
+  };
+  try {
+    await call("/api/data?code=abcdefgh12", { body: { ops: [{ c: "settings", i: "main", d: {} }] } });
+    assert.equal((await call("/api/import", { body: { code: "abcdefgh12", url: "file:///etc/passwd" } })).status, 400);
+    assert.equal((await call("/api/import", { body: { code: "abcdefgh12", url: "http://localhost:8080/x" } })).status, 400);
+    const r = await call("/api/import", { body: { code: "abcdefgh12", url: "https://bep.test/ca-kho" } });
+    assert.deepEqual(r.j.dish, { n: "Cá kho tộ", t: "man", p: "ca", g: ["cá basa 150g"], q: false, k: true });
+    assert.deepEqual(r.j.recipe, { time: "40 phút", steps: ["Ướp cá", "Kho lửa nhỏ"], tip: "" });
+    assert.equal(r.j.src, "https://bep.test/ca-kho");
+    assert.match(prompt, /600g cá basa/);
+    assert.match(prompt, /Kho lửa nhỏ 25 phút/);
+    assert.doesNotMatch(prompt, /quảng cáo/, "có dữ liệu Recipe thì bỏ chữ thừa trong trang");
+  } finally { globalThis.fetch = real; }
+});

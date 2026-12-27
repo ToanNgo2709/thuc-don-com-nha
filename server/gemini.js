@@ -25,7 +25,7 @@ async function ask(env, model, prompt, thinking = true) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-    signal: AbortSignal.timeout(typeof prompt === "string" ? 15000 : 25000),
+    signal: AbortSignal.timeout(typeof prompt === "string" && prompt.length < 3000 ? 15000 : 25000),
     body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig }),
   });
   const j = await r.json().catch(() => ({}));

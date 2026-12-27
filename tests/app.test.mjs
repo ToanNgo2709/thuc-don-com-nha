@@ -369,6 +369,56 @@ test("đi chợ: tick đã mua thì tự vào tủ lạnh, bỏ tick thì lấy 
   await close();
 });
 
+test("đi chợ: ước tính tiền chợ, sửa giá theo nhà mình", async () => {
+  const meals = { [dayKey(0) + "_toi"]: { s: { man0: "m17", side0: "c02", trang0: "t05" } } };
+  const shared = { dishes: {}, meals, settings: { main: MAIN }, shop: {} };
+  const { page, errors, close } = await open(shared, { server: shared, hash: "di-cho" });
+  const total = async () => +(await page.textContent("#shopcost b")).replace(/[^0-9]/g, "");
+  const t1 = await total();
+  assert.ok(t1 > 10000, "có tổng tiền ước tính");
+  const btn = page.locator("#shop [data-pr]").first();
+  assert.match(await btn.textContent(), /^~\d|\+ giá/);
+  const name = await btn.getAttribute("data-pr");
+  page.once("dialog", (d) => d.accept("9999000"));
+  await btn.click();
+  await page.waitForTimeout(400);
+  assert.ok(shared.settings.prices.p[name + "|" + (await btn.getAttribute("data-pu"))] === 9999000, "giá đã lưu");
+  assert.ok((await total()) > t1, "tổng tiền tính theo giá mới");
+  assert.equal(await page.isChecked(`#shop label:has([data-pr="${name}"]) input`), false, "bấm giá không tick món");
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test("kho món: dán link công thức, AI điền sẵn form, món lưu kèm cách nấu gốc", async () => {
+  const shared = { dishes: {}, meals: {}, settings: { main: MAIN }, shop: {} };
+  const { page, errors, close } = await open(shared, { server: shared, hash: "mon-an" });
+  let sent;
+  await page.route("**/api/import", (r) => { sent = r.request().postDataJSON(); r.fulfill({ json: { dish: { n: "Gà nướng mật ong", t: "man", p: "ga", g: ["đùi gà 200g", "mật ong 10g"], q: false, k: true }, recipe: { time: "45 phút", steps: ["Ướp gà", "Nướng 30 phút"], tip: "Phết mật ong lúc cuối" }, src: "https://bep.test/ga" } }); });
+  await page.fill("#impurl", "https://bep.test/ga");
+  await page.click("#impgo");
+  await page.waitForFunction(() => document.getElementById("dn").value === "Gà nướng mật ong");
+  assert.equal(sent.url, "https://bep.test/ga");
+  assert.equal(await page.inputValue("#dg"), "đùi gà 200g, mật ong 10g");
+  assert.equal(await page.inputValue("#dp"), "ga");
+  await page.click("#dsub");
+  await page.waitForTimeout(500);
+  const d = Object.values(shared.dishes).find((x) => x.n === "Gà nướng mật ong");
+  assert.ok(d, "món đã lưu");
+  assert.deepEqual(d.r.steps, ["Ướp gà", "Nướng 30 phút"]);
+  assert.equal(d.src, "https://bep.test/ga");
+  // khung cách nấu dùng công thức gốc, không gọi AI soạn lại
+  let asked = false;
+  await page.route("**/api/recipe", (r) => { asked = true; r.fulfill({ json: { error: "x" } }); });
+  await page.fill("#lq", "gà nướng mật");
+  await page.locator("#dlist .dn").first().click();
+  await page.waitForSelector("#rpop:not([hidden]) .rps");
+  assert.match(await page.textContent("#rpop"), /Nướng 30 phút/);
+  assert.match(await page.textContent("#rpop"), /bep\.test\/ga/);
+  assert.equal(asked, false);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
 test("Hôm nay: thẻ bữa sắp tới, đổi món, đã nấu, mở kho món theo nhóm", async () => {
   const dk = ymd(new Date());
   const meals = { [dk + "_toi"]: { s: { man0: "m17", side0: "c01", trang0: "t01" } } };

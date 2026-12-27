@@ -180,6 +180,79 @@ Trả lời CHỈ bằng JSON: {"time":"khoảng 25 phút","steps":["bước 1",
   return json({ recipe: rec });
 }
 
+/* ---------- thêm món từ link hoặc ảnh công thức ---------- */
+const MAX_PAGE = 600_000;
+const decodeEnt = (t) => t.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n));
+function findRecipe(o) {
+  if (!o || typeof o !== "object") return null;
+  if (Array.isArray(o)) { for (const x of o) { const r = findRecipe(x); if (r) return r; } return null; }
+  const t = o["@type"];
+  if (t === "Recipe" || (Array.isArray(t) && t.includes("Recipe"))) return o;
+  return findRecipe(o["@graph"]);
+}
+const stepText = (x) => (typeof x === "string" ? x : x?.text || (Array.isArray(x?.itemListElement) ? x.itemListElement.map(stepText).join(" ") : ""));
+/** Lấy phần chữ có ích của một trang công thức: ưu tiên dữ liệu Recipe chuẩn, không có thì lấy chữ trong trang. */
+export function pageText(html) {
+  const out = [];
+  for (const m of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    let j; try { j = JSON.parse(m[1].trim()); } catch { continue; }
+    const r = findRecipe(j);
+    if (r) {
+      const ing = (Array.isArray(r.recipeIngredient) ? r.recipeIngredient : []).map(String);
+      const steps = (Array.isArray(r.recipeInstructions) ? r.recipeInstructions : [r.recipeInstructions]).map(stepText).filter(Boolean);
+      out.push(`Tên món: ${r.name || ""}\nKhẩu phần: ${r.recipeYield || ""}\nNguyên liệu:\n${ing.join("\n")}\nCách làm:\n${steps.join("\n")}`);
+      break;
+    }
+  }
+  const meta = (k) => html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]*content=["']([^"']*)`, "i"))?.[1] || "";
+  const title = meta("og:title") || html.match(/<title[^>]*>([^<]*)/i)?.[1] || "";
+  const desc = meta("og:description") || meta("description");
+  if (!out.length) {
+    const body = html.replace(/<(script|style|noscript|svg|nav|footer|header)[\s\S]*?<\/\1>/gi, " ").replace(/<br\s*\/?>|<\/(p|li|h\d|div|tr)>/gi, "\n").replace(/<[^>]+>/g, " ");
+    out.push(`Tiêu đề: ${title}\nMô tả: ${desc}\n${body}`);
+  } else out.unshift(`Tiêu đề: ${title}`);
+  return decodeEnt(out.join("\n")).replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim().slice(0, 12000);
+}
+const IMPORT = `Dưới đây là một công thức nấu ăn (chữ lấy từ trang web hoặc ảnh chụp). Chuyển nó thành 1 món cho thực đơn gia đình.
+Trả lời CHỈ bằng JSON dạng {"dishes":[{"n":"…","t":"…","p":"…","g":["…"],"q":true,"k":true}],"time":"khoảng 30 phút","steps":["bước 1","bước 2"],"tip":"mẹo"}
+Quy ước cho dishes giống như sau, và QUY ĐỔI lượng nguyên liệu về 1 người 1 bữa (chia cho số khẩu phần của công thức; không ghi thì coi là 4 người):`;
+const IMPORT_END = `- steps: 3 đến 8 bước ngắn theo đúng công thức, không đánh số. time và tip có thể để "".
+- Nếu nội dung không phải công thức món ăn thì trả {"dishes":[]}.`;
+async function importDish(req, env) {
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  const body = await readJson(req);
+  if (!body) return json({ error: "Dữ liệu gửi lên không đọc được" }, 400);
+  const imgs = Array.isArray(body.images) ? body.images : [];
+  let url = null;
+  if (!imgs.length) {
+    try { url = new URL(String(body.url || "").trim()); } catch { return json({ error: "Link không hợp lệ" }, 400); }
+    if (!/^https?:$/.test(url.protocol) || /^(localhost|127\.|10\.|192\.168\.|169\.254\.|\[)/.test(url.hostname)) return json({ error: "Link không hợp lệ" }, 400);
+  } else {
+    const ok = imgs.length <= 3 && imgs.every((x) => typeof x === "string" && x.length <= MAX_IMG && /^[A-Za-z0-9+/]+={0,2}$/.test(x));
+    if (!ok) return json({ error: "Gửi 1 đến 3 ảnh, mỗi ảnh không quá lớn" }, 400);
+  }
+  const denied = await gate(env, String(body.code || ""), "import", 20);
+  if (denied) return denied;
+  let src = "";
+  if (url) {
+    let res;
+    try {
+      res = await fetch(url.href, { redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (compatible; ComNhaBot/1.0)", accept: "text/html,application/xhtml+xml" }, signal: AbortSignal.timeout(10000) });
+    } catch { return json({ error: "Không mở được trang này, thử link khác hoặc chụp ảnh công thức" }); }
+    if (!res.ok) return json({ error: `Trang trả lỗi ${res.status}, thử link khác hoặc chụp ảnh công thức` });
+    const html = (await res.text()).slice(0, MAX_PAGE);
+    src = pageText(html);
+    if (src.length < 80) return json({ error: "Trang này không có chữ công thức để đọc, thử chụp ảnh công thức" });
+  }
+  const prompt = `${IMPORT}\n${RULES.split("\n").slice(2).join("\n")}\n${IMPORT_END}\n${regionText(body)}`;
+  const parts = url ? `${prompt}\n\n--- NỘI DUNG ---\n${src}` : [{ text: `${prompt}\n\nCông thức nằm trong ảnh dưới đây.` }, ...imgs.map((data) => ({ inline_data: { mime_type: "image/jpeg", data } }))];
+  const r = await askGemini(env, parts, (d) => Array.isArray(d?.dishes));
+  if (r.error) return json(r);
+  const dish = cleanDish(r.data.dishes[0]);
+  if (!dish) return json({ error: "Không thấy công thức món ăn trong nội dung này" });
+  return json({ dish, recipe: cleanRecipe(r.data), src: url ? url.href : "" });
+}
+
 /* ---------- đăng nhập Google ---------- */
 const members = async (env, code) =>
   (await env.DB.prepare("SELECT email, name FROM users WHERE code = ? ORDER BY at").bind(code).all()).results.map(({ email, name }) => ({ email, name }));
@@ -226,7 +299,7 @@ async function auth(req, env, opts) {
   return json({ user: who, linked: cur?.code || null, members: cur?.code ? await members(env, cur.code) : [] });
 }
 
-const ROUTES = { "/api/data": data, "/api/suggest": suggest, "/api/recipe": recipe, "/api/scan": scan, "/api/auth": auth };
+const ROUTES = { "/api/data": data, "/api/suggest": suggest, "/api/recipe": recipe, "/api/scan": scan, "/api/import": importDish, "/api/auth": auth };
 // opts chỉ dùng khi chạy test (khóa giả để ký token đăng nhập).
 export async function handle(req, env, opts) {
   const fn = ROUTES[new URL(req.url).pathname.replace(/\/$/, "")];
