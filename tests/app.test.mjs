@@ -32,6 +32,7 @@ after(async () => {
   server?.close();
 });
 
+const CSS_ESC = (x) => x.replace(/["\\]/g, "\\$&");
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 function monday(offsetWeeks = 0) {
   const d = new Date();
@@ -344,6 +345,28 @@ test("Mini App Zalo: gọi máy chủ bằng địa chỉ đầy đủ, chia s�
   assert.match(await page.textContent("#sbody"), /Mẹ Bin[\s\S]*Cùng gia đình: Bố Bin/);
   assert.deepEqual(errors, []);
   await ctx.close();
+});
+
+test("đi chợ: tick đã mua thì tự vào tủ lạnh, bỏ tick thì lấy ra đúng phần đó", async () => {
+  const meals = { [dayKey(0) + "_toi"]: { s: { man0: "m17", side0: "c02", trang0: "t05" } } };
+  const shared = { dishes: {}, meals, settings: { main: MAIN, fridge: { items: [{ n: "trứng gà", q: 2, u: "quả" }] } }, shop: {} };
+  const { page, errors, close } = await open(shared, { server: shared, hash: "di-cho" });
+  const rows = await page.$$eval("#shop .shop:not(.got) [data-sh]", (x) => x.map((e) => [e.dataset.sh, e.closest("label").querySelector(".qty")?.textContent || ""]));
+  assert.ok(rows.length >= 2, "có ít nhất 2 thứ cần mua");
+  const before = JSON.stringify(shared.settings.fridge.items);
+  for (const [id] of rows) await page.click(`[data-sh="${CSS_ESC(id)}"]`);
+  await page.waitForTimeout(500);
+  const items = shared.settings.fridge.items;
+  assert.ok(items.length > 1, "đồ mua đã vào tủ");
+  // món đã tick vẫn ở danh sách cần mua, vẫn tick được bỏ
+  const still = await page.$$eval("#shop .shop:not(.got) [data-sh]", (x) => x.map((e) => [e.dataset.sh, e.checked, e.disabled]));
+  assert.deepEqual(still.map((x) => x[0]).sort(), rows.map((x) => x[0]).sort());
+  assert.ok(still.every(([, c, d]) => c && !d));
+  for (const [id] of rows) await page.click(`[data-sh="${CSS_ESC(id)}"]`);
+  await page.waitForTimeout(500);
+  assert.equal(JSON.stringify(shared.settings.fridge.items), before, "bỏ tick: tủ lạnh trở lại như cũ");
+  assert.deepEqual(errors, []);
+  await close();
 });
 
 const FAKE_GSI = "window.google={accounts:{id:{initialize(o){window.__gsi=o},renderButton(el){const b=document.createElement('button');b.id='fakeg';b.textContent='Đăng nhập bằng Google';b.onclick=()=>window.__gsi.callback({credential:'h.p.s'});el.append(b)},disableAutoSelect(){}}}};";

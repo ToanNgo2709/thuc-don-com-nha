@@ -590,7 +590,7 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   <p class="note" id="shopnote" style="margin:-4px 0 10px"></p>
   <div id="shop"></div>
   </div>
-  <p class="note noprint">Gom từ nguyên liệu chính của các món; gia vị (tỏi, hành, nước mắm…) không liệt kê. Dấu tích được đồng bộ giữa các máy khi bật Đồng bộ. Bữa đã đánh dấu "Đã nấu" không tính vào danh sách.</p>
+  <p class="note noprint">Gom từ nguyên liệu chính của các món; gia vị (tỏi, hành, nước mắm…) không liệt kê. Tích đã mua thì món đó tự vào Tủ lạnh (bỏ tích thì lấy ra). Dấu tích được đồng bộ giữa các máy khi bật Đồng bộ. Bữa đã đánh dấu "Đã nấu" không tính vào danh sách.</p>
 </section>
 
 <section id="v-tu-lanh" hidden>
@@ -1230,6 +1230,17 @@ function shopKey(){return 'comnha.shop.'+ymd(weekDays()[0])}
 const hsh=t=>{let h=5381;for(const ch of t)h=(h*33^ch.codePointAt(0))>>>0;return h.toString(36)};
 const tickId=id=>ymd(weekDays()[0])+'_'+hsh(id);
 const ticked=id=>!!(S.shop||{})[tickId(id)];
+/* mua xong tự vào tủ: dấu tích nhớ đã thêm gì ({n,q,u,added}) để bỏ tích thì lấy ra đúng phần đó */
+function bought(){const w=ymd(weekDays()[0])+'_';return Object.entries(S.shop||{}).filter(([k,v])=>k.startsWith(w)&&v&&v.f&&typeof v.f.n==='string').map(([,v])=>v.f)}
+function buyToFridge(e){const n=parseFridge(e.n).n,q=e.has&&e.need>1e-6?Math.round(e.need*100)/100:null,u=q==null?'':e.u,items=fridge(),ex=items.find(f=>f.n===n);
+  if(!ex){items.push({n,q,u});setFridge(items);return{n,q,u,added:true}}
+  if(q==null||ex.q==null)return{n,q:null,u:'',added:false};
+  if(ex.u===u){ex.q+=q;setFridge(items);return{n,q,u,added:false}}
+  return{n,q:null,u:'',added:false}}
+function unbuy(r){const items=fridge(),i=items.findIndex(f=>f.n===r.n);if(i<0)return;const ex=items[i];
+  if(r.q!=null&&ex.q!=null&&ex.u===r.u){ex.q-=r.q;if(ex.q<=1e-6){if(r.added)items.splice(i,1);else return}}
+  else if(r.added&&r.q==null)items.splice(i,1);else return;
+  setFridge(items)}
 /* nhóm theo quầy */
 const CATS=[['thit','Thịt, cá, trứng'],['rau','Rau, củ, nấm'],['kho','Đậu hũ, đồ khô, đồ làm sẵn'],['trai','Trái cây, tráng miệng']];
 function catOf(e){const n=e.n;
@@ -1281,7 +1292,10 @@ function shopItems(){
   for(const k of keys()){if(S.meals[k]?.done)continue;const cur=mealOf(k),x=mult(k);for(const s of sl){const d=ds[cur[s]];if(!d)continue;for(const g of d.g||[]){const p=parseIng(g);if(!p.n)continue;const id=p.n+'|'+p.u,e=m[id]=m[id]||{id,n:p.n,u:p.u,q:0,has:false,ds:new Set(),ts:new Set()};if(p.q!=null){e.q+=p.q*x;e.has=true}e.ds.add(d.n);e.ts.add(d.t)}}}
   const it=Object.values(m).sort((a,b)=>a.n.localeCompare(b.n,'vi'));
   const fr=fridge().map(f=>({...f,left:f.q}));
-  for(const e of it){e.need=e.q;const f=fr.find(f=>matchF(e.n,f));if(!f)continue;
+  /* đồ vừa tick mua đã tự vào tủ: tính như lúc chưa mua, để món đó vẫn nằm trong danh sách (đã tick) */
+  for(const r of bought()){const f=fr.find(f=>f.n===r.n);if(!f)continue;
+    if(r.q!=null&&f.left!=null&&f.u===r.u)f.left=Math.max(0,f.left-r.q);if(r.added&&(r.q==null||!(f.left>1e-6)))f.skip=true}
+  for(const e of it){e.need=e.q;const f=fr.find(f=>!f.skip&&matchF(e.n,f));if(!f)continue;
     if(f.q!=null&&unitOk(f.u,e.u)&&e.has){const use=Math.min(f.left,e.q);f.left-=use;e.have=use;e.need=e.q-use;e.covered=e.need<1e-6}
     else{e.have=true;e.covered=true}}
   return it;
@@ -1441,7 +1455,9 @@ q('dlist').onclick=e=>{if(e.target.closest('[data-dmore]')){dmore=true;renderDis
   else if(b.dataset.del){const d=ds[b.dataset.del];put('dishes',d.id,null);toast('Đã xóa "'+d.n+'".')}
   else if(b.dataset.ed){const d=ds[b.dataset.ed];editing=d.id;q('addw').open=true;q('addsum').textContent='Sửa món';q('dn').value=d.n;q('dt').value=d.t;q('dp').value=d.p||'heo';q('dg').value=(d.g||[]).join(', ');q('dq').checked=!!d.q;q('dk').checked=!!d.k;syncType();q('dsub').textContent='Lưu món';q('dcancel').hidden=false;q('dn').focus();q('addf').scrollIntoView({block:'nearest'})}
 };
-q('shop').onchange=e=>{const c=e.target.closest('[data-sh]');if(c)put('shop',tickId(c.dataset.sh),c.checked?{v:1}:null)};
+q('shop').onchange=e=>{const c=e.target.closest('[data-sh]');if(!c)return;const id=tickId(c.dataset.sh);
+  if(c.checked){const it=shopItems().find(x=>x.id===c.dataset.sh);const f=it&&!it.covered?buyToFridge(it):null;put('shop',id,f?{v:1,f}:{v:1});if(f)toast('Đã cho '+f.n+(f.q!=null?' '+fmtN(f.q,f.u):'')+' vào tủ lạnh.')}
+  else{const old=(S.shop||{})[id];if(old&&old.f)unbuy(old.f);put('shop',id,null)}};
 q('clrshop').onclick=()=>{const w=ymd(weekDays()[0])+'_';for(const i of Object.keys(S.shop||{}))if(i.startsWith(w))put('shop',i,null)};
 function doPrint(mode){
   if(!progress()[0])return toast('Chưa có món nào để in.');
