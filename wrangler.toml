@@ -1,0 +1,8 @@
+name = "buacomnha"
+pages_build_output_dir = "public"
+compatibility_date = "2026-10-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "comnha"
+database_id = "6b47ced3-dc5e-4253-8ea9-200df7eb2379"

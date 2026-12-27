@@ -1,6 +1,6 @@
 // Kiểm tra "ID token" mà nút Đăng nhập bằng Google trả về: đúng chữ ký Google,
 // đúng app (aud), chưa hết hạn, email đã xác minh. Không cần client secret.
-import { createPublicKey, verify } from "node:crypto";
+// Dùng Web Crypto nên chạy được cả trên Cloudflare lẫn Node (khi chạy test).
 
 // Client ID là thông tin công khai (nằm sẵn trong trang web), không phải bí mật.
 export const CLIENT_ID = "514007534802-atqffhcr9i23hmn426vm87ipdq3uf7ve.apps.googleusercontent.com";
@@ -17,19 +17,30 @@ async function googleKeys() {
   return cache.keys;
 }
 
-const b64 = (s) => Buffer.from(s.replace(/-/g, "+").replace(/_/g, "/"), "base64");
+const bytes = (s) => {
+  const b = s.replace(/-/g, "+").replace(/_/g, "/");
+  return Uint8Array.from(atob(b.padEnd(Math.ceil(b.length / 4) * 4, "=")), (c) => c.charCodeAt(0));
+};
+const text = (s) => new TextDecoder().decode(bytes(s));
+const ALG = { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" };
 
 // Trả về { sub, email, name } nếu hợp lệ, ném lỗi nếu không.
 export async function verifyIdToken(token, { keys, aud = CLIENT_ID, now = Date.now() } = {}) {
   const parts = String(token || "").split(".");
   if (parts.length !== 3) throw new Error("token sai dạng");
   const [h, p, s] = parts;
-  const head = JSON.parse(b64(h).toString());
-  const body = JSON.parse(b64(p).toString());
+  let head, body;
+  try {
+    head = JSON.parse(text(h));
+    body = JSON.parse(text(p));
+  } catch {
+    throw new Error("token sai dạng");
+  }
   if (head.alg !== "RS256") throw new Error("alg");
   const jwk = (keys || (await googleKeys())).find((k) => k.kid === head.kid);
   if (!jwk) throw new Error("không tìm thấy khóa");
-  const ok = verify("RSA-SHA256", Buffer.from(h + "." + p), createPublicKey({ key: jwk, format: "jwk" }), b64(s));
+  const key = await crypto.subtle.importKey("jwk", { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: "RS256", ext: true }, ALG, false, ["verify"]);
+  const ok = await crypto.subtle.verify(ALG, key, bytes(s), new TextEncoder().encode(h + "." + p));
   if (!ok) throw new Error("sai chữ ký");
   if (!ISS.includes(body.iss)) throw new Error("iss");
   if (body.aud !== aud) throw new Error("aud");

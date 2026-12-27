@@ -6,24 +6,33 @@ Web app lên thực đơn bữa cơm gia đình theo tuần: mỗi bữa 1 món 
 - Tối Thứ Hai–Thứ Sáu ưu tiên món nấu nhanh; tối Chủ Nhật–Thứ Năm ưu tiên món để được qua hôm sau (hâm lại làm cơm trưa).
 - Kho món ăn có sẵn ~50 món, thêm/sửa/ẩn/yêu thích được.
 - Danh sách đi chợ gom từ nguyên liệu trong tuần.
-- Đồng bộ giữa hai máy bằng "mã gia đình" (Netlify Function + Netlify Blobs).
+- Đồng bộ giữa các máy bằng "mã gia đình", đăng nhập Google để khỏi nhớ mã.
+- AI (Gemini) gợi ý món và soạn cách nấu.
+
+Địa chỉ: https://buacomnha.pages.dev (Cloudflare Pages). Địa chỉ cũ buacomnha.netlify.app chỉ còn chuyển người dùng sang đây (thư mục `moved/`).
 
 ## Cấu trúc
 
-- `public/index.html` — toàn bộ giao diện (HTML/CSS/JS thuần, không cần build).
-- `netlify/functions/data.mjs` — API `/api/data?code=...` (GET đọc, POST gửi thay đổi) lưu vào Netlify Blobs.
+- `public/` — toàn bộ giao diện (HTML/CSS/JS thuần, không cần build).
+- `functions/api/[[path]].js` — Pages Function nhận mọi `/api/*`, gọi `server/api.js`.
+- `server/` — `/api/data` (đồng bộ), `/api/suggest`, `/api/recipe` (AI), `/api/auth` (Google).
+- `schema.sql` — bảng của cơ sở dữ liệu D1 `comnha` (khai báo trong `wrangler.toml`).
 
-## Deploy lên Netlify
+## Deploy
 
-1. Trên Netlify: **Add new site → Import an existing project → GitHub**, chọn repo này.
-2. Để trống build command; publish directory là `public` (đã khai báo trong `netlify.toml`).
-3. Deploy. Netlify Blobs tự bật, không cần cấu hình thêm.
+```sh
+npx wrangler login                      # lần đầu
+npx wrangler d1 execute comnha --remote --file schema.sql   # lần đầu
+npx wrangler pages secret put GEMINI_API_KEY --project-name buacomnha   # lần đầu
+npm run deploy
+```
 
 ## Chạy thử trên máy
 
 ```sh
 npm install
-npx netlify-cli dev
+npx wrangler d1 execute comnha --local --file schema.sql
+npx wrangler pages dev                  # http://localhost:8788
 ```
 
 Mở trang chỉ bằng file `public/index.html` vẫn dùng được, nhưng dữ liệu chỉ lưu trên máy (không đồng bộ).

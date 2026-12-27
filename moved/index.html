@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Cơm nhà đã chuyển nhà</title>
+<style>
+body{font:16px/1.5 Roboto,system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:#1a1c18}
+main{max-width:420px;padding:24px;text-align:center}
+h1{font-size:22px;margin:0 0 8px}
+a.btn,button{display:inline-block;margin:8px 4px;padding:12px 24px;border-radius:999px;border:0;background:#4c662b;color:#fff;font:inherit;font-weight:500;text-decoration:none;cursor:pointer}
+button.alt{background:#e1e4d5;color:#1a1c18}
+p.s{color:#5d6052;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>🍚 Cơm nhà đã chuyển sang địa chỉ mới</h1>
+<p id="msg">Đang chuyển bạn sang <b>buacomnha.pages.dev</b>…</p>
+<p><a class="btn" id="go" href="https://buacomnha.pages.dev/">Mở Cơm nhà</a></p>
+<p id="bk" hidden><button class="alt" id="dl">Tải bản sao lưu thực đơn trên máy này</button><br><span class="s">Mở trang mới, bấm nút tài khoản ở góc trên → Khôi phục từ file, rồi chọn tệp vừa tải.</span></p>
+<p class="s">Nhớ lưu địa chỉ mới, hoặc thêm lại vào màn hình chính.</p>
+</main>
+<script>
+// Trang cũ trên Netlify: đưa mã gia đình sang địa chỉ mới (trang mới tự vào gia đình qua ?ma=)
+(async()=>{
+  const NEW='https://buacomnha.pages.dev/';
+  const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}};
+  const code=get('comnha.code',''), queue=get('comnha.queue',[]), data=get('comnha.v1',null);
+  if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
+  if(code){
+    // gửi nốt các thay đổi chưa kịp đồng bộ (/api/* đã được chuyển thẳng sang máy chủ mới)
+    if(Array.isArray(queue)&&queue.length){try{const r=await fetch('/api/data?code='+encodeURIComponent(code),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ops:queue})});if(r.ok)localStorage.removeItem('comnha.queue')}catch{}}
+    const url=NEW+'?ma='+encodeURIComponent(code)+location.hash;
+    document.getElementById('go').href=url;
+    location.replace(url);
+    return;
+  }
+  const has=data&&['dishes','meals','shop'].some(k=>data[k]&&Object.keys(data[k]).length);
+  if(!has){location.replace(NEW+location.hash);return}
+  document.getElementById('msg').textContent='Máy này có thực đơn chưa bật đồng bộ. Tải bản sao lưu rồi khôi phục ở trang mới để không mất dữ liệu.';
+  document.getElementById('bk').hidden=false;
+  document.getElementById('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'comnha',v:1,at:new Date().toISOString(),data},null,1)],{type:'application/json'}));a.download='com-nha-sao-luu.json';a.click()};
+})();
+</script>
+</body>
+</html>

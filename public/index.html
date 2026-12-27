@@ -314,10 +314,6 @@ details.addw>summary{border-radius:16px;min-height:56px;padding:0 20px;backgroun
 /* thanh dưới (bottom app bar) */
 .foot{background:var(--md-surface-c);border-top:0;box-shadow:0 -1px 3px rgb(0 0 0/.08)}
 .foot .pri{border-radius:20px;min-height:48px}
-/* Netlify tự gắn huy hiệu "Powered by Netlify" ở góc dưới phải (bắt buộc với gói miễn phí): chừa chỗ cho nó */
-body.nlb{padding-bottom:150px}
-body.nlb .foot{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
-body.nlb .rpop.sheet{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 
 /* ngày chay, ăn ngoài, thả tim */
 .day h4{flex-wrap:wrap;align-items:center}
@@ -352,9 +348,7 @@ body.nlb .rpop.sheet{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 .ckf{display:flex;align-items:center;gap:12px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--md-outline-variant)}
 .ckf button{min-height:56px;font-size:17px;border-radius:28px;padding:0 24px}
 .ckdots{flex:1;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.ckdots i{width:8px;height:8px;border-radius:50%;background:var(--md-outline-variant)}.ckdots i.on{background:var(--md-primary);width:20px;border-radius:4px}
-body.nlb .ckf{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 body.cooking{overflow:hidden}
-body.nlb .cktm{bottom:calc(156px + env(safe-area-inset-bottom))}
 .ckb .rptip{margin:4px 0 16px}
 .cktm{position:fixed;z-index:45;bottom:calc(100px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--md-inverse-surface,#2f312b);color:var(--md-inverse-on-surface,#f1f1ea);border-radius:24px;padding:6px 8px 6px 16px;box-shadow:var(--e3);font-size:15px;max-width:calc(100vw - 24px)}
 .cktm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}.cktm b{font-variant-numeric:tabular-nums;font-size:18px}
@@ -376,7 +370,6 @@ body::before{display:none}
 /* ===== bố cục: thanh trên gọn + điều hướng dưới (điện thoại) / cột trái (máy tính) ===== */
 :root{--navh:80px}
 body{padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 16px)}
-body.nlb{--navh:132px}
 header.appbar{position:sticky;top:0;z-index:8;background:color-mix(in srgb,var(--md-surface) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--md-on-surface);box-shadow:none;border-bottom:1px solid var(--md-outline-variant);padding-top:env(safe-area-inset-top)}
 header.appbar .top,header.appbar .week{text-shadow:none}
 .appbar .top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding-top:8px;padding-bottom:4px}
@@ -395,7 +388,6 @@ body:not([data-view=buoc-1]) #status:not(.err){display:none}
 .acbtn .dot{position:absolute;right:4px;bottom:5px;width:11px;height:11px;border-radius:50%;border:2px solid var(--md-surface);background:var(--md-outline)}
 .acbtn .dot.ok{background:#2e7d32}.acbtn .dot.err{background:#c62828}
 .nav{position:fixed;z-index:9;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--md-surface-c);padding:12px 4px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--md-outline-variant)}
-body.nlb .nav{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .nav a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--md-on-surface-variant);font:500 12px/16px Roboto,sans-serif;letter-spacing:.3px;-webkit-tap-highlight-color:transparent}
 .nav i{position:relative;display:grid;place-items:center;width:64px;height:32px;border-radius:16px;transition:background-color .2s}
 .nav a:hover i{background:rgb(0 0 0/.06)}
@@ -434,14 +426,14 @@ main.w{padding-top:20px}
   :root{--navh:0px}
   body{padding-left:88px;padding-bottom:24px}
   .nav{top:0;right:auto;width:88px;grid-template-columns:none;grid-auto-rows:min-content;gap:14px;align-content:start;padding:96px 0 16px;box-shadow:1px 0 0 var(--md-outline-variant);background:var(--md-surface)}
-  body.nlb .nav{padding-bottom:16px}
+
   .nav i{width:56px}
   .nav em{left:34px}
   .appbar .top{flex-wrap:nowrap;min-height:64px;padding-top:4px}
   .appbar .week{order:0;flex:none;flex-basis:auto;padding:0}
   .appbar .week .now{margin-left:8px}
   #toast{bottom:24px}
-  body.nlb #toast{bottom:72px}
+
 }
 @media print{.nav{display:none!important}body{padding:0!important}}
 /* bảng gửi: Zalo, Messenger, … */
@@ -452,7 +444,7 @@ main.w{padding-top:20px}
 .shl small{display:block;font-weight:400;font-size:13px;color:var(--md-on-surface-variant)}
 .shi{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 18px/1 Roboto,sans-serif;font-style:normal}
 #shpre{margin:4px 24px 20px;padding:10px 12px;max-height:120px;overflow:auto;background:var(--md-surface-c);border-radius:12px;font:13px/1.5 Roboto,sans-serif;white-space:pre-wrap;color:var(--md-on-surface-variant)}
-@media(max-width:600px){dialog#shr{border-radius:28px 28px 0 0;margin:auto auto 0;width:100%;max-width:100%}body.nlb #shpre{margin-bottom:70px}}
+@media(max-width:600px){dialog#shr{border-radius:28px 28px 0 0;margin:auto auto 0;width:100%;max-width:100%}}
 /* hộp thoại / bottom sheet */
 dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)}
 @media(max-width:600px){dialog#pick{border-radius:28px 28px 0 0}dialog#pick .dh::before{content:'';display:block;width:32px;height:4px;border-radius:2px;background:var(--md-on-surface-variant);opacity:.4;margin:-6px auto 4px}}
@@ -1526,7 +1518,6 @@ window.comnha={get S(){return S},get code(){return code},get acct(){return acct}
 syncType();muteLabel();route();showStatus();pull();
 }
 </script>
-<script>new MutationObserver(()=>document.body.classList.toggle('nlb',!!document.querySelector('#nl-badge-frame,#nl-hud-frame'))).observe(document.body,{childList:true})</script>
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

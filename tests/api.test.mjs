@@ -1,0 +1,104 @@
+// Kiểm tra /api/* (server/api.js) với một D1 giả dựng bằng SQLite của Node.
+// Gemini và khóa Google cũng được giả lập, nên chạy không cần mạng.
+import { test, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { generateKeyPairSync, sign } from "node:crypto";
+import { handle } from "../server/api.js";
+import { CLIENT_ID } from "../server/google.js";
+
+const SCHEMA = readFileSync(new URL("../schema.sql", import.meta.url), "utf8");
+function fakeD1() {
+  const db = new DatabaseSync(":memory:");
+  db.exec(SCHEMA);
+  return {
+    raw: db,
+    prepare(sql) {
+      let args = [];
+      const st = {
+        bind: (...a) => ((args = a), st),
+        first: async () => db.prepare(sql).get(...args) ?? null,
+        all: async () => ({ results: db.prepare(sql).all(...args) }),
+        run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...args).changes) } }),
+      };
+      return st;
+    },
+  };
+}
+
+let env;
+beforeEach(() => { env = { DB: fakeD1() }; });
+const call = (path, { method = "POST", body, opts } = {}) =>
+  handle(new Request("https://x.test" + path, { method, headers: { "content-type": "application/json" }, body: body && JSON.stringify(body) }), env, opts).then(async (r) => ({ status: r.status, j: await r.json() }));
+
+test("đồng bộ: đọc bản trống, ghi thao tác, đọc lại đúng", async () => {
+  assert.deepEqual((await call("/api/data?code=abcdefgh12", { method: "GET" })).j.dishes, {});
+  const ops = [{ c: "meals", i: "2026-12-28_toi", d: { s: { man0: "m01" } } }, { c: "shop", i: "x_1", d: { v: 1 } }];
+  assert.equal((await call("/api/data?code=abcdefgh12", { body: { ops } })).status, 200);
+  await call("/api/data?code=abcdefgh12", { body: { ops: [{ c: "shop", i: "x_1", d: null }] } });
+  const { j } = await call("/api/data?code=abcdefgh12", { method: "GET" });
+  assert.deepEqual(j.meals["2026-12-28_toi"], { s: { man0: "m01" } });
+  assert.deepEqual(j.shop, {});
+});
+
+test("đồng bộ: hai máy ghi cùng lúc không mất thao tác nào", async () => {
+  await Promise.all([...Array(8)].map((_, n) => call("/api/data?code=abcdefgh12", { body: { ops: [{ c: "shop", i: "k" + n, d: { v: 1 } }] } })));
+  const { j } = await call("/api/data?code=abcdefgh12", { method: "GET" });
+  assert.equal(Object.keys(j.shop).length, 8);
+});
+
+test("đồng bộ: từ chối mã sai và thao tác lạ", async () => {
+  assert.equal((await call("/api/data?code=AB", { method: "GET" })).status, 400);
+  assert.equal((await call("/api/data?code=abcdefgh12", { body: { ops: [{ c: "hack", i: "x", d: {} }] } })).status, 400);
+  assert.equal((await call("/api/khong-co")).status, 404);
+});
+
+test("AI: cần mã gia đình đã đồng bộ, đếm lượt mỗi ngày", async () => {
+  env.GEMINI_API_KEY = "khoa-gia";
+  const real = globalThis.fetch;
+  let asked = 0;
+  globalThis.fetch = async () => { asked++; return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"dishes":[{"n":"cá kho","t":"man","p":"ca","g":["cá basa 150g"],"q":true,"k":true}]}' }] } }] })); };
+  try {
+    assert.equal((await call("/api/suggest", { body: { code: "abcdefgh12", text: "cá" } })).status, 403);
+    await call("/api/data?code=abcdefgh12", { body: { ops: [{ c: "settings", i: "main", d: {} }] } });
+    const ok = await call("/api/suggest", { body: { code: "abcdefgh12", text: "cá", mode: "item" } });
+    assert.deepEqual(ok.j.dishes[0], { n: "Cá kho", t: "man", p: "ca", g: ["cá basa 150g"], q: true, k: true });
+    for (let n = 1; n < 30; n++) await call("/api/suggest", { body: { code: "abcdefgh12", text: "cá" } });
+    const over = await call("/api/suggest", { body: { code: "abcdefgh12", text: "cá" } });
+    assert.equal(over.status, 429);
+    assert.equal(asked, 30);
+  } finally { globalThis.fetch = real; }
+});
+
+test("cách nấu: món đã lưu trả ngay, không tốn lượt, không cần khóa AI", async () => {
+  env.DB.raw.prepare("INSERT INTO recipes (k, data) VALUES (?, ?)").run("ca-kho-to~nam", JSON.stringify({ time: "30 phút", steps: ["a", "b"], tip: "" }));
+  const r = await call("/api/recipe", { body: { n: "Cá kho tộ", regions: ["nam"] } });
+  assert.deepEqual(r.j, { recipe: { time: "30 phút", steps: ["a", "b"], tip: "" }, cached: true });
+});
+
+const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+const keys = [{ ...publicKey.export({ format: "jwk" }), kid: "k1" }];
+const tok = (sub, email) => {
+  const e = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+  const h = e({ alg: "RS256", kid: "k1" }), p = e({ iss: "accounts.google.com", aud: CLIENT_ID, sub, email, name: email.split("@")[0], email_verified: true, exp: Math.floor(Date.now() / 1000) + 600 });
+  return h + "." + p + "." + sign("RSA-SHA256", Buffer.from(h + "." + p), privateKey).toString("base64url");
+};
+
+test("đăng nhập: gắn tài khoản vào gia đình, máy khác đăng nhập thấy đúng gia đình", async () => {
+  const opts = { keys };
+  const bo = tok("1", "bo@gmail.com"), me = tok("2", "me@gmail.com");
+  assert.equal((await call("/api/auth", { body: { credential: bo }, opts })).j.linked, null);
+  await call("/api/auth", { body: { credential: bo, action: "link", code: "giadinh123" }, opts });
+  const r = await call("/api/auth", { body: { credential: me, action: "link", code: "giadinh123" }, opts });
+  assert.deepEqual(r.j.members.map((m) => m.email), ["bo@gmail.com", "me@gmail.com"]);
+  // gắn lại cùng gia đình không đổi thứ tự
+  await call("/api/auth", { body: { credential: bo, action: "link", code: "giadinh123" }, opts });
+  const again = await call("/api/auth", { body: { credential: bo }, opts });
+  assert.equal(again.j.linked, "giadinh123");
+  assert.deepEqual(again.j.members.map((m) => m.email), ["bo@gmail.com", "me@gmail.com"]);
+  // chuyển sang gia đình khác thì rời gia đình cũ
+  await call("/api/auth", { body: { credential: me, action: "link", code: "giadinh999" }, opts });
+  assert.deepEqual((await call("/api/auth", { body: { credential: bo }, opts })).j.members.map((m) => m.email), ["bo@gmail.com"]);
+  assert.equal((await call("/api/auth", { body: { credential: "x.y.z" }, opts })).status, 401);
+});
