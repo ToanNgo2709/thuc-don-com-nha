@@ -362,6 +362,12 @@ body.nlb .cktm{bottom:calc(156px + env(safe-area-inset-bottom))}
 @keyframes ringp{50%{transform:translateX(-50%) scale(1.06)}}
 @media print{.cookm,.cktm,.hrt,.outb{display:none!important}}
 .legal{margin:40px 0 0;text-align:center;font-size:13px}.legal a{color:var(--md-on-surface-variant)}
+/* đăng nhập Google */
+.acct{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--md-outline-variant)}
+.acct p{margin:0 0 10px}
+.gbtn{min-height:44px}
+.acrow{display:flex;align-items:center;gap:12px;margin-bottom:6px}.acrow>div{flex:1;min-width:0}.acrow b{display:block}.acrow small{color:var(--md-on-surface-variant);overflow:hidden;text-overflow:ellipsis;display:block}
+.av{width:40px;height:40px;border-radius:50%;background:var(--md-primary);color:var(--md-on-primary);display:grid;place-items:center;font-weight:500;flex:none}
 /* bảng gửi: Zalo, Messenger, … */
 #shr{width:min(420px,94vw)}
 .shl{display:flex;flex-direction:column;padding:0 8px 4px}
@@ -910,9 +916,34 @@ function inviteLink(){return location.origin+location.pathname+'?ma='+code}
 function startNew(){code=newCode();ls.set(LC,code);queue=[...Object.entries(S.dishes).map(([i,d])=>({c:'dishes',i,d})),...Object.entries(S.meals).map(([i,d])=>({c:'meals',i,d})),...Object.entries(S.settings).map(([i,d])=>({c:'settings',i,d})),...Object.entries(S.shop).map(([i,d])=>({c:'shop',i,d}))];ls.set(LQ,queue);lastSync=null;showStatus();flush()}
 function join(c){c=String(c).trim().toLowerCase();if(!/^[a-z0-9]{8,32}$/.test(c)){toast('Mã không đúng, kiểm tra lại nhé.');return false}code=c;ls.set(LC,code);queue=[];ls.set(LQ,queue);lastSync=null;showStatus();pull();return true}
 function leave(){code='';ls.del(LC);queue=[];ls.del(LQ);lastSync=null;syncErr='';showStatus()}
+/* ---------- đăng nhập Google: nhớ tài khoản thuộc gia đình nào ---------- */
+const GCID='514007534802-atqffhcr9i23hmn426vm87ipdq3uf7ve.apps.googleusercontent.com',LA='comnha.acct';
+let acct=ls.get(LA,null),gsi=null;
+const authApi=b=>fetch('/api/auth',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json()).catch(()=>({error:'Mất mạng, thử lại sau nhé.'}));
+function loadGsi(){return gsi||(gsi=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;
+  sc.onload=()=>{try{window.google.accounts.id.initialize({client_id:GCID,callback:onGoogle,auto_select:false,cancel_on_tap_outside:true});ok()}catch(e){no(e)}};sc.onerror=()=>{gsi=null;no()};document.head.append(sc)}))}
+function mountGoogle(){const el=q('gbtn');if(!el)return;loadGsi().then(()=>{if(!el.isConnected)return;el.innerHTML='';window.google.accounts.id.renderButton(el,{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',locale:'vi',width:Math.min(320,el.offsetWidth||320)})})
+  .catch(()=>{if(el.isConnected)el.innerHTML='<p class="note">Chưa tải được nút Google, kiểm tra mạng rồi mở lại nhé.</p>'})}
+async function onGoogle(r){const cred=r.credential;let j=await authApi({credential:cred});if(j.error)return toast(j.error);
+  let msg='Đã đăng nhập.';
+  if(j.linked&&j.linked!==code){
+    if(code&&!confirm('Tài khoản '+j.user.email+' đang gắn với một gia đình khác với máy này.\n\nOK: chuyển máy này sang gia đình của tài khoản.\nHủy: gắn tài khoản vào gia đình đang dùng trên máy này.')){j=await authApi({credential:cred,action:'link',code});msg='Đã gắn tài khoản vào gia đình trên máy này.'}
+    else{join(j.linked);msg='Đã đăng nhập, đang mở dữ liệu của gia đình.'}}
+  else if(!j.linked){if(!code)startNew();j=await authApi({credential:cred,action:'link',code});msg='Đã đăng nhập. Lần sau trên máy khác chỉ cần đăng nhập là có dữ liệu.'}
+  if(j.error)return toast(j.error);
+  acct={...j.user,code:j.linked,members:j.members||[]};ls.set(LA,acct);renderSync();toast(msg)}
+function logout(){try{window.google?.accounts.id.disableAutoSelect()}catch(e){}acct=null;ls.del(LA);renderSync();toast(code?'Đã đăng xuất. Máy này vẫn đồng bộ bằng mã gia đình.':'Đã đăng xuất.')}
+function acctHtml(){
+  if(!acct)return `<div class="acct"><p><b>Đăng nhập bằng Google</b> để mở lại dữ liệu trên máy khác mà không cần nhớ mã.${code?'':' Chưa có gia đình thì app tự tạo.'}</p><div id="gbtn" class="gbtn"></div></div>`;
+  const mem=(acct.members||[]).filter(m=>m.email!==acct.email),same=acct.code===code;
+  return `<div class="acct"><div class="acrow"><span class="av">${esc((acct.name||acct.email).charAt(0).toUpperCase())}</span><div><b>${esc(acct.name||acct.email)}</b><small>${esc(acct.email)}</small></div><button id="slogout" class="ghost">Đăng xuất</button></div>`+
+    (same?(mem.length?`<p class="note">Cùng gia đình: ${mem.map(m=>esc(m.name||m.email)).join(', ')}.</p>`:'<p class="note">Vợ/chồng mở link mời rồi đăng nhập là vào chung gia đình.</p>')
+    :acct.code&&!code?`<button class="pri" id="sback">Mở lại dữ liệu gia đình của tài khoản</button>`
+    :`<p class="note">Tài khoản đang gắn với gia đình khác máy này. Đăng nhập lại để chọn gia đình nào.</p><div id="gbtn" class="gbtn"></div>`)+'</div>'}
 function renderSync(){
-  q('sbody').innerHTML=code?`<p>Mã gia đình của hai bạn</p><p class="code">${esc(code)}</p><p class="note">Gửi link dưới cho vợ/chồng mở trên điện thoại là dùng chung thực đơn. Ai có link đều xem và sửa được, đừng chia sẻ ra ngoài.</p><div class="grp"><button class="pri" id="scopy">Sao chép link mời</button><button id="sleave" class="ghost">Ngừng đồng bộ trên máy này</button></div><p class="note">${esc(q('status').textContent)}</p>`
-  :`<p>Tạo mã gia đình để hai máy cùng xem và sửa một thực đơn. Dữ liệu đang có trên máy này sẽ được đưa lên.</p><button class="pri" id="snew">Tạo mã gia đình</button><form id="sjoin" class="grp" style="align-items:end"><label class="f" style="flex:1">Hoặc nhập mã vợ/chồng đã tạo<input id="scode" autocomplete="off" autocapitalize="off" placeholder="VD: k7m2xq9pta"></label><button>Tham gia</button></form><p class="note">Khi tham gia, thực đơn trên máy này được thay bằng thực đơn chung.</p>`;
+  q('sbody').innerHTML=acctHtml()+(code?`<p>Mã gia đình của hai bạn</p><p class="code">${esc(code)}</p><p class="note">Gửi link dưới cho vợ/chồng mở trên điện thoại là dùng chung thực đơn. Ai có link đều xem và sửa được, đừng chia sẻ ra ngoài.</p><div class="grp"><button class="pri" id="scopy">Sao chép link mời</button><button id="sleave" class="ghost">Ngừng đồng bộ trên máy này</button></div><p class="note">${esc(q('status').textContent)}</p>`
+  :`<p>Tạo mã gia đình để hai máy cùng xem và sửa một thực đơn. Dữ liệu đang có trên máy này sẽ được đưa lên.</p><button class="pri" id="snew">Tạo mã gia đình</button><form id="sjoin" class="grp" style="align-items:end"><label class="f" style="flex:1">Hoặc nhập mã vợ/chồng đã tạo<input id="scode" autocomplete="off" autocapitalize="off" placeholder="VD: k7m2xq9pta"></label><button>Tham gia</button></form><p class="note">Khi tham gia, thực đơn trên máy này được thay bằng thực đơn chung.</p>`);
+  mountGoogle();
 }
 
 /* ---------- gợi ý ---------- */
@@ -1345,7 +1376,7 @@ q('bfile').onchange=async()=>{const f=q('bfile').files[0];q('bfile').value='';if
   const ops=[];const ok=i=>/^[A-Za-z0-9_-]{1,60}$/.test(i);
   for(const c of ['dishes','meals','settings','shop']){const src=d[c]&&typeof d[c]==='object'?d[c]:{};for(const i of Object.keys(S[c]||{}))if(!(i in src))ops.push({c,i,d:null});for(const[i,v]of Object.entries(src))if(ok(i)&&v&&typeof v==='object'&&!Array.isArray(v))ops.push({c,i,d:v})}
   for(const o of ops)applyOp(o);saveLocal();if(code){queue.push(...ops);ls.set(LQ,queue);flush()}render();q('sync').close();toast('Đã khôi phục dữ liệu từ bản sao lưu.')};
-q('sbody').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='snew'){startNew();renderSync()}else if(b.id==='scopy')copy(inviteLink(),'Đã sao chép link mời.');else if(b.id==='sleave'){leave();renderSync()}};
+q('sbody').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='snew'){startNew();renderSync()}else if(b.id==='scopy')copy(inviteLink(),'Đã sao chép link mời.');else if(b.id==='sleave'){leave();renderSync()}else if(b.id==='slogout')logout();else if(b.id==='sback'&&acct?.code){join(acct.code);renderSync();toast('Đang mở dữ liệu của gia đình.')}};
 q('sbody').onsubmit=e=>{e.preventDefault();if(join(q('scode').value))q('sync').close()};
 
 /* ---------- khởi động ---------- */
@@ -1423,7 +1454,7 @@ function tick(){const el=q('cktm');if(!tmr){el.hidden=true;return}el.hidden=fals
 function ring(){navigator.vibrate?.([400,200,400,200,400]);const a=actx;if(!a)return;
   for(let r=0;r<4;r++)for(let j=0;j<3;j++){const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+r*1.1+j*.2;o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.start(t);o.stop(t+.18)}}
 q('cktm').onclick=e=>{if(e.target.closest('[data-tmx]')){clearInterval(tmr?.iv);tmr=null;q('cktm').classList.remove('ring');tick()}};
-window.comnha={get S(){return S},keys:()=>keys(),mealOf,dishes,chayDay,isChay,lunarOf}; // cho bài kiểm tra tự động // cho bài kiểm tra tự động
+window.comnha={get S(){return S},get code(){return code},get acct(){return acct},keys:()=>keys(),mealOf,dishes,chayDay,isChay,lunarOf}; // cho bài kiểm tra tự động // cho bài kiểm tra tự động
 {const m=new URLSearchParams(location.search).get('ma');if(m){history.replaceState(null,'',location.pathname+location.hash);if(m!==code)join(m)}}
 syncType();muteLabel();route();showStatus();pull();
 }

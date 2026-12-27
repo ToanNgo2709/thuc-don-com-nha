@@ -280,3 +280,53 @@ test("thả tim ở thực đơn, chế độ đang nấu có hẹn giờ", asyn
   assert.deepEqual(errors, []);
   await close();
 });
+
+// Nút Google giả: bấm vào là gọi callback như Google thật.
+const FAKE_GSI = "window.google={accounts:{id:{initialize(o){window.__gsi=o},renderButton(el){const b=document.createElement('button');b.id='fakeg';b.textContent='Đăng nhập bằng Google';b.onclick=()=>window.__gsi.callback({credential:'h.p.s'});el.append(b)},disableAutoSelect(){}}}};";
+async function withAuth(page, linked) {
+  const calls = [];
+  await page.route("https://accounts.google.com/gsi/client", (r) => r.fulfill({ contentType: "text/javascript", body: FAKE_GSI }));
+  await page.route("**/api/auth", async (r) => {
+    const b = r.request().postDataJSON();
+    calls.push(b);
+    if (b.action === "link") linked = b.code;
+    await r.fulfill({ json: { user: { email: "bo@gmail.com", name: "Bố" }, linked, members: [{ email: "bo@gmail.com", name: "Bố" }, { email: "me@gmail.com", name: "Mẹ" }] } });
+  });
+  return calls;
+}
+
+test("đăng nhập Google trên máy mới: tự mở đúng gia đình đã gắn", async () => {
+  const shared = { dishes: { uabc: { n: "Món nhà", t: "man", p: "heo", g: ["thịt 100g"], custom: true } }, meals: {}, settings: { main: MAIN }, shop: {} };
+  const { page, errors, close } = await open({ dishes: {}, meals: {}, settings: { main: MAIN } });
+  await page.route("**/api/data*", (r) => r.fulfill({ json: shared }));
+  const calls = await withAuth(page, "giadinh2024");
+  await page.click("#syncbtn");
+  await page.click("#fakeg");
+  await page.waitForFunction(() => window.comnha.code === "giadinh2024");
+  await page.waitForFunction(() => window.comnha.S.dishes.uabc);
+  assert.equal(calls.length, 1);
+  assert.match(await page.textContent("#sbody"), /Cùng gia đình: Mẹ/);
+  await page.click("#slogout");
+  assert.equal(await page.evaluate(() => window.comnha.acct), null);
+  assert.equal(await page.evaluate(() => window.comnha.code), "giadinh2024");
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test("đăng nhập Google lần đầu: tạo gia đình rồi gắn tài khoản vào", async () => {
+  const { page, errors, close } = await open({ dishes: {}, meals: {}, settings: { main: MAIN } });
+  const posted = [];
+  await page.route("**/api/data*", async (r) => { if (r.request().method() === "POST") posted.push(...r.request().postDataJSON().ops); await r.fulfill({ json: { dishes: {}, meals: {}, settings: { main: MAIN }, shop: {} } }); });
+  assert.equal(await page.evaluate(() => window.comnha.code), "");
+  const calls = await withAuth(page, null);
+  await page.click("#syncbtn");
+  await page.click("#fakeg");
+  await page.waitForFunction(() => window.comnha.acct);
+  const code = await page.evaluate(() => window.comnha.code);
+  assert.match(code, /^[a-z0-9]{10}$/);
+  assert.ok(posted.some((o) => o.c === "settings"), "dữ liệu máy này được đưa lên gia đình mới");
+  assert.deepEqual(calls.map((c) => c.action || "check"), ["check", "link"]);
+  assert.equal(calls[1].code, code);
+  assert.deepEqual(errors, []);
+  await close();
+});
