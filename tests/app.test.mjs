@@ -419,6 +419,51 @@ test("kho món: dán link công thức, AI điền sẵn form, món lưu kèm c�
   await close();
 });
 
+test("cài app: iPhone hiện hướng dẫn, trong Zalo nhắc mở trình duyệt, máy tính thì ẩn", async () => {
+  const IOS = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+  const view = async (ua) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...(ua ? { userAgent: ua } : {}) });
+    const page = await ctx.newPage(), errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.route("**/fonts.*/**", (r) => r.abort());
+    await page.route("**/sw.js", (r) => r.fulfill({ status: 404 }));
+    await page.addInitScript(() => { localStorage.setItem("comnha.intro", "1"); localStorage.setItem("comnha.mute", "true"); });
+    await page.goto(base + "#hom-nay");
+    await page.waitForTimeout(300);
+    return { page, errors, close: () => ctx.close() };
+  };
+  // iPhone Safari: thẻ cài app, bấm thì hiện các bước Chia sẻ → Thêm vào MH chính
+  let v = await view(IOS);
+  assert.equal(await v.page.isVisible("#instc"), true);
+  await v.page.click("#instc [data-install]");
+  await v.page.waitForSelector("#inst[open]");
+  const txt = await v.page.textContent("#instb");
+  assert.match(txt, /Thêm vào MH chính/);
+  assert.match(txt, /thanh dưới cùng/);
+  await v.page.click("#instclose");
+  // ẩn thẻ thì vẫn còn trong Cài đặt
+  await v.page.click("#instx");
+  assert.equal(await v.page.isVisible("#instc"), false);
+  assert.equal(await v.page.getAttribute("#installli", "hidden"), null, "nút cài trong Cài đặt vẫn còn");
+  assert.deepEqual(v.errors, []);
+  await v.close();
+  // mở trong Zalo: nhắc mở bằng Safari
+  v = await view(IOS + " Zalo iOS");
+  await v.page.click("#instc [data-install]");
+  assert.match(await v.page.textContent("#instb"), /bên trong Zalo[\s\S]*Mở bằng Safari/);
+  await v.close();
+  // máy tính chưa có lời mời cài của trình duyệt: không hiện
+  v = await view();
+  assert.equal(await v.page.isVisible("#instc"), false);
+  // trình duyệt báo cài được: bấm nút gọi đúng hộp cài của trình duyệt
+  await v.page.evaluate(() => { const e = new Event("beforeinstallprompt"); e.prompt = () => { window.__asked = true; }; e.userChoice = Promise.resolve({ outcome: "accepted" }); dispatchEvent(e); });
+  assert.equal(await v.page.isVisible("#instc"), true);
+  await v.page.click("#instc [data-install]");
+  assert.equal(await v.page.evaluate(() => window.__asked), true);
+  assert.deepEqual(v.errors, []);
+  await v.close();
+});
+
 test("Hôm nay: thẻ bữa sắp tới, đổi món, đã nấu, mở kho món theo nhóm", async () => {
   const dk = ymd(new Date());
   const meals = { [dk + "_toi"]: { s: { man0: "m17", side0: "c01", trang0: "t01" } } };

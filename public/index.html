@@ -222,6 +222,14 @@ body[data-view=hom-nay] .appbar .week{display:none}
 .impc[aria-busy=true]{opacity:.7;pointer-events:none}
 .rpsrc{word-break:break-all}
 .shopcost b{font-size:16px}.shopcost small{opacity:.85}
+.instc{display:flex;align-items:center;gap:12px;margin:16px 0 0;padding:14px 12px 14px 14px;border-radius:20px;background:var(--md-primary-container,#c2f0a0);color:var(--md-on-primary-container,#0d2000)}
+.instc img{border-radius:12px;flex:none}.instc div{flex:1;min-width:0}.instc b{display:block}.instc small{display:block;opacity:.85;line-height:1.35}
+.instc .pri{flex:none}.instx{flex:none;border:0;background:none;min-width:36px;min-height:36px;border-radius:50%;opacity:.7}
+@media(max-width:420px){.instc{flex-wrap:wrap}.instc .pri{order:3;flex:1 1 100%}}
+.instb{padding:4px 20px 20px}.instb ol{margin:8px 0 12px;padding-left:22px;display:grid;gap:12px;font-size:16px;line-height:1.45}
+.instb .ico{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 6px;border-radius:8px;background:var(--md-surface-high);margin:0 2px;font-weight:600}
+.instb .ico svg{width:20px;height:20px}.instb .warn{background:#fff3e0;color:#4e2a00;border-radius:14px;padding:12px 14px;margin:8px 0}
+.instb .instcopy{margin-top:4px}
 .cfcard{display:flex;align-items:center;gap:14px;margin:24px 0 8px;padding:18px;border-radius:24px;background:linear-gradient(135deg,#fff3e0,#ffe0b2);border:1px solid #ffcc80;color:#4e2a00}
 .cfcard .cfcup{font-size:44px;line-height:1;flex:none;animation:cfsteam 2.4s ease-in-out infinite}
 .cfcard div{flex:1;min-width:0}.cfcard b{display:block;font-size:18px}.cfcard small{display:block;opacity:.85;line-height:1.4;margin-top:2px}
@@ -251,7 +259,7 @@ dialog#intro{width:min(440px,94vw)}
 #cfqr{width:260px;height:260px;border-radius:16px;background:#fff;padding:8px;box-shadow:var(--e1,0 1px 3px rgb(0 0 0/.2))}
 .cfhint{margin:0}.cfacc{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 16px;border-radius:16px;background:var(--md-surface-container,#f0f2ec);text-align:left}
 .cfacc div{display:grid}.cfacc b{font-size:18px;letter-spacing:.5px}
-@media(max-width:600px){dialog#buy{border-radius:28px 28px 0 0;margin:auto auto 0;width:100%;max-width:100%}dialog#coffee{border-radius:28px 28px 0 0;margin:auto auto 0;width:100%;max-width:100%}}
+@media(max-width:600px){dialog#inst{border-radius:28px 28px 0 0;margin:auto auto 0;width:100%;max-width:100%}dialog#buy{border-radius:28px 28px 0 0;margin:auto auto 0;width:100%;max-width:100%}dialog#coffee{border-radius:28px 28px 0 0;margin:auto auto 0;width:100%;max-width:100%}}
 .camc{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:14px 16px;margin:0 0 14px;border-radius:20px;background:var(--md-primary-container,#cdeda3);color:var(--md-on-primary-container,#102000)}
 .camt{display:grid;gap:2px}.camt small{opacity:.8;font-size:13px;line-height:1.4}
 .camb{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;flex:none}
@@ -629,6 +637,7 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   <div class="card links"><h3>Dữ liệu</h3>
     <button class="li" data-go="mon-an"><b>Kho món</b><small id="khon">Thêm, sửa, ẩn món</small><span>›</span></button>
     <button class="li" id="coffeeli" hidden><b>☕ Mời mình ly cà phê</b><small>Ủng hộ để app luôn miễn phí</small><span>›</span></button>
+    <button class="li" id="installli" data-install hidden><b>📲 Cài app lên điện thoại</b><small>Thêm Cơm nhà ra màn hình chính</small><span>›</span></button>
     <button class="li" id="introli"><b>Xem lại hướng dẫn</b><small>Cách dùng Cơm nhà trong 5 bước</small><span>›</span></button>
     <button class="li" id="syncli"><b>Đồng bộ và tài khoản</b><small id="syncn"></small><span>›</span></button>
     <button class="li" data-mute></button>
@@ -640,6 +649,7 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   <div class="hello"><h2 id="hhi">Hôm nay</h2><p class="lead" id="hdate"></p></div>
   <div id="hnext"></div>
   <div id="hprog"></div>
+  <div class="instc noprint" id="instc" hidden><img src="icon-192.png" alt="" width="48" height="48"><div><b>Cài Cơm nhà lên điện thoại</b><small>Mở nhanh từ màn hình chính, toàn màn hình như app thật.</small></div><button class="pri" data-install>Cài app</button><button class="instx" id="instx" aria-label="Ẩn">✕</button></div>
   <h3>Các bữa hôm nay</h3>
   <div id="hmeals" class="hmeals"></div>
   <div class="hrow"><h3>Khám phá món</h3><button class="ghost" data-go="mon-an">Xem tất cả ›</button></div>
@@ -742,6 +752,10 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
     <div class="indots" id="indots"></div>
     <div class="inact" id="inact"></div>
   </div>
+</dialog>
+<dialog id="inst" aria-labelledby="insttitle">
+  <div class="dh"><h3><span id="insttitle">Cài Cơm nhà lên màn hình chính</span><button id="instclose" aria-label="Đóng">✕</button></h3></div>
+  <div class="instb" id="instb"></div>
 </dialog>
 <dialog id="buy" aria-labelledby="buytitle">
   <div class="dh"><h3><span id="buytitle">Mua online</span><button id="buyclose" aria-label="Đóng">✕</button></h3></div>
@@ -1764,6 +1778,41 @@ q('impf').onsubmit=e=>{e.preventDefault();const u=q('impurl').value.trim();if(!/
 q('impcam').onclick=()=>q('impin').click();
 q('impin').onchange=async e=>{const fs=[...(e.target.files||[])].slice(0,3);e.target.value='';if(!fs.length)return;
   try{const urls=await Promise.all(fs.map(f=>shrink(f,1600)));importDish({images:urls.map(u=>u.split(',')[1])})}catch(err){toast('Không mở được ảnh này.')}};
+
+/* ---------- cài app lên màn hình chính ---------- */
+let instEvt=null;
+const UA=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const inApp=/Zalo|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|TikTok|musical_ly/i.test(UA);
+const isMobile=isIOS||/Android/i.test(UA);
+const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const SHARE_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+const PLUS_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+function renderInstall(){const can=!installed()&&(isMobile||instEvt);
+  q('installli').hidden=!can;
+  q('instc').hidden=!can||!!ls.get('comnha.instx',0)}
+async function openInstall(){
+  if(instEvt){const e=instEvt;instEvt=null;e.prompt();const r=await e.userChoice.catch(()=>({}));if(r.outcome==='accepted')toast('Đang cài Cơm nhà lên máy…');renderInstall();return}
+  const ico=x=>`<span class="ico">${x}</span>`,url=location.origin+'/';
+  let h;
+  if(inApp)h=`<div class="warn">Bạn đang mở Cơm nhà <b>bên trong ${/Zalo/i.test(UA)?'Zalo':/Messenger|FBAN|FBAV|FB_IAB|FBIOS/i.test(UA)?'Messenger / Facebook':'một ứng dụng khác'}</b>, ở đây không cài được.</div>
+    <ol><li>Bấm nút ${ico('⋯')} hoặc ${ico('⋮')} ở góc màn hình.</li><li>Chọn <b>${isIOS?'Mở bằng Safari':'Mở bằng trình duyệt'}</b>.</li><li>Trong trình duyệt, bấm lại <b>Cài app</b> ở trang Hôm nay.</li></ol>
+    <p class="note">Không thấy nút đó? Sao chép link rồi dán vào ${isIOS?'Safari':'Chrome'}:</p><button class="tonal instcopy" data-instcopy>Sao chép link ${esc(url.replace(/^https?:\/\//,''))}</button>`;
+  else if(isIOS){const safari=!/CriOS|FxiOS|EdgiOS|OPiOS/.test(UA);
+    h=`<ol><li>Bấm nút <b>Chia sẻ</b> ${ico(SHARE_ICO)} ${safari?'ở <b>thanh dưới cùng</b> của Safari (chạm nhẹ đáy màn hình nếu thanh đang ẩn)':'ở <b>góc trên bên phải</b>, cạnh thanh địa chỉ'}.</li>
+      <li><b>Kéo bảng lên</b>, tìm và bấm ${ico(PLUS_ICO)} <b>Thêm vào MH chính</b> (Add to Home Screen).</li>
+      <li>Bấm <b>Thêm</b> ở góc trên bên phải. Icon bát cơm sẽ hiện trên màn hình chính.</li></ol>
+      ${safari?'':'<p class="note">Không thấy mục đó thì mở link bằng Safari rồi làm lại.</p>'}`}
+  else h=`<ol><li>Bấm nút ${ico('⋮')} ở góc trên bên phải của Chrome.</li><li>Chọn <b>Thêm vào màn hình chính</b> hoặc <b>Cài đặt ứng dụng</b>.</li><li>Bấm <b>Cài đặt</b> / <b>Thêm</b>.</li></ol>`;
+  q('instb').innerHTML=h+'<p class="note">Cài xong, mở Cơm nhà từ icon trên màn hình chính: toàn màn hình, mở nhanh, dùng được cả khi mất mạng.</p>';
+  q('inst').showModal()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;renderInstall()});
+addEventListener('appinstalled',()=>{instEvt=null;renderInstall();toast('Đã cài Cơm nhà lên màn hình chính 🎉')});
+document.addEventListener('click',e=>{if(e.target.closest('[data-install]')){e.preventDefault();openInstall();return}
+  if(e.target.closest('[data-instcopy]'))copy(location.origin+'/','Đã sao chép link. Dán vào trình duyệt để mở.')});
+q('instclose').onclick=()=>q('inst').close();
+q('instx').onclick=()=>{ls.set('comnha.instx',1);renderInstall();toast('Đã ẩn. Cài sau ở Cài đặt → Cài app lên điện thoại.')};
+renderInstall();
 
 /* ---------- khởi động ---------- */
 /* hiệu ứng gợn sóng khi bấm nút (Material) */
