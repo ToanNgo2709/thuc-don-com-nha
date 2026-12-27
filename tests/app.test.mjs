@@ -399,6 +399,21 @@ test("Hôm nay: thẻ bữa sắp tới, đổi món, đã nấu, mở kho món 
   await ctx.close();
 });
 
+test("đi chợ: nút 🛒 mở cửa hàng tìm đúng món, không làm tick món đó", async () => {
+  const meals = { [dayKey(0) + "_toi"]: { s: { man0: "m17", side0: "c02", trang0: "t05" } } };
+  const { page, errors, close } = await open({ dishes: {}, meals, settings: { main: MAIN } }, { hash: "di-cho" });
+  const b = page.locator("#shop [data-buy]").first();
+  const name = await b.getAttribute("data-buy");
+  await b.click();
+  assert.ok(await page.isVisible("#buy"));
+  assert.equal(await page.$eval("#shop [data-buy]", (x) => x.closest("label").querySelector("input[type=checkbox]").checked), false, "bấm 🛒 không tick món");
+  const href = await page.getAttribute('#buy a[data-shop="bhx"]', "href");
+  assert.equal(href, "https://www.bachhoaxanh.com/tim-kiem?key=" + encodeURIComponent(name));
+  assert.equal(await page.locator("#buy a[data-shop]").count(), 3);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
 const FAKE_GSI = "window.google={accounts:{id:{initialize(o){window.__gsi=o},renderButton(el){const b=document.createElement('button');b.id='fakeg';b.textContent='Đăng nhập bằng Google';b.onclick=()=>window.__gsi.callback({credential:'h.p.s'});el.append(b)},disableAutoSelect(){}}}};";
 async function withAuth(page, linked) {
   const calls = [];

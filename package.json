@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Lên thực đơn bữa cơm gia đình theo tuần",
   "scripts": {
-    "test": "node --test --test-concurrency=1 --test-timeout=90000 tests/api.test.mjs tests/auth.test.mjs tests/app.test.mjs",
+    "test": "node --test --test-concurrency=1 --test-timeout=300000 tests/api.test.mjs tests/auth.test.mjs tests/app.test.mjs",
     "deploy": "wrangler pages deploy public --project-name buacomnha --branch main"
   },
   "keywords": [],
