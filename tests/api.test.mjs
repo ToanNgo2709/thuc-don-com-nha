@@ -178,3 +178,30 @@ test("thêm món từ link: đọc dữ liệu Recipe của trang, AI quy đổi
     assert.doesNotMatch(prompt, /quảng cáo/, "có dữ liệu Recipe thì bỏ chữ thừa trong trang");
   } finally { globalThis.fetch = real; }
 });
+
+test("lịch: link chỉ xem, đúng chuẩn iCalendar, tắt thì link hết dùng", async () => {
+  const code = "abcdefgh12", ev = [{ i: "2026-12-28_toi", s: "20261228T183000", e: "20261228T193000", t: "🍚 Bữa tối: Cá kho tộ, Canh; rau ngót " + "nấu tôm ".repeat(12), d: "Nguyên liệu:\n- cá lóc 600 g" }, { i: "2026-12-28_radong", s: "20261227T200000", e: "20261227T201500", t: "❄️ Rã đông: cá lóc", d: "x", a: true }];
+  const post = (b) => call("/api/cal", { body: { code, ...b } });
+  assert.equal((await post({ action: "on", ev })).status, 403, "gia đình chưa có dữ liệu");
+  await call("/api/data?code=" + code, { body: { ops: [{ c: "shop", i: "a", d: { v: 1 } }] } });
+  assert.equal((await post({ action: "save", ev })).status, 404, "chưa bật");
+  const { t } = (await post({ action: "on", ev })).j;
+  assert.match(t, /^[a-f0-9]{32}$/);
+  assert.equal((await post({ action: "on", ev })).j.t, t, "bật lần nữa vẫn một link");
+  const get = (x) => handle(new Request("https://x.test/api/cal?t=" + x), env);
+  const r = await get(t), body = await r.text();
+  assert.match(r.headers.get("content-type"), /^text\/calendar/);
+  assert.ok(!body.includes(code), "không lộ mã gia đình");
+  for (const l of body.split("\r\n")) assert.ok(Buffer.byteLength(l) <= 75, l);
+  const flat = body.replace(/\r\n /g, "");
+  assert.ok(flat.includes("SUMMARY:🍚 Bữa tối: Cá kho tộ\\, Canh\\; rau ngót nấu tôm"));
+  assert.ok(flat.includes("DESCRIPTION:Nguyên liệu:\\n- cá lóc 600 g\r\n"));
+  assert.ok(flat.includes("DTSTART;TZID=Asia/Ho_Chi_Minh:20261228T183000"));
+  assert.equal(flat.match(/BEGIN:VALARM/g).length, 1);
+  assert.equal((await post({ action: "save", ev: [{ ...ev[0], s: "x\r\nBEGIN:VEVENT" }] })).status, 400);
+  await post({ action: "save", ev: [] });
+  assert.ok(!(await (await get(t)).text()).includes("BEGIN:VEVENT"));
+  assert.equal((await get(code)).status, 404);
+  await post({ action: "off" });
+  assert.equal((await get(t)).status, 404);
+});

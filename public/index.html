@@ -224,10 +224,11 @@ body[data-view=hom-nay] .appbar .week{display:none}
 .shopcost .hbar{margin:8px 0 6px}.hbar.over i{background:var(--man)}
 .shopcost .grp{margin-top:8px}
 #budn button{margin-left:6px;min-height:36px}
+.payb .calt{display:grid;grid-template-columns:1fr 1fr;gap:12px}.payb a.pri{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:48px;padding:0 20px;border-radius:24px;background:var(--md-primary);color:var(--md-on-primary);font-weight:500}.payb ol{margin:0;padding:0 0 0 20px;font-size:14px;line-height:1.5}
 .payb{padding:4px 20px 20px;display:grid;gap:12px}.payb p{margin:0}.payb form{display:grid;gap:12px}.payb .improw button{flex:none}
 .payb label.ck{display:flex;gap:10px;align-items:center;min-height:40px}.payb label.ck input{width:20px;height:20px;flex:none}
 .payr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--md-outline-variant)}.payr>div{flex:1;min-width:0}.payr small{display:block;color:var(--md-on-surface-variant)}.payr button{flex:none}
-@media(max-width:600px){dialog#pay,dialog#swap{border-radius:28px 28px 0 0;margin:auto auto 0;width:100%;max-width:100%}}
+@media(max-width:600px){dialog#pay,dialog#swap,dialog#fitem,dialog#cal{border-radius:28px 28px 0 0;margin:auto auto 0;width:100%;max-width:100%}}
 .shopcost b{font-size:16px}.shopcost small{opacity:.85}
 .instc{display:flex;align-items:center;gap:12px;margin:16px 0 0;padding:14px 12px 14px 14px;border-radius:20px;background:var(--md-primary-container,#c2f0a0);color:var(--md-on-primary-container,#0d2000)}
 .instc img{border-radius:12px;flex:none}.instc div{flex:1;min-width:0}.instc b{display:block}.instc small{display:block;opacity:.85;line-height:1.35}
@@ -376,6 +377,9 @@ details.set>summary .chev{color:var(--md-primary);font-weight:500}
 .quick button.pri{background:var(--md-primary);color:var(--md-on-primary);border-color:transparent}
 .fchip{background:var(--md-surface-lowest);border:1px solid var(--md-outline-variant);border-radius:8px;padding:2px 2px 2px 12px}
 .fchip b{color:var(--md-primary);font-weight:500}
+.fchip{padding-left:0}.fchip .fit{color:var(--md-on-surface);padding:0 0 0 12px;border-radius:8px;text-align:left}.fchip .fit small{color:var(--md-on-surface-variant);margin-left:4px}
+.fchip.soon{background:light-dark(#fff3e0,#4a3410);border-color:light-dark(#e0a34a,#a87a2c)}.fchip.late{border-color:var(--man)}.fchip.soon .fit small,.fchip.late .fit small{color:inherit;font-weight:500}
+.soonc{background:light-dark(#fff3e0,#3d2c10);color:light-dark(#4e2a00,#ffdcab);border-radius:20px;padding:14px 16px;margin:16px 0 0;display:grid;gap:8px}.soonc p{margin:0}.soonc ul{margin:0;padding:0 0 0 18px}
 .chip{border-radius:8px;border-color:var(--md-outline-variant);background:var(--md-surface-lowest)}
 
 /* nút phân đoạn (Thực đơn | Đi chợ) */
@@ -658,6 +662,7 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
 <section id="v-hom-nay" hidden>
   <div class="hello"><h2 id="hhi">Hôm nay</h2><p class="lead" id="hdate"></p></div>
   <div id="hnext"></div>
+  <div id="hsoon"></div>
   <div id="hprog"></div>
   <div class="instc noprint" id="instc" hidden><img src="icon-192.png" alt="" width="48" height="48"><div><b>Cài Cơm nhà lên điện thoại</b><small>Mở nhanh từ màn hình chính, toàn màn hình như app thật.</small></div><button class="pri" data-install>Cài app</button><button class="instx" id="instx" aria-label="Ẩn">✕</button></div>
   <h3>Các bữa hôm nay</h3>
@@ -678,7 +683,7 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
 <section id="v-buoc-3" hidden data-tab="menu">
   <div class="seg noprint" id="stab"><button data-st="menu" aria-pressed="true">Thực đơn</button><button data-st="shop" aria-pressed="false">Đi chợ</button></div>
   <div id="pmenu">
-  <div class="hrow" style="margin-top:0"><h2 style="margin:0">Thực đơn tuần</h2><div class="grp"><button id="printmenu" class="pri">In thực đơn</button><button data-go="buoc-2">Sửa từng món</button><button data-spin>Quay thực đơn mới</button><button id="copyweek">Gửi thực đơn</button></div></div>
+  <div class="hrow" style="margin-top:0"><h2 style="margin:0">Thực đơn tuần</h2><div class="grp"><button id="printmenu" class="pri">In thực đơn</button><button data-go="buoc-2">Sửa từng món</button><button data-spin>Quay thực đơn mới</button><button id="copyweek">Gửi thực đơn</button><button data-cal>📅 Đưa vào lịch</button></div></div>
   <p class="phead" id="phead"></p>
   <div id="menu"></div>
   <div class="sum" id="sum"></div>
@@ -701,7 +706,9 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
   <p class="note">Nhập nhiều thứ cách nhau dấu phẩy. Không ghi số lượng thì coi như đủ dùng.</p>
   <div class="quick" id="fquick"></div>
   <h3>Đang có trong tủ</h3>
+  <label class="sw" style="margin:0 0 12px"><input type="checkbox" id="fzall"><span><b>❄️ Thịt cá mua về để ngăn đá</b><small>Bật lên thì thịt, cá, hải sản trong tủ và mua sau này tự tính theo ngăn đá (khoảng 3 tháng).</small></span></label>
   <div class="fridge" id="flist"></div>
+  <p class="note" id="fnote" hidden>Bấm vào tên để sửa ngày cho vào tủ hoặc chuyển sang ngăn đá. Hạn dùng là mức gợi ý chung, nhớ xem và ngửi trước khi nấu.</p>
   <div class="spincard" style="margin-top:24px"><div><b>Lên thực đơn từ tủ lạnh</b><small>Quay cả tuần, ưu tiên món dùng đồ đang có.</small></div><button data-spin class="pri spinbtn">Quay thực đơn từ tủ lạnh</button></div>
   <h3>Món nấu được</h3>
   <div id="flone"></div>
@@ -780,6 +787,17 @@ dialog{border-radius:28px;background:var(--md-surface-high);box-shadow:var(--e3)
 <dialog id="swap" aria-labelledby="swtitle">
   <div class="dh"><h3><span id="swtitle">Đổi món cho vừa ngân sách</span><button id="swclose" aria-label="Đóng">✕</button></h3></div>
   <div class="payb"><p class="note" id="swn"></p><div id="swlist"></div></div>
+</dialog>
+<dialog id="fitem" aria-labelledby="fititle">
+  <div class="dh"><h3><span id="fititle"></span><button id="ficlose" aria-label="Đóng">✕</button></h3></div>
+  <div class="payb"><p class="note" id="fin2"></p>
+    <label class="f">Ngày cho vào tủ<input type="date" id="fidate"></label>
+    <label class="ck"><input type="checkbox" id="fiz"><span>❄️ Để ngăn đá</span></label>
+    <button type="button" id="fiok" class="pri">Vẫn còn tốt, nhắc lại sau 2 ngày</button></div>
+</dialog>
+<dialog id="cal" aria-labelledby="caltitle">
+  <div class="dh"><h3><span id="caltitle">Thực đơn trong lịch điện thoại</span><button id="calclose" aria-label="Đóng">✕</button></h3></div>
+  <div class="payb" id="calb"></div>
 </dialog>
 <dialog id="buy" aria-labelledby="buytitle">
   <div class="dh"><h3><span id="buytitle">Mua online</span><button id="buyclose" aria-label="Đóng">✕</button></h3></div>
@@ -1119,7 +1137,7 @@ const FIRST=!ls.get(LS,null);
 function applyOp({c,i,d}){S[c]=S[c]||{};if(d===null)delete S[c][i];else S[c][i]=d}
 function saveLocal(){ls.set(LS,S)}
 function put(c,i,d){const o={c,i,d};applyOp(o);saveLocal();if(code){queue.push(o);ls.set(LQ,queue);flush()}render()}
-function adopt(j){S.dishes=j.dishes||{};S.meals=j.meals||{};S.settings=j.settings||{};S.shop=j.shop||{};for(const o of queue)applyOp(o);saveLocal();render()}
+function adopt(j){S.dishes=j.dishes||{};S.meals=j.meals||{};S.settings=j.settings||{};S.shop=j.shop||{};for(const o of queue)applyOp(o);saveLocal();render();calSoon()}
 async function api(method,body){const r=await fetch(API+'/api/data?code='+encodeURIComponent(code),{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Lỗi '+r.status));return j}
 async function flush(){
   if(busy||!code||!queue.length)return;busy=true;const ops=queue.slice(),c=code;
@@ -1192,16 +1210,20 @@ function plan(all,bias=0){
   const used=all?new Set():weekUsed();
   let lastP='',lastSide='',n=0,fu=0;
   const fr=fridge().map(f=>({...f,left:f.q==null?Infinity:f.q}));
-  const hits=d=>(d.g||[]).map(parseIng).filter(p=>fr.some(f=>f.left>0&&matchF(lc(p.n),f)));
+  /* đồ sắp hết hạn được ưu tiên gấp ba, xếp vào bữa còn kịp; tới bữa đó đã quá hạn thì không ưu tiên nữa */
+  const td=ymd(new Date());let dk0=td;
+  const fw=f=>{const l=daysLeft(f,dk0<td?td:dk0);return l==null?40:dk0<td?(l<=1?0:40):l<0?0:l<=1?120:40};
+  const hitF=p=>fr.find(f=>f.left>0&&matchF(lc(p.n),f)&&fw(f)>0);
+  const hits=d=>(d.g||[]).map(parseIng).filter(hitF);
   const ws=ymd(weekDays()[0]),last={};
   for(const[k,m]of Object.entries(S.meals)){const dk=k.slice(0,10);if(dk>=ws||!m)continue;const cur=m.s&&typeof m.s==='object'?Object.values(m.s):[m.main,m.side];for(const id of cur)if(id&&(!last[id]||last[id]<dk))last[id]=dk}
   // món vừa ăn tuần trước ít được chọn lại, món lâu chưa ăn được ưu tiên hơn
   const rec=d=>{const l=last[d.id];if(!l)return 1.2;const gap=(new Date(ws+'T12:00')-new Date(l+'T12:00'))/864e5;return gap<=7?.12:gap<=14?.45:1};
   const cheap={};
   if(bias)for(const t of new Set(sl.map(stype))){const L=act.filter(d=>fits(d,t)).map(d=>[d.id,dishCost(d)]),C=L.filter(x=>x[1]>0),avg=C.reduce((a,x)=>a+x[1],0)/(C.length||1)||1;for(const[id,c]of L)cheap[id]=Math.exp(-bias*(c>0?c/avg:1))}
-  const bonus=d=>rec(d)*(fr.length?1+40*hits(d).length:1)*(cheap[d.id]??1);
+  const bonus=d=>rec(d)*(fr.length?1+hits(d).reduce((t,p)=>t+fw(hitF(p)),0):1)*(cheap[d.id]??1);
   for(const k of ks){
-    const cur=all?{}:{...mealOf(k)},ps=new Set(),veg=!!chayDay(k.slice(0,10));
+    const cur=all?{}:{...mealOf(k)},ps=new Set(),veg=!!chayDay(k.slice(0,10));dk0=k.slice(0,10);
     for(const s of sl){
       const t=stype(s);let d=ds[cur[s]],nw=false;
       if(!d||!fits(d,t)){
@@ -1213,7 +1235,7 @@ function plan(all,bias=0){
         d=choose(p,rule(k,t),bonus);cur[s]=d.id;n++;nw=true;
       }
       used.add(d.id);if(t==='man')ps.add(d.p);
-      if(fr.length){const h=hits(d);if(h.length&&nw)fu++;for(const p of h){const f=fr.find(f=>f.left>0&&matchF(lc(p.n),f));if(!f)continue;if(p.q!=null&&f.q!=null&&unitOk(f.u,p.u))f.left-=p.q*mult(k);else f.left=0}}
+      if(fr.length){const h=hits(d);if(h.length&&nw)fu++;for(const p of h){const f=hitF(p);if(!f)continue;if(p.q!=null&&f.q!=null&&unitOk(f.u,p.u))f.left-=p.q*mult(k);else f.left=0}}
     }
     const m0=ds[cur.man0];if(m0)lastP=m0.p;const s0=ds[cur.side0];if(s0)lastSide=s0.t;
     res[k]=cur;
@@ -1397,12 +1419,12 @@ const ticked=id=>!!(S.shop||{})[tickId(id)];
 /* mua xong tự vào tủ: dấu tích nhớ đã thêm gì ({n,q,u,added}) để bỏ tích thì lấy ra đúng phần đó */
 function bought(){const w=ymd(weekDays()[0])+'_';return Object.entries(S.shop||{}).filter(([k,v])=>k.startsWith(w)&&v&&v.f&&typeof v.f.n==='string').map(([,v])=>v.f)}
 function buyToFridge(e){const n=parseFridge(e.n).n,q=e.has&&e.need>1e-6?Math.round(e.need*100)/100:null,u=q==null?'':e.u,items=fridge(),ex=items.find(f=>f.n===n);
-  if(!ex){items.push({n,q,u});setFridge(items);return{n,q,u,added:true}}
+  if(!ex){items.push(newF(n,q,u));setFridge(items);return{n,q,u,added:true}}
   if(q==null||ex.q==null)return{n,q:null,u:'',added:false};
-  if(ex.u===u){ex.q+=q;setFridge(items);return{n,q,u,added:false}}
+  if(ex.u===u){const o=topUp(ex);ex.q+=q;setFridge(items);return{n,q,u,added:false,...(o?{o}:{})}}
   return{n,q:null,u:'',added:false}}
 function unbuy(r){const items=fridge(),i=items.findIndex(f=>f.n===r.n);if(i<0)return;const ex=items[i];
-  if(r.q!=null&&ex.q!=null&&ex.u===r.u){ex.q-=r.q;if(ex.q<=1e-6){if(r.added)items.splice(i,1);else return}}
+  if(r.q!=null&&ex.q!=null&&ex.u===r.u){ex.q-=r.q;if(r.o){ex.a=r.o.a;ex.z=r.o.z;ex.x=r.o.x}if(ex.q<=1e-6){if(r.added)items.splice(i,1);else return}}
   else if(r.added&&r.q==null)items.splice(i,1);else return;
   setFridge(items)}
 /* nhóm theo quầy */
@@ -1433,8 +1455,50 @@ function lead(t,known){const m=t.match(/^(\d+(?:[.,]\d+)?)\s*([^\d\s]*)\s+(.+)$/
   if(w&&UN[w]){if(isK(w+' '+rest)&&!isK(rest))return{n:w+' '+rest,q,u:''};let u=UN[w];if(u==='kg'){q*=1000;u='g'}if(u==='l'){q*=1000;u='ml'}if(u==='chục'){q*=10;u=''}return{n:rest,q,u}}
   return{n:(w?w+' ':'')+rest,q,u:''}}
 function parseFridge(raw,known){const t=lc(raw).replace(/\s+/g,' ');const tr=parseIng(t);let n=tr.n,q=tr.q,u=tr.u;const L=lead(n,known||knownNames());if(L){n=L.n;if(q==null){q=L.q;u=L.u}}return{n:canon(n).slice(0,40),q:q>0?q:null,u:u||''}}
-function fridge(){const v=(S.settings.fridge||{}).items;if(!Array.isArray(v))return[];const known=knownNames();return v.filter(x=>x&&typeof x.n==='string'&&x.n.trim()).slice(0,200).map(x=>{const P=parseFridge(x.n,known),has=typeof x.q==='number'&&x.q>0;const f={n:P.n,q:has?x.q:P.q,u:has?(typeof x.u==='string'?x.u.slice(0,8):''):P.u};f.keys=fkeys(f.n);return f})}
-const setFridge=items=>put('settings','fridge',{items:items.map(({n,q,u})=>({n,q,u}))});
+function fridge(){const v=(S.settings.fridge||{}).items;if(!Array.isArray(v))return[];const known=knownNames();return v.filter(x=>x&&typeof x.n==='string'&&x.n.trim()).slice(0,200).map(x=>{const P=parseFridge(x.n,known),has=typeof x.q==='number'&&x.q>0;const f={n:P.n,q:has?x.q:P.q,u:has?(typeof x.u==='string'?x.u.slice(0,8):''):P.u};if(/^\d{4}-\d\d-\d\d$/.test(x.a))f.a=x.a;if(x.z)f.z=true;if(x.x>0)f.x=+x.x;f.keys=fkeys(f.n);return f})}
+const setFridge=items=>put('settings','fridge',{items:items.map(({n,q,u,a,z,x})=>({n,q,u,...(a?{a}:{}),...(z?{z}:{}),...(x?{x}:{})}))});
+/* ---------- đồ để lâu trong tủ: a = ngày cho vào, z = ngăn đá, x = số ngày gia hạn khi bấm "Vẫn còn tốt" ---------- */
+/* số ngày nên dùng trong ngăn mát (mức gợi ý, tính dè dặt); 0 = đồ khô, không nhắc */
+const LIFE=[[/khô|hộp|^(miến|bún|mì|gạo|nếp|bột|đường|muối|mộc nhĩ|nấm hương|rong biển|ruốc|me|kem)( |$)|^(đậu xanh|đậu phộng|bánh quy|bánh đa)/,0],
+  [/^trứng/,28],[/^giò sống/,2],[/^(chả cá|cá viên)/,3],[/^(chả|giò|nem|xúc xích|lạp xưởng|pate)( |$)/,7],[/^(sữa chua|dưa cải)/,14],
+  [/^(cá|tôm|tép|mực|cua|ghẹ|ngao|nghêu|hến|lươn|ốc|hàu|sò|thịt xay)( |$)/,2],[/^(thịt|sườn|xương|chân giò|bò|bắp bò|gà|cánh gà|đùi gà|ức gà|vịt|ếch|lòng|gan|heo|lợn|ba chỉ|nạc vai)( |$)/,3],
+  [/^đậu (phụ|hũ|hủ|khuôn)/,4],[/^(bắp cải|cải bắp|cải thảo|củ|cà rốt|khoai|bí|su hào|su su|hành tây|hành tím|tỏi|gừng|sả|riềng)( |$)/,14],
+  [/^(rau|cải|mồng tơi|hành lá|hẹ|thì là|giá|ngọn|lá|nấm|măng tây|súp lơ|bông cải|cần tây)( |$)/,4]];
+const lifeOf=n=>{const c=canon(n),l=LIFE.find(([r])=>r.test(c));return l?l[1]:7};
+/* nhà mình trữ đông: S.settings.freeze = {on}; áp dụng cho thịt cá sống (loại chỉ để ngăn mát được 2-3 ngày) */
+const freezes=n=>{const l=lifeOf(n);return !!S.settings.freeze?.on&&l>0&&l<=3};
+const newF=(n,q,u)=>({n,q,u,a:ymd(new Date()),...(freezes(n)?{z:true}:{})});
+const dayGap=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+/* còn mấy ngày nên dùng, tính tới ngày dk; null = không nhắc (đồ khô hoặc chưa rõ ngày) */
+function daysLeft(f,dk=ymd(new Date())){const l=f.z?90:lifeOf(f.n);return !f.a||!l?null:l+(f.x||0)-dayGap(f.a,dk)}
+const isSoon=f=>{const l=daysLeft(f);return l!=null&&l>=0&&l<=1};
+const leftTxt=l=>l<0?'quá '+-l+' ngày':l===0?'dùng hôm nay':'hạn đến mai';
+/* mua thêm thứ đang có: giữ ngày cũ cho chắc, trừ khi đồ cũ đã quá hạn (coi như đã dùng hết) */
+function topUp(ex){if(daysLeft(ex)<0){const o={a:ex.a,z:ex.z,x:ex.x};ex.a=ymd(new Date());delete ex.z;delete ex.x;if(freezes(ex.n))ex.z=true;return o}return null}
+/* bữa sắp tới dùng được đồ sắp hết hạn không: ưu tiên đổi chỗ với món đã lên trong tuần, không có thì lấy món mới */
+function soonPlan(){const save=week;week=0;try{
+  const nx=nextMeal(todayInfo());if(!nx||!nx.list.length)return null;
+  const ds=dishes(),sl=slotList(),ks=keys(),used=weekUsed(),all=fridge().filter(isSoon).sort((a,b)=>daysLeft(a)-daysLeft(b));
+  const uses=(d,f)=>(d.g||[]).some(g=>matchF(lc(parseIng(g).n),f)),veg=k=>!!chayDay(k.slice(0,10));
+  const cur=mealOf(nx.k),free=sl.filter(s=>ds[cur[s]]&&!all.some(f=>uses(ds[cur[s]],f)));
+  for(const f of all){if(nx.list.some(([,d])=>uses(d,f)))continue;
+    for(const s of free)for(const k2 of ks.slice(ks.indexOf(nx.k)+1)){if(S.meals[k2]?.done)continue;const m2=mealOf(k2);
+      for(const s2 of sl){const d2=ds[m2[s2]],d=ds[cur[s]];if(d2&&uses(d2,f)&&fits(d2,stype(s))&&fits(d,stype(s2))&&(!veg(nx.k)||isChay(d2))&&(!veg(k2)||isChay(d)))return{f,k:nx.k,m:nx.m,s,from:d,to:d2,k2,s2}}}
+    let best=null;for(const s of free){const r=rule(nx.k,stype(s));for(const d of Object.values(ds)){if(d.hidden||d.dis||used.has(d.id)||!uses(d,f)||!fits(d,stype(s))||(veg(nx.k)&&!isChay(d)))continue;
+      const w=all.filter(x=>uses(d,x)).length*4+(d.fav?2:0)+(r&&r.q&&d.q?1:0);if(!best||w>best.w)best={w,f,k:nx.k,m:nx.m,s,from:ds[cur[s]],to:d}}}
+    if(best)return best}
+  return null}finally{week=save}}
+function applySoon(){const p=soonPlan();if(!p)return;const a=mealOf(p.k),b=p.k2?mealOf(p.k2):null;undoData={[p.k]:{...a},...(b?{[p.k2]:{...b}}:{})};
+  a[p.s]=p.to.id;if(b){b[p.s2]=p.from.id;setMeal(p.k2,b)}setMeal(p.k,a);toast('Đã đổi sang '+p.to.n+' để dùng '+p.f.n+'.',true)}
+function renderSoon(){const L=fridge().map(f=>({f,l:daysLeft(f)})).filter(x=>x.l!=null&&x.l<=1).sort((a,b)=>a.l-b.l),ok=L.filter(x=>x.l>=0),late=L.filter(x=>x.l<0);
+  if(!L.length){q('hsoon').innerHTML='';return}
+  const nm=x=>esc(x.f.n)+' ('+leftTxt(x.l)+')',p=ok.length?soonPlan():null,on=p&&(p.m==='toi'?'tối nay':'trưa nay');
+  q('hsoon').innerHTML=`<div class="soonc"><b>🧊 Đồ trong tủ cần để ý</b>${ok.length?`<p>Nên dùng sớm: ${ok.slice(0,5).map(nm).join(', ')}${ok.length>5?' và '+(ok.length-5)+' thứ khác':''}.</p>`:''}${late.length?`<p>Để lâu rồi, kiểm tra trước khi ăn: ${late.slice(0,5).map(nm).join(', ')}${late.length>5?' và '+(late.length-5)+' thứ khác':''}.</p>`:''}${p?`<p>Có thể nấu <b>${esc(p.to.n)}</b> ${on} thay cho ${esc(p.from.n)}${p.k2?', món kia chuyển sang '+DN[(new Date(p.k2.slice(0,10)+'T12:00').getDay()+6)%7]:''}.</p>`:''}<div class="grp">${p?'<button type="button" class="pri" data-use>Đổi món '+on+'</button>':''}<button type="button" data-go="tu-lanh">Xem tủ lạnh</button></div></div>`}
+let fiN='';
+function renderFi(){const f=fridge().find(x=>x.n===fiN);if(!f){q('fitem').close();return}
+  const l=daysLeft(f),life=lifeOf(f.n);q('fititle').textContent=cap(f.n);q('fidate').value=f.a||'';q('fidate').max=ymd(new Date());q('fiz').checked=!!f.z;q('fiok').hidden=l==null||l>1;
+  q('fin2').textContent=!f.z&&!life?'Đồ khô, để được lâu nên app không nhắc.':!f.a?'Chưa rõ ngày cho vào tủ nên app chưa nhắc. Chọn ngày bên dưới nếu bạn nhớ.':'Đã để '+dayGap(f.a,ymd(new Date()))+' ngày. '+(f.z?'Ngăn đá: nên dùng trong khoảng 3 tháng.':'Ngăn mát: nên dùng trong khoảng '+life+' ngày.')+(l<0?' Đã quá '+-l+' ngày, kiểm tra kỹ trước khi ăn.':'')}
+function editFi(fn){const it=fridge(),f=it.find(x=>x.n===fiN);if(!f)return;fn(f);setFridge(it);renderFi()}
 let undoFridge=null,undoCook=null;
 const aiBusy=new Set();
 async function aiSuggest(mode,text){
@@ -1447,7 +1511,7 @@ function guessDish(n){const t=/sữa chua|chè|bánh|kem|thạch|trái|hoa quả
   const p=/tôm/.test(n)?'tom':/mực/.test(n)?'muc':/(^| )gà/.test(n)?'ga':/(^| )bò/.test(n)?'bo':/(^| )cá/.test(n)?'ca':/trứng/.test(n)?'trung':/đậu/.test(n)?'dau':/heo|lợn|thịt|sườn|chả|giò|xúc xích|lạp xưởng/.test(n)?'heo':'khac';
   return{n:cap(n)+(t==='man'&&/^(chả|nem|giò|xúc xích|lạp xưởng)/.test(n)?' chiên':''),t,p:t==='man'?p:'',g:[n],q:true,k:true,custom:true}}
 const fmtN=(q,u)=>String(+q.toFixed(2)).replace('.',',')+(u?' '+u:'');
-function addFridge(arr){const items=fridge(),known=knownNames();let n=0;for(const raw of arr){const p=parseFridge(raw,known),nm=p.n;if(!nm)continue;n++;const ex=items.find(f=>f.n===nm);if(ex){if(p.q!=null&&ex.q!=null&&ex.u===p.u)ex.q+=p.q;else if(p.q!=null&&ex.q!=null){ex.q=p.q;ex.u=p.u}else if(p.q!=null){ex.q=p.q;ex.u=p.u}}else items.push({n:nm,q:p.q,u:p.u})}if(n){setFridge(items);toast('Đã thêm '+n+' thứ vào tủ lạnh.')}}
+function addFridge(arr){const items=fridge(),known=knownNames();let n=0;for(const raw of arr){const p=parseFridge(raw,known),nm=p.n;if(!nm)continue;n++;const ex=items.find(f=>f.n===nm);if(ex){topUp(ex);if(p.q!=null&&ex.q!=null&&ex.u===p.u)ex.q+=p.q;else if(p.q!=null&&ex.q!=null){ex.q=p.q;ex.u=p.u}else if(p.q!=null){ex.q=p.q;ex.u=p.u}}else items.push(newF(nm,p.q,p.u))}if(n){setFridge(items);toast('Đã thêm '+n+' thứ vào tủ lạnh.')}}
 /* số suất cho một bữa: số người, gấp đôi nếu nấu dư mang cơm trưa hôm sau */
 const leftover=k=>{const c=cfg(),[dk,m]=k.split('_'),i=(new Date(dk+'T12:00').getDay()+6)%7;return c.extra&&m==='toi'&&!c.meals.includes('trua')&&(i<4||i===6)&&!chayDay(nextDk(dk))};
 const mult=k=>cfg().people*(leftover(k)?2:1);
@@ -1509,6 +1573,36 @@ function openPay(){q('payin').value='';renderPay();
   /* chưa tích gì mới mà đã ghi tiền: thường là mua hết rồi mới mở app */
   q('payall').checked=!(weekCost().fresh>0)&&toBuy().length>0&&!pays().length;q('pay').showModal();q('payin').focus()}
 function tickBuy(id){const it=shopItems().find(x=>x.id===id),ok=it&&!it.covered,cost=ok&&it.has?costOf(it.n,it.u,it.need):null,f=ok?buyToFridge(it):null;put('shop',tickId(id),{v:1,...(f?{f}:{}),...(cost?{c:cost}:{})});return f}
+/* ---------- lịch điện thoại: S.settings.cal = {t: mã link chỉ xem, trua, toi: giờ ăn, rd: nhắc rã đông} ---------- */
+const okTime=x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x||'');
+const calCfg=()=>{const v=S.settings.cal||{};return{t:/^[a-f0-9]{32}$/.test(v.t)?v.t:'',trua:okTime(v.trua)?v.trua:'11:30',toi:okTime(v.toi)?v.toi:'18:30',rd:v.rd!==false}};
+function calEvents(){const c=calCfg(),ds=dishes(),sl=slotList(),fr=fridge().filter(f=>f.z),from=new Date();from.setDate(from.getDate()-60);const min=ymd(from),ev=[],thaw={};
+  const at=(dk,hh,add)=>{const d=new Date(dk+'T'+hh+':00');d.setMinutes(d.getMinutes()+add);return ymd(d).replace(/-/g,'')+'T'+pad(d.getHours())+pad(d.getMinutes())+'00'};
+  for(const k of Object.keys(S.meals).sort()){const[dk,m]=k.split('_');if(!/^\d{4}-\d\d-\d\d$/.test(dk)||!SL[m]||dk<min||isOut(k))continue;
+    const cur=mealOf(k),L=sl.map(s=>ds[cur[s]]).filter(Boolean);if(!L.length)continue;const x=mult(k),ing={};
+    for(const d of L)for(const g of d.g||[]){const p=parseIng(g);if(!p.n)continue;const e=ing[p.n+'|'+p.u]=ing[p.n+'|'+p.u]||{n:p.n,u:p.u,q:0};if(p.q!=null)e.q+=p.q*x;
+      if(!S.meals[k].done&&(fr.some(f=>matchF(lc(p.n),f))||freezes(p.n)))(thaw[dk]=thaw[dk]||new Set()).add(p.n)}
+    ev.push({i:k,s:at(dk,c[m],0),e:at(dk,c[m],60),t:'🍚 '+SL[m]+': '+L.map(d=>d.n).join(', '),d:'Nguyên liệu cho '+x+' phần:\n'+Object.values(ing).map(e=>'- '+e.n+(e.q?' '+fmtQ(e.q,e.u):'')).join('\n')})}
+  if(c.rd)for(const[dk,s]of Object.entries(thaw)){const d=new Date(dk+'T12:00');d.setDate(d.getDate()-1);const p=ymd(d);ev.push({i:dk+'_radong',s:at(p,'20:00',0),e:at(p,'20:00',15),t:'❄️ Rã đông: '+[...s].join(', '),d:'Lấy từ ngăn đá xuống ngăn mát để kịp nấu ngày mai.',a:true})}
+  return ev.slice(-400)}
+async function calApi(body){const r=await fetch(API+'/api/cal',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,...body})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Lỗi '+r.status),{status:r.status});return j}
+/* gửi lại lịch sau khi đồng bộ xong, chỉ khi nội dung khác lần gửi trước */
+let calTm=null,calBusy=false;const LCAL='comnha.cal';
+function calSoon(){if(!code||!calCfg().t)return;clearTimeout(calTm);calTm=setTimeout(calPush,1200)}
+async function calPush(){if(calBusy)return calSoon();const t=calCfg().t;if(!code||!t||queue.length)return;const ev=calEvents(),h=t+hsh(JSON.stringify(ev));if(ls.get(LCAL,'')===h)return;
+  calBusy=true;try{await calApi({action:'save',ev});ls.set(LCAL,h)}catch(e){if(e.status===404&&calCfg().t===t)put('settings','cal',null)}finally{calBusy=false}}
+const calUrl=()=>(ZALO||!/^http/.test(location.protocol)?WEB.slice(0,-1):location.origin)+'/api/cal?t='+calCfg().t;
+function renderCal(){const c=calCfg(),u=calUrl();
+  q('calb').innerHTML=!code?'<p>Lịch tự cập nhật theo thực đơn nên cần bật <b>Đồng bộ</b> trước.</p><button type="button" class="pri" data-csync>Bật đồng bộ</button>'
+  :!c.t?'<p>Mỗi bữa thành một sự kiện trong lịch, kèm nguyên liệu cần chuẩn bị. Đổi món thì lịch tự đổi theo.</p><button type="button" class="pri" data-con>Tạo lịch nhà mình</button><p class="note">Link lịch chỉ xem được, không sửa được thực đơn.</p>'
+  :`<a class="pri" id="calsub" href="${esc(u.replace(/^https?:/,'webcal:'))}">Đăng ký trên iPhone, máy Mac</a><p class="note">Bấm rồi chọn <b>Đăng ký</b>. Muốn được nhắc rã đông thì tắt mục <b>Xóa lời nhắc</b> (Remove Alarms) nếu thấy.</p>
+   <b>Điện thoại Android (Google Calendar)</b><ol><li>Sao chép link bên dưới, gửi sang máy tính.</li><li>Mở <b>calendar.google.com</b> trên máy tính, bấm dấu <b>+</b> cạnh "Lịch khác", chọn <b>Từ URL</b>, dán link.</li><li>Lịch sẽ hiện trong app Google Calendar trên điện thoại.</li></ol>
+   <button type="button" data-ccopy>Sao chép link lịch</button>
+   <div class="calt"><label class="f">Giờ bữa trưa<input type="time" id="caltrua" value="${c.trua}"></label><label class="f">Giờ bữa tối<input type="time" id="caltoi" value="${c.toi}"></label></div>
+   <label class="ck"><input type="checkbox" id="calrd"${c.rd?' checked':''}><span>❄️ Nhắc rã đông lúc 20:00 tối hôm trước</span></label>
+   <p class="note">Mỗi máy đăng ký một lần. Lịch không đổi ngay tức thì: iPhone làm mới theo cài đặt của máy, Google có thể chậm tới khoảng một ngày. Ai có link đều xem được thực đơn.</p>
+   <button type="button" class="ghost" data-coff>Tắt lịch, hủy link</button>`}
+const setCal=ch=>{const{t,trua,toi,rd}={...calCfg(),...ch};put('settings','cal',{t,trua,toi,rd})};
 /* ---------- vượt ngân sách: tìm món rẻ hơn cùng loại, tính lại cả danh sách đi chợ để ra số tiền bớt được thật ---------- */
 function swaps(){
   const b=budget(),now=weekCost().tot;if(!b||now<=b)return[];
@@ -1555,8 +1649,9 @@ function renderFridge(){
   const names=new Set();for(const d of ds)for(const g of d.g||[])names.add(lc(parseIng(g).n));
   q('inglist').innerHTML=[...names].sort((a,b)=>a.localeCompare(b,'vi')).map(n=>`<option value="${esc(n)}">`).join('');
   q('fquick').innerHTML=QUICK.filter(n=>!fr.some(f=>f.n===n)).slice(0,fr.length?8:20).map(n=>`<button data-fadd="${esc(n)}">+ ${esc(n)}</button>`).join('');
-  q('flist').innerHTML=fr.length?fr.map((f,i)=>`<span class="fchip">${esc(f.n)}${f.q!=null?` <b>${esc(fmtN(f.q,f.u))}</b>`:''}<button data-fdel="${i}" aria-label="Bỏ ${esc(f.n)}">✕</button></span>`).join('')+'<button class="ghost" id="fclear">Xóa hết</button>':'<p class="note">Tủ lạnh đang trống. Nhập ở ô phía trên hoặc bấm các nút gợi ý.</p>';
-  const list=fr.length?ds.map(d=>{const gs=[...new Set((d.g||[]).map(g=>lc(parseIng(g).n)))];const have=gs.filter(g=>fr.some(f=>matchF(g,f)));return{d,gs,have}}).filter(x=>x.have.length).sort((a,b)=>(b.have.length/b.gs.length-a.have.length/a.gs.length)||(b.have.length-a.have.length)||a.d.n.localeCompare(b.d.n,'vi')):[];
+  q('flist').innerHTML=fr.length?fr.map((f,i)=>({f,i,l:daysLeft(f)})).sort((a,b)=>(a.l!=null&&a.l<=1?a.l:99)-(b.l!=null&&b.l<=1?b.l:99)||a.i-b.i).map(({f,i,l})=>`<span class="fchip${l==null||l>1?'':l<0?' late':' soon'}"><button type="button" class="fit" data-fi="${esc(f.n)}">${esc(f.n)}${f.q!=null?` <b>${esc(fmtN(f.q,f.u))}</b>`:''}${l!=null&&l<=1?` <small>${leftTxt(l)}</small>`:f.z?' <small>❄️</small>':l!=null&&dayGap(f.a,ymd(new Date()))>0?` <small>${dayGap(f.a,ymd(new Date()))} ngày</small>`:''}</button><button data-fdel="${i}" aria-label="Bỏ ${esc(f.n)}">✕</button></span>`).join('')+'<button class="ghost" id="fclear">Xóa hết</button>':'<p class="note">Tủ lạnh đang trống. Nhập ở ô phía trên hoặc bấm các nút gợi ý.</p>';
+  q('fzall').checked=!!S.settings.freeze?.on;q('fnote').hidden=!fr.length;const sn=fr.filter(isSoon),us=x=>x.have.filter(g=>sn.some(f=>matchF(g,f))).length;
+  const list=fr.length?ds.map(d=>{const gs=[...new Set((d.g||[]).map(g=>lc(parseIng(g).n)))];const have=gs.filter(g=>fr.some(f=>matchF(g,f)));return{d,gs,have}}).filter(x=>x.have.length).sort((a,b)=>us(b)-us(a)||(b.have.length/b.gs.length-a.have.length/a.gs.length)||(b.have.length-a.have.length)||a.d.n.localeCompare(b.d.n,'vi')):[];
   const lone=fr.map((f,i)=>({f,i})).filter(({f})=>!ds.some(d=>(d.g||[]).some(g=>matchF(lc(parseIng(g).n),f))));
   q('flone').innerHTML=lone.length?'<p class="note" style="margin:0 0 8px">Chưa có món nào trong kho dùng những thứ này. Bấm ✨ để AI gợi ý món và tự thêm vào kho, hoặc xem trên Google, hoặc thêm thẳng thành một món:</p>'+lone.map(({f,i})=>`<div class="quick lone"><button class="pri" data-ai="${i}"${aiBusy.has(f.n)?' disabled':''}>${aiBusy.has(f.n)?'AI đang tìm món với "'+esc(f.n)+'"…':'✨ AI gợi ý món với "'+esc(f.n)+'"'}</button><button data-web="${i}">🔎 Google</button><button data-mk="${i}">+ Thêm món "${esc(cap(f.n))}"</button></div>`).join(''):'';
   const FN=6;q('fmatch').innerHTML=list.length?(fmore?list:list.slice(0,FN)).map(({d,gs,have})=>{const miss=gs.filter(g=>!have.includes(g));return `<div class="it"><div><b class="dn" data-dish="${d.id}" data-tap tabindex="0">${esc(d.n)}</b><small>${T[d.t]} · có ${esc(have.join(', '))}${miss.length?' · cần mua '+esc(miss.join(', ')):' · đủ nguyên liệu'}</small></div><span class="tag ${d.t}">${have.length}/${gs.length}</span></div>`}).join('')+(list.length>FN?`<button class="ghost more" data-fmore style="grid-column:1/-1">${fmore?'Thu gọn ▴':'Xem thêm '+(list.length-FN)+' món ▾'}</button>`:''):`<p class="note">${fr.length?'Chưa có món nào trong kho dùng các nguyên liệu này.':'Thêm đồ vào tủ lạnh để xem món nấu được.'}</p>`;
@@ -1595,7 +1690,7 @@ function renderToday(){
       <ul>${nx.list.map(([s,d])=>`<li><em>${TS[d.t]}</em><span class="dn" data-dish="${d.id}" data-tap tabindex="0">${esc(d.n)}</span><button data-hr="${nx.k}" data-hs="${s}" aria-label="Đổi món ${esc(d.n)}" title="Đổi món">↻</button></li>`).join('')}</ul>
       <div class="hchips"><span>👥 ${mult(nx.k)} phần</span>${(c=>c?`<span>💰 ~${money(c)}</span>`:'')(mealCost(nx.k))}${mins?`<span>⏱ ${mins}</span>`:''}${all?`<span>🧊 tủ có ${has}/${all} thứ</span>`:''}</div>
       <div class="hact"><button data-dish="${nx.list[0][1].id}" data-tap>🍳 Xem cách nấu</button><button class="alt" data-cook="${nx.k}">✓ Đã nấu xong</button></div></div>`}
-  q('hnext').innerHTML=h;
+  q('hnext').innerHTML=h;renderSoon();
   const tot=t.ms.filter(x=>!x.out).length,dn=t.ms.filter(x=>x.done).length;
   q('hprog').innerHTML=tot?`<div class="hprog"><b>Hôm nay đã nấu ${dn}/${tot} bữa</b><div class="hbar"><i style="width:${tot?Math.round(dn/tot*100):0}%"></i></div></div>`:'';
   q('hmeals').innerHTML=t.ms.length?t.ms.map(x=>{const st=x.out?['','🍜 Ăn ngoài']:x.done?['ok','✓ Đã nấu']:!x.list.length?['','Chưa chọn']:nx&&nx.k===x.k?['now','Sắp tới']:['','Đã lên món'];
@@ -1738,6 +1833,14 @@ q('shop').onchange=e=>{const c=e.target.closest('[data-sh]');if(!c)return;const 
   if(c.checked){const f=tickBuy(c.dataset.sh);if(f)toast('Đã cho '+f.n+(f.q!=null?' '+fmtN(f.q,f.u):'')+' vào tủ lạnh.')}
   else{const old=(S.shop||{})[id];if(old&&old.f)unbuy(old.f);put('shop',id,null)}};
 document.addEventListener('click',e=>{if(e.target.closest('[data-pay]'))openPay();else if(e.target.closest('[data-swap]'))openSwap()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-cal]')){renderCal();q('cal').showModal()}});
+q('calclose').onclick=()=>q('cal').close();
+q('calb').onchange=e=>{const i=e.target;if(i.id==='calrd')setCal({rd:i.checked});else if(okTime(i.value))setCal(i.id==='caltrua'?{trua:i.value}:{toi:i.value})};
+q('calb').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.csync!=null){q('cal').close();q('syncbtn').click()}
+  else if(b.dataset.ccopy!=null)copy(calUrl(),'Đã sao chép link lịch.');
+  else if(b.dataset.con!=null){b.disabled=true;b.textContent='Đang tạo…';try{const j=await calApi({action:'on',ev:calEvents()});setCal({t:j.t});renderCal()}catch(err){q('cal').close();toast('Chưa tạo được lịch: '+err.message)}}
+  else if(b.dataset.coff!=null){if(!confirm('Tắt lịch? Link đang dùng trên các máy sẽ ngừng hoạt động.'))return;b.disabled=true;try{await calApi({action:'off'});ls.del(LCAL);put('settings','cal',null);renderCal()}catch(err){b.disabled=false;q('cal').close();toast('Chưa tắt được: '+err.message)}}};
 q('payclose').onclick=()=>q('pay').close();q('swclose').onclick=()=>q('swap').close();
 q('payf').onsubmit=e=>{e.preventDefault();const v=parseMoney(q('payin').value);if(v<1000||v>1e8){q('payn').textContent='Chưa hiểu số tiền, nhập như 640k hoặc 1,2 triệu nhé.';return q('payin').focus()}
   if(q('payall').checked)for(const x of toBuy())if(!ticked(x.id))tickBuy(x.id);
@@ -1854,7 +1957,15 @@ q('flone').onclick=async e=>{const a=e.target.closest('[data-ai]');if(a){const f
     catch(err){toast(err.message)}finally{aiBusy.delete(f.n);renderFridge()}return}
   const w=e.target.closest('[data-web]');if(w){const f=fridge()[+w.dataset.web];if(f)google('món ngon từ '+f.n);return}
   const b=e.target.closest('[data-mk]');if(!b)return;const f=fridge()[+b.dataset.mk];if(!f)return;const d=guessDish(f.n);put('dishes','u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),clean(d));toast('Đã thêm món "'+d.n+'" vào kho.')};
-q('flist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='fclear'){const old=fridge();setFridge([]);toast('Đã xóa hết đồ trong tủ lạnh.',true);undoFridge=old;return}if(b.dataset.fdel!=null){const it=fridge();it.splice(+b.dataset.fdel,1);setFridge(it)}};
+q('hsoon').onclick=e=>{if(e.target.closest('[data-use]'))applySoon()};
+q('fzall').onchange=e=>{const on=e.target.checked;put('settings','freeze',on?{on}:null);if(!on)return toast('Từ giờ thịt cá mới mua tính theo ngăn mát. Đồ đang để ngăn đá giữ nguyên.');
+  const it=fridge();let n=0;for(const f of it)if(!f.z&&freezes(f.n)){f.z=true;delete f.x;n++}if(n)setFridge(it);toast(n?'Đã chuyển '+n+' thứ sang ngăn đá.':'Thịt cá mua về sẽ tự tính theo ngăn đá.')};
+q('ficlose').onclick=()=>q('fitem').close();
+q('fidate').onchange=e=>{const v=e.target.value;if(v&&v<=ymd(new Date()))editFi(f=>{f.a=v;delete f.x})};
+/* lấy khỏi ngăn đá thì đếm lại từ hôm nay */
+q('fiz').onchange=e=>{const z=e.target.checked;editFi(f=>{delete f.x;if(z){f.z=true;f.a=f.a||ymd(new Date())}else{delete f.z;f.a=ymd(new Date())}})};
+q('fiok').onclick=()=>{editFi(f=>{f.x=(f.x||0)+3-daysLeft(f)});q('fitem').close();toast('Ok, app sẽ nhắc lại sau 2 ngày.')};
+q('flist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fi!=null){fiN=b.dataset.fi;renderFi();if(!q('fitem').open)q('fitem').showModal();return}if(b.id==='fclear'){const old=fridge();setFridge([]);toast('Đã xóa hết đồ trong tủ lạnh.',true);undoFridge=old;return}if(b.dataset.fdel!=null){const it=fridge();it.splice(+b.dataset.fdel,1);setFridge(it)}};
 q('copyshop').onclick=()=>{const it=shopItems().filter(e=>!e.covered);if(!it.length)return toast('Không cần mua gì thêm.');share('Đi chợ tuần '+wlabel()+' ('+cfg().people+' người)\n'+CATS.map(([c,l])=>{const g=it.filter(e=>catOf(e)===c);return g.length?'\n'+l.toUpperCase()+'\n'+g.map(e=>'- '+e.n+(e.has?': '+fmtQ(e.need,e.u):'')).join('\n'):''}).join('\n').trim(),'Đã sao chép danh sách đi chợ.')};
 q('syncbtn').onclick=()=>{renderSync();q('sync').showModal()};
 q('sclose').onclick=()=>q('sync').close();

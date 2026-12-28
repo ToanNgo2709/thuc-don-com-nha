@@ -511,6 +511,151 @@ test("gợi ý đổi món khi vượt ngân sách: bớt đúng số tiền đ�
   await close();
 });
 
+// cố định giờ trong app: 17h Thứ Tư tuần này
+const at = (day, h = 17) => new Date(`${dayKey(day)}T${String(h).padStart(2, "0")}:00:00`);
+
+test("đồ để lâu trong tủ: nhắc ở Hôm nay, đổi chỗ món để dùng kịp, hoàn tác được", async () => {
+  const wed = dayKey(2) + "_toi", fri = dayKey(4) + "_toi";
+  const meals = { [wed]: { s: { man0: "m17", side0: "c02", trang0: "t05" } }, [fri]: { s: { man0: "u1", side0: "c03", trang0: "t01" } } };
+  const dishes = { u1: { n: "Cá thử", t: "man", p: "ca", g: ["cá basa 150g"], q: true, k: true, custom: true } };
+  const items = [{ n: "cá basa", q: 300, u: "g", a: dayKey(0) }, { n: "thịt bò", q: 300, u: "g", a: dayKey(0, -1) }, { n: "miến", q: 200, u: "g", a: dayKey(0, -8) }, { n: "gạo nếp", q: null, u: "" }, { n: "tôm", q: 100, u: "g", a: dayKey(0, -1), z: true }];
+  const shared = { dishes, meals, settings: { main: MAIN, fridge: { items } }, shop: {} };
+  const { page, errors, close } = await open(shared, { server: shared, hash: "mon-an" });
+  await page.clock.setFixedTime(at(2));
+  await page.evaluate(() => { location.hash = "hom-nay"; });
+  await page.waitForTimeout(300);
+  const txt = await page.textContent("#hsoon");
+  assert.match(txt, /Nên dùng sớm: cá basa \(dùng hôm nay\)/);
+  assert.match(txt, /kiểm tra trước khi ăn: thịt bò \(quá 6 ngày\)/);
+  assert.ok(!/miến|nếp|tôm/.test(txt.split("Có thể nấu")[0]), "đồ khô, đồ ngăn đá, đồ chưa rõ ngày thì không nhắc");
+  const m0 = JSON.stringify(shared.meals);
+  await page.click("#hsoon [data-use]");
+  await page.waitForTimeout(300);
+  assert.equal(shared.meals[wed].s.man0, "u1");
+  assert.equal(shared.meals[fri].s.man0, "m17");
+  assert.equal(await page.locator("#hsoon [data-use]").count(), 0, "đã có món dùng cá");
+  await page.click("#tact");
+  await page.waitForTimeout(300);
+  assert.deepEqual(shared.meals, JSON.parse(m0));
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test("đồ để lâu trong tủ: ghi ngày khi thêm, ngăn đá, vẫn còn tốt, mua thêm đồ đã quá hạn", async () => {
+  const items = [{ n: "cá basa", q: 300, u: "g", a: dayKey(0) }, { n: "thịt bò", q: 100, u: "g", a: dayKey(0, -1) }, { n: "cà chua", q: 3, u: "quả" }];
+  const shared = { dishes: {}, meals: {}, settings: { main: MAIN, fridge: { items } }, shop: {} };
+  const { page, errors, close } = await open(shared, { server: shared, hash: "mon-an" });
+  await page.clock.setFixedTime(at(2));
+  await page.evaluate(() => { location.hash = "tu-lanh"; });
+  await page.waitForTimeout(200);
+  const get = (n) => shared.settings.fridge.items.find((f) => f.n === n);
+  assert.equal(await page.locator("#flist .fchip").first().locator(".fit").getAttribute("data-fi"), "thịt bò", "đồ cần để ý lên đầu");
+  await page.fill("#fin", "rau muống 200g, thịt bò 200g, cà chua 2 quả");
+  await page.click("#fform button");
+  await page.waitForTimeout(200);
+  assert.equal(get("rau muống").a, dayKey(2));
+  assert.deepEqual([get("thịt bò").q, get("thịt bò").a], [300, dayKey(2)], "đồ cũ quá hạn thì tính ngày mới");
+  assert.deepEqual([get("cà chua").q, get("cà chua").a], [5, undefined], "chưa rõ ngày thì không tự đoán");
+  assert.equal(get("cá basa").a, dayKey(0));
+  await page.click('[data-fi="cá basa"]');
+  await page.click("#fiok");
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator("#flist .fchip.soon, #flist .fchip.late").count(), 0);
+  await page.clock.setFixedTime(at(4));
+  await page.click('[data-fi="cá basa"]');
+  assert.equal(await page.isVisible("#fiok"), true, "2 ngày sau nhắc lại");
+  await page.check("#fiz");
+  await page.waitForTimeout(200);
+  assert.equal(get("cá basa").z, true);
+  assert.equal(await page.isVisible("#fiok"), false);
+  await page.uncheck("#fiz");
+  await page.waitForTimeout(200);
+  assert.deepEqual([get("cá basa").z, get("cá basa").a], [undefined, dayKey(4)], "rã đông thì đếm lại");
+  await page.fill("#fidate", dayKey(3));
+  await page.waitForTimeout(200);
+  assert.equal(get("cá basa").a, dayKey(3));
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test("đồ để lâu trong tủ: nhà trữ đông thì thịt cá tự tính theo ngăn đá", async () => {
+  const items = [{ n: "cá basa", q: 300, u: "g", a: dayKey(0, -1) }, { n: "rau muống", q: 300, u: "g", a: dayKey(0) }];
+  const meals = { [dayKey(0) + "_toi"]: { s: { man0: "m17", side0: "c02", trang0: "t05" } } };
+  const shared = { dishes: {}, meals, settings: { main: MAIN, fridge: { items } }, shop: {} };
+  const { page, errors, close } = await open(shared, { server: shared, hash: "tu-lanh" });
+  const get = (n) => shared.settings.fridge.items.find((f) => f.n === n);
+  await page.check("#fzall");
+  await page.waitForTimeout(200);
+  assert.deepEqual([get("cá basa").z, get("cá basa").a, get("rau muống").z], [true, dayKey(0, -1), undefined]);
+  assert.equal(await page.locator("#flist .late").filter({ hasText: "cá basa" }).count(), 0);
+  await page.fill("#fin", "tôm 200g, cà rốt 1 củ");
+  await page.click("#fform button");
+  await page.waitForTimeout(200);
+  assert.deepEqual([get("tôm").z, get("cà rốt").z], [true, undefined]);
+  await page.evaluate(() => { location.hash = "di-cho"; });
+  await page.locator('#shop label:has([data-pr="cá lóc"]) input').click();
+  await page.waitForTimeout(200);
+  assert.equal(get("cá lóc").z, true, "tích đã mua cũng vào ngăn đá");
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test("đồ sắp hết hạn: quay món xếp vào bữa còn kịp", async () => {
+  const items = [{ n: "cá basa", q: 300, u: "g", a: dayKey(0) }];
+  const { page, errors, close } = await open({ dishes: {}, meals: {}, settings: { main: MAIN, fridge: { items } }, shop: {} }, { hash: "mon-an" });
+  await page.clock.setFixedTime(at(1));
+  // tính thẳng kế hoạch nhiều lần, không cần chờ hiệu ứng quay
+  const hit = await page.evaluate(() => { let n = 0; const ds = window.comnha.dishes(); for (let i = 0; i < 60; i++) { const { res } = plan(true); if (Object.entries(res).some(([k, m]) => [1, 2].includes((new Date(k.slice(0, 10) + "T12:00").getDay() + 6) % 7) && Object.values(m).some((id) => ds[id].g.some((g) => g.startsWith("cá basa"))))) n++; } return n; });
+  assert.ok(hit >= 45, `${hit}/60 lần dùng cá basa vào Thứ Ba, Thứ Tư`);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test("lịch điện thoại: tạo link, đổi món thì lịch gửi lại, nhắc rã đông, tắt", async () => {
+  const d1 = dayKey(1, 1), meals = { [d1 + "_toi"]: { s: { man0: "m17", side0: "c02", trang0: "t05" } }, [dayKey(2, 1) + "_toi"]: { out: true } };
+  const shared = { dishes: {}, meals, settings: { main: MAIN, freeze: { on: true } }, shop: {} };
+  const { page, errors, close } = await open(shared, { server: shared, hash: "buoc-3" });
+  const sent = [], T = "a".repeat(32);
+  await page.route("**/api/cal", (r) => { sent.push(r.request().postDataJSON()); r.fulfill({ json: { t: T, ok: true } }); });
+  await page.click("[data-cal]");
+  await page.click("[data-con]");
+  await page.waitForSelector("#calsub");
+  assert.match(await page.getAttribute("#calsub", "href"), new RegExp("^webcal://.*/api/cal\\?t=" + T + "$"));
+  assert.equal(sent[0].action, "on");
+  const [meal, thaw] = sent[0].ev, c = d1.replaceAll("-", "");
+  assert.equal(sent[0].ev.length, 2, "bữa ăn ngoài không vào lịch");
+  assert.deepEqual([meal.i, meal.s, meal.e], [d1 + "_toi", c + "T183000", c + "T193000"]);
+  assert.match(meal.t, /^🍚 Bữa tối: Cá kho tộ, /);
+  assert.match(meal.d, /- cá lóc \d/);
+  assert.match(thaw.t, /^❄️ Rã đông: .*cá lóc/);
+  assert.equal(thaw.s, dayKey(0, 1).replaceAll("-", "") + "T200000");
+  const last = async (n) => { for (let i = 0; i < 40 && sent.length < n; i++) await page.waitForTimeout(100); return sent.at(-1); };
+  await page.fill("#caltoi", "19:00");
+  await page.uncheck("#calrd");
+  await page.waitForTimeout(2500);
+  let s = sent.at(-1);
+  assert.deepEqual([s.action, s.ev.length, s.ev[0].s], ["save", 1, c + "T190000"]);
+  // máy kia đổi món: máy này kéo về rồi gửi lại lịch
+  await page.click("#calclose");
+  const n = sent.length;
+  shared.meals[d1 + "_toi"].s.man0 = "m01";
+  await page.evaluate(() => { dispatchEvent(new Event("visibilitychange")); });
+  s = await last(n + 1);
+  assert.equal(sent.length, n + 1);
+  assert.ok(!s.ev[0].t.includes("Cá kho tộ"));
+  await page.evaluate(() => { dispatchEvent(new Event("visibilitychange")); });
+  await page.waitForTimeout(1800);
+  assert.equal(sent.length, n + 1, "không đổi gì thì không gửi lại");
+  await page.click("[data-cal]");
+  page.once("dialog", (d) => d.accept());
+  await page.click("[data-coff]");
+  await page.waitForSelector("[data-con]");
+  assert.equal(sent.at(-1).action, "off");
+  assert.equal(shared.settings.cal, undefined);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
 test("kho món: dán link công thức, AI điền sẵn form, món lưu kèm cách nấu gốc", async () => {
   const shared = { dishes: {}, meals: {}, settings: { main: MAIN }, shop: {} };
   const { page, errors, close } = await open(shared, { server: shared, hash: "mon-an" });

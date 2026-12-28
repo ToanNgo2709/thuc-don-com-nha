@@ -3,6 +3,7 @@
 //   /api/suggest  AI gợi ý món / điền nguyên liệu
 //   /api/recipe   AI soạn cách nấu, lưu lại dùng chung
 //   /api/scan     AI xem ảnh tủ lạnh, liệt kê đồ đang có
+//   /api/cal      lịch thực đơn (iCalendar) để điện thoại đăng ký, link chỉ xem được
 //   /api/auth     đăng nhập Google: nhớ tài khoản nào thuộc gia đình nào
 // env.DB là D1 (bảng trong schema.sql), env.GEMINI_API_KEY là biến bí mật.
 import { verifyIdToken } from "./google.js";
@@ -299,7 +300,62 @@ async function auth(req, env, opts) {
   return json({ user: who, linked: cur?.code || null, members: cur?.code ? await members(env, cur.code) : [] });
 }
 
-const ROUTES = { "/api/data": data, "/api/suggest": suggest, "/api/recipe": recipe, "/api/scan": scan, "/api/import": importDish, "/api/auth": auth };
+/* ---------- lịch thực đơn ----------
+   App gửi sẵn các sự kiện (tên món nằm trong app); link lịch dùng mã riêng t, không lộ mã gia đình. */
+const okEv = (e) =>
+  e && /^[\w-]{1,40}$/.test(e.i) && /^\d{8}T\d{6}$/.test(e.s) && /^\d{8}T\d{6}$/.test(e.e) && typeof e.t === "string" && e.t.length <= 400 && typeof e.d === "string" && e.d.length <= 3000;
+const icsText = (x) => x.replace(/\r/g, "").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").replace(/[\\;,]/g, "\\$&").replace(/\n/g, "\\n");
+// Chuẩn iCalendar: mỗi dòng tối đa 75 byte, dòng nối bắt đầu bằng dấu cách; không cắt giữa một ký tự.
+const enc = new TextEncoder();
+function fold(line) {
+  let out = "", n = 0;
+  for (const ch of line) {
+    const b = enc.encode(ch).length;
+    if (n + b > 74) { out += "\r\n "; n = 1; }
+    out += ch;
+    n += b;
+  }
+  return out;
+}
+function ics(events, updated) {
+  const stamp = new Date(updated).toISOString().replace(/[-:]|\.\d+/g, "");
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Com nha//Thuc don//VI", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Cơm nhà", "X-WR-TIMEZONE:Asia/Ho_Chi_Minh", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H",
+    "BEGIN:VTIMEZONE", "TZID:Asia/Ho_Chi_Minh", "BEGIN:STANDARD", "DTSTART:19700101T000000", "TZOFFSETFROM:+0700", "TZOFFSETTO:+0700", "TZNAME:+07", "END:STANDARD", "END:VTIMEZONE"];
+  for (const e of events) {
+    L.push("BEGIN:VEVENT", `UID:${e.i}@buacomnha`, "DTSTAMP:" + stamp, "DTSTART;TZID=Asia/Ho_Chi_Minh:" + e.s, "DTEND;TZID=Asia/Ho_Chi_Minh:" + e.e, "SUMMARY:" + icsText(e.t), "DESCRIPTION:" + icsText(e.d), "TRANSP:TRANSPARENT");
+    if (e.a) L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsText(e.t), "TRIGGER:PT0S", "END:VALARM");
+    L.push("END:VEVENT");
+  }
+  return [...L, "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n";
+}
+async function cal(req, env) {
+  if (req.method === "GET" || req.method === "HEAD") {
+    const t = new URL(req.url).searchParams.get("t") || "";
+    const row = /^[a-f0-9]{32}$/.test(t) ? await env.DB.prepare("SELECT data, updated FROM cals WHERE t = ?").bind(t).first() : null;
+    if (!row) return json({ error: "Link lịch không còn dùng được" }, 404);
+    return new Response(ics(JSON.parse(row.data), row.updated), { headers: { "content-type": "text/calendar; charset=utf-8", "content-disposition": 'inline; filename="com-nha.ics"', "cache-control": "no-store" } });
+  }
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  const body = await readJson(req);
+  if (!okCode(body?.code)) return json({ error: "Mã gia đình không hợp lệ" }, 400);
+  if (body.action === "off") {
+    await env.DB.prepare("DELETE FROM cals WHERE code = ?").bind(body.code).run();
+    return json({ ok: true });
+  }
+  if (!Array.isArray(body.ev) || body.ev.length > 400 || !body.ev.every(okEv)) return json({ error: "Lịch gửi lên không hợp lệ" }, 400);
+  const data = JSON.stringify(body.ev.map(({ i, s, e, t, d, a }) => ({ i, s, e, t, d, ...(a ? { a: 1 } : {}) })));
+  if (data.length > MAX_BYTES) return json({ error: "Dữ liệu quá lớn" }, 413);
+  if (body.action === "on") {
+    if (!(await env.DB.prepare("SELECT 1 FROM families WHERE code = ?").bind(body.code).first())) return json({ error: "Mã gia đình chưa có dữ liệu, hãy đồng bộ trước" }, 403);
+    const t = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join("");
+    // hai máy cùng bật thì dùng chung một link
+    await env.DB.prepare("INSERT INTO cals (t, code, data, updated) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (code) DO UPDATE SET data = ?3, updated = ?4").bind(t, body.code, data, Date.now()).run();
+  } else await env.DB.prepare("UPDATE cals SET data = ?, updated = ? WHERE code = ?").bind(data, Date.now(), body.code).run();
+  const row = await env.DB.prepare("SELECT t FROM cals WHERE code = ?").bind(body.code).first();
+  return row ? json({ t: row.t }) : json({ error: "Lịch đã tắt" }, 404);
+}
+
+const ROUTES = { "/api/data": data, "/api/suggest": suggest, "/api/recipe": recipe, "/api/scan": scan, "/api/import": importDish, "/api/auth": auth, "/api/cal": cal };
 // opts chỉ dùng khi chạy test (khóa giả để ký token đăng nhập).
 export async function handle(req, env, opts) {
   const fn = ROUTES[new URL(req.url).pathname.replace(/\/$/, "")];

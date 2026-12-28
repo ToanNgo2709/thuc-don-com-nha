@@ -7,6 +7,8 @@ Web app lên thực đơn bữa cơm gia đình theo tuần: mỗi bữa 1 món 
 - Kho món ăn có sẵn ~50 món, thêm/sửa/ẩn/yêu thích được.
 - Danh sách đi chợ gom từ nguyên liệu trong tuần.
 - Ngân sách đi chợ mỗi tuần: quay món ưu tiên vừa mức đã đặt, ghi tiền thật từng lần đi chợ, gợi ý đổi món khi vượt mức.
+- Tủ lạnh nhớ ngày cho đồ vào, nhắc đồ sắp hết hạn và ưu tiên dùng trước.
+- Đưa thực đơn vào lịch điện thoại bằng link đăng ký chỉ xem, tự cập nhật, có nhắc rã đông.
 - Đồng bộ giữa các máy bằng "mã gia đình", đăng nhập Google để khỏi nhớ mã.
 - AI (Gemini) gợi ý món và soạn cách nấu.
 
@@ -16,7 +18,7 @@ Web app lên thực đơn bữa cơm gia đình theo tuần: mỗi bữa 1 món 
 
 - `public/` — toàn bộ giao diện (HTML/CSS/JS thuần, không cần build).
 - `functions/api/[[path]].js` — Pages Function nhận mọi `/api/*`, gọi `server/api.js`.
-- `server/` — `/api/data` (đồng bộ), `/api/suggest`, `/api/recipe` (AI), `/api/auth` (Google).
+- `server/` — `/api/data` (đồng bộ), `/api/suggest`, `/api/recipe` (AI), `/api/auth` (Google), `/api/cal` (lịch).
 - `schema.sql` — bảng của cơ sở dữ liệu D1 `comnha` (khai báo trong `wrangler.toml`).
 
 ## Deploy
